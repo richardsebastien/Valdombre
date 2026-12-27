@@ -1,0 +1,60 @@
+<p align="center"><img src="assets/logo.svg" width="96" alt="Logo de Valdombre : un cristal bleu sur fond violet"></p>
+<h1 align="center">Valdombre</h1>
+<p align="center">Cinq phares éteints, une île sans aube.<br>Jeu d’exploration et de combat à la première personne, dans une île ouverte de 4 km sur 4.</p>
+<p align="center"><a href="https://github.com/richardsebastien/Valdombre/releases/latest"><b>Télécharger pour Windows</b></a> · <a href="https://richardsebastien.github.io/Valdombre/">Site du jeu</a></p>
+
+![Un phare rallumé projette un rayon bleu vers un ciel de crépuscule](site/img/phare-rallume.webp)
+
+## Le jeu
+
+- **Une île à explorer** à pied et au planeur : prairies, forêt, désert, toundra et bois d’automne autour d’une montagne.
+- **Cinq phares à rallumer.** Chacun donne un pouvoir, comme le second saut ou la flèche explosive.
+- **Trois villages occupés.** Battez le capitaine et sa garnison pour gagner une épée, un marteau ou un bâton de foudre.
+- **Une forge** à chaque camp, pour améliorer quatre armes et trois pièces d’armure sur cinq niveaux.
+- **Des combats qui changent l’ambiance** : le ciel s’assombrit, des cendres tombent et la musique monte.
+- **Un Gardien** en trois phases, au sommet.
+
+| | |
+|---|---|
+| ![Combat à l’épée contre le capitaine Morvane](site/img/epee.webp) | ![Le planeur face au Mont Valdombre](site/img/planeur.webp) |
+| ![Un camp avec son feu et son enclume](site/img/camp.webp) | ![Le Gardien, colosse de pierre et de lave](site/img/gardien.webp) |
+
+## Installer
+
+1. Téléchargez le ZIP de la [dernière version](https://github.com/richardsebastien/Valdombre/releases/latest).
+2. Extrayez tout le dossier.
+3. Lancez `Valdombre.exe`.
+
+Il faut Windows 10 ou 11 en 64 bits et une carte graphique compatible WebGL 2. Le jeu n’est pas signé : si Windows affiche un avertissement, choisissez « Informations complémentaires », puis « Exécuter quand même ».
+
+À partir de la version 2.1.0, le menu du jeu propose les nouvelles versions et les installe en un clic, sans toucher à vos parties.
+
+## Commandes
+
+| Touche | Action |
+|---|---|
+| <kbd>ZQSD</kbd> ou <kbd>WASD</kbd> | Se déplacer |
+| <kbd>Maj</kbd> | Courir |
+| <kbd>Espace</kbd> | Sauter, maintenir en l’air pour planer |
+| <kbd>Ctrl</kbd> ou <kbd>C</kbd> | Esquiver |
+| Clic gauche | Attaquer ; à l’arc, maintenir puis relâcher |
+| Clic droit | Viser, parer ou lancer le pouvoir de l’arme |
+| <kbd>1</kbd> à <kbd>4</kbd> ou molette | Changer d’arme |
+| <kbd>R</kbd> | Boire une potion |
+| <kbd>E</kbd> | Interagir, miner, ouvrir la forge |
+| <kbd>F</kbd> | Lanterne |
+| <kbd>M</kbd> | Carte et voyage rapide |
+| <kbd>F11</kbd> | Plein écran |
+| <kbd>Échap</kbd> | Pause |
+
+## Compiler
+
+Il faut [Node.js](https://nodejs.org) 20 ou plus récent, sous Windows.
+
+```sh
+npm install
+npm start       # compile et lance le jeu
+npm run dist    # crée le dossier Valdombre/ avec l’exécutable
+```
+
+Le jeu utilise [Three.js](https://threejs.org) et [Electron](https://www.electronjs.org). L’organisation du code et la publication d’une version sont décrites dans [LISEZMOI.md](LISEZMOI.md).
