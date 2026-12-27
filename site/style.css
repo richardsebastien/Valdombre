@@ -58,7 +58,16 @@ h1{font-size:clamp(60px,9vw,124px);line-height:1;letter-spacing:-.02em;margin-le
 .wide::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(#1b183800,#1b1838f2 75%,#1b1838)}
 .wide figcaption{position:absolute;z-index:1;inset:auto 0 0;padding:0 var(--gut) 28px}
 .wide p{margin-top:12px}
-.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:clamp(24px,4vw,56px)}
+.arms{padding-top:clamp(48px,7vw,96px)}
+.arms>.wrap{padding-inline:var(--gut);max-width:none}
+.arms>.wrap p{margin-top:12px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:clamp(24px,3vw,40px)}
+.trio img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:62% 50%}
+.trio figcaption{padding:24px clamp(18px,2.4vw,40px) 0}
+.trio figure:first-child figcaption{padding-left:var(--gut)}
+.trio h3{font-size:clamp(24px,2.2vw,30px)}
+.trio .where{color:var(--ice);font-size:15px;margin:4px 0 8px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:clamp(48px,7vw,96px)}
 .pair img{width:100%;aspect-ratio:16/10;object-fit:cover}
 .pair figcaption{padding:28px var(--gut) clamp(48px,6vw,88px)}
 .pair h2{font-size:clamp(26px,2.8vw,36px)}
@@ -96,7 +105,7 @@ footer a{padding:6px 0;margin:-6px 0}
   .region{order:-1;display:contents}.region h2{order:-2}.region>p{order:-1;margin:0}.region figure{order:2}
 }
 @media(max-width:640px){
-  header nav{gap:18px;width:100%;font-size:15px}
+  header nav{flex-wrap:wrap;gap:0 16px;width:100%;font-size:15px}
   .hero{align-items:end;padding-bottom:32px}
   .intro{max-width:none}
   .hero>img{height:64%;object-position:68.5% 50%}
@@ -105,7 +114,9 @@ footer a{padding:6px 0;margin:-6px 0}
   .intro .btn,.sheet .btn{display:block;text-align:center}
   .map{margin-inline:-10px}.map button,.peak{font-size:14px}
   .wide img{height:auto;min-height:0;aspect-ratio:4/3}.wide::after{display:none}.wide figcaption{position:static;padding-top:24px}
-  .pair{grid-template-columns:minmax(0,1fr);margin-top:20px}.pair figcaption{padding-bottom:44px}
+  .trio{grid-template-columns:minmax(0,1fr);gap:36px}.trio figcaption,.trio figure:first-child figcaption{padding:18px var(--gut) 0}.trio img{aspect-ratio:16/10}
+  .wide.last figcaption{padding-bottom:44px}
+  .pair{grid-template-columns:minmax(0,1fr);margin-top:44px}.pair figcaption{padding-bottom:44px}
   .controls dl{columns:1}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.lit{animation:none}*{transition:none!important}}

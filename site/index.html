@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Valdombre, jeu d’exploration pour Windows</title>
-<meta name="description" content="Téléchargez Valdombre : une île ouverte de 4 km sur 4 à explorer à pied, à l’arc et au planeur. Rallumez cinq phares et affrontez le Gardien.">
+<meta name="description" content="Téléchargez Valdombre : une île ouverte de 4 km sur 4 à explorer à pied et au planeur. Libérez trois villages, forgez vos armes, rallumez cinq phares et affrontez le Gardien.">
 <meta property="og:title" content="Valdombre">
 <meta property="og:description" content="Cinq phares éteints, une île sans aube. Jeu d’exploration et de combat pour Windows.">
+<meta property="og:image" content="https://richardsebastien.github.io/Valdombre/img/phare-rallume.webp">
 <meta name="theme-color" content="#1b1838">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b1838'/%3E%3Cpath d='M16 3 24 16 16 29 8 16Z' fill='%238fe6ff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
@@ -19,6 +20,7 @@
   <nav aria-label="Sections">
     <a href="#ile">L’île</a>
     <a href="#aventure">L’aventure</a>
+    <a href="#armes">Armes</a>
     <a href="#commandes">Commandes</a>
     <a href="#installer">Installer</a>
   </nav>
@@ -31,9 +33,9 @@
   <div class="intro">
     <h1>Valdombre</h1>
     <p class="tag">Cinq phares éteints, une île sans aube.</p>
-    <p>Explorez une île ouverte de 4 km sur 4, à pied, à l’arc et au planeur, pour y ramener la lumière.</p>
-    <a class="btn" href="telechargement/Valdombre-1.0.0-windows.zip" download>Télécharger pour Windows</a>
-    <p class="meta">Version <span data-v="version">1.0.0</span>, archive ZIP de <span data-v="zip">105 Mo</span></p>
+    <p>Explorez une île ouverte de 4 km sur 4, libérez ses villages, forgez vos armes et ramenez-y la lumière.</p>
+    <a class="btn" href="telechargement/Valdombre-2.0.0-windows.zip" download>Télécharger pour Windows</a>
+    <p class="meta">Version <span data-v="version">2.0.0</span>, archive ZIP de <span data-v="zip">112 Mo</span></p>
     <p class="notwin" hidden>Valdombre se joue sur un PC Windows. Ouvrez cette page depuis votre PC pour l’installer.</p>
   </div>
 </section>
@@ -65,40 +67,86 @@
     <img src="img/planeur.webp" width="1920" height="1080" loading="lazy" alt="Vue sous la voile orange du planeur, au-dessus des prairies, face au Mont Valdombre.">
     <figcaption><div class="wrap">
       <h2>Sautez, le vent fait le reste</h2>
-      <p>Déployez le planeur en plein saut et cherchez les courants ascendants pour franchir les collines. Des tours, des villages en ruine et 60 éclats de lumière attendent ceux qui s’écartent du chemin.</p>
+      <p>Déployez le planeur en plein saut et cherchez les courants ascendants pour franchir les collines. Des tours, des coffres et 60 éclats de lumière attendent ceux qui s’écartent du chemin.</p>
     </div></figcaption>
   </figure>
+
+  <div class="arms" id="armes">
+    <div class="wrap">
+      <h2>Trois villages occupés, trois armes à gagner</h2>
+      <p>Vous partez avec un arc. Dans chaque village, un capitaine et sa garnison gardent une arme. Battez-les tous et le coffre s’ouvre.</p>
+    </div>
+    <div class="trio">
+      <figure>
+        <img src="img/epee.webp" width="1920" height="1080" loading="lazy" alt="Au Hameau des Brumes, un rôdeur cornu et le capitaine Morvane, un colosse au torse vert lumineux, face à une épée brillante.">
+        <figcaption>
+          <h3>Lame d’Aube</h3>
+          <p class="where">Hameau des Brumes</p>
+          <p>Elle enchaîne trois coups. Levez-la juste avant l’impact pour parer et étourdir l’ennemi.</p>
+        </figcaption>
+      </figure>
+      <figure>
+        <img src="img/marteau.webp" width="1920" height="1080" loading="lazy" alt="Dans un village du désert, un marteau levé face à un rôdeur et au capitaine Khar-Dûn, au torse de braise.">
+        <figcaption>
+          <h3>Brise-Roc</h3>
+          <p class="where">Ruines de Sable</p>
+          <p>Un marteau lent qui assomme. Frappez le sol : le séisme repousse tout ce qui vous entoure.</p>
+        </figcaption>
+      </figure>
+      <figure>
+        <img src="img/baton.webp" width="1920" height="1080" loading="lazy" alt="Un bâton lance un éclair qui rebondit d’un rôdeur à l’autre dans le Bourg Gelé.">
+        <figcaption>
+          <h3>Bâton d’Orage</h3>
+          <p class="where">Bourg Gelé</p>
+          <p>Son éclair rebondit d’un ennemi à l’autre. Sa nova de givre ralentit ceux qui approchent.</p>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+
   <div class="pair">
     <figure>
-      <img src="img/combat.webp" width="1920" height="1080" loading="lazy" alt="De nuit, quatre ombres encapuchonnées approchent. Le joueur bande un arc à la flèche lumineuse.">
+      <img src="img/combat.webp" width="1920" height="1080" loading="lazy" alt="Sous un ciel violet, deux rôdeurs attaquent dans les hautes herbes. Au loin, un sorcier prépare un sort.">
       <figcaption>
-        <h2>La nuit, les ombres rôdent</h2>
-        <p>Une journée dure 24 minutes. Après le coucher du soleil, les ombres attaquent plus souvent et en plus grand nombre. Bandez l’arc à fond, visez juste, ou dormez au camp jusqu’à l’aube.</p>
+        <h2>Le ciel s’assombrit, on vous a vu</h2>
+        <p>Au combat, l’île vire au violet, des cendres tombent et la musique monte. Rôdeurs, loups, sorciers et brutes ont chacun leurs attaques. Quand leurs yeux s’embrasent, esquivez. La nuit, ils viennent plus nombreux.</p>
       </figcaption>
     </figure>
     <figure>
-      <img src="img/gardien.webp" width="1920" height="1080" loading="lazy" alt="Au sommet, sous les étoiles, le Gardien : une créature flottante faite de blocs rouges.">
+      <img src="img/camp.webp" width="1920" height="1080" loading="lazy" alt="Un camp au crépuscule : un feu, une tente, une enclume et des cibles d’entraînement devant la montagne.">
       <figcaption>
-        <h2>Au sommet, le Gardien</h2>
-        <p>Il reste scellé tant que les cinq phares ne brillent pas. Ensuite, un grand courant s’élève au pied de la montagne et vous porte jusqu’à lui.</p>
+        <h2>Au camp, la forge</h2>
+        <p>Extrayez le fer noir des filons, prenez l’essence des ombres et les gemmes des coffres. À l’enclume, vos quatre armes, votre casque, votre plastron et vos bottes montent jusqu’au niveau 5. Le feu, lui, remplit vos potions.</p>
       </figcaption>
     </figure>
   </div>
+
+  <figure class="wide last">
+    <img src="img/gardien.webp" width="1920" height="1080" loading="lazy" alt="Au sommet, sous un ciel rouge, le Gardien : un colosse de pierre fissurée de lave, entouré d’un anneau de feu.">
+    <figcaption><div class="wrap">
+      <h2>Au sommet, le Gardien</h2>
+      <p>Il reste scellé tant que les cinq phares ne brillent pas. Ensuite, un grand courant s’élève au pied de la montagne et vous porte jusqu’à lui. Il se bat en trois phases, sous l’orage.</p>
+    </div></figcaption>
+  </figure>
 </section>
 
 <section class="controls" id="commandes">
   <div class="wrap">
     <div>
       <h2>Commandes</h2>
-      <p>Le jeu se joue au clavier et à la souris. La sensibilité, le champ de vision et le volume se règlent dans les options.</p>
+      <p>Le jeu se joue au clavier et à la souris. Un tutoriel en dix étapes vous apprend tout au premier camp, et la touche <kbd>T</kbd> le passe.</p>
+      <p>La qualité, la résolution, la sensibilité, le champ de vision et le volume se règlent dans les options.</p>
     </div>
     <dl>
       <div><dt><kbd>ZQSD</kbd> ou <kbd>WASD</kbd></dt><dd>Se déplacer</dd></div>
       <div><dt><kbd>Maj</kbd></dt><dd>Courir</dd></div>
       <div><dt><kbd>Espace</kbd></dt><dd>Sauter, maintenir en l’air pour planer</dd></div>
-      <div><dt><kbd>Clic gauche</kbd></dt><dd>Maintenir pour bander l’arc, relâcher pour tirer</dd></div>
-      <div><dt><kbd>Clic droit</kbd></dt><dd>Viser</dd></div>
-      <div><dt><kbd>E</kbd></dt><dd>Interagir</dd></div>
+      <div><dt><kbd>Ctrl</kbd> ou <kbd>C</kbd></dt><dd>Esquiver</dd></div>
+      <div><dt><kbd>Clic gauche</kbd></dt><dd>Attaquer ; à l’arc, maintenir puis relâcher</dd></div>
+      <div><dt><kbd>Clic droit</kbd></dt><dd>Viser, parer ou lancer le pouvoir de l’arme</dd></div>
+      <div><dt><kbd>1</kbd> à <kbd>4</kbd> ou molette</dt><dd>Changer d’arme</dd></div>
+      <div><dt><kbd>R</kbd></dt><dd>Boire une potion</dd></div>
+      <div><dt><kbd>E</kbd></dt><dd>Interagir, miner, ouvrir la forge</dd></div>
       <div><dt><kbd>F</kbd></dt><dd>Lanterne</dd></div>
       <div><dt><kbd>M</kbd></dt><dd>Carte et voyage rapide entre les camps</dd></div>
       <div><dt><kbd>F11</kbd></dt><dd>Plein écran</dd></div>
@@ -117,7 +165,7 @@
         <li><b>Extrayez tout le dossier.</b> Clic droit sur le ZIP, puis «&nbsp;Extraire tout&nbsp;». Le jeu ne démarre pas depuis l’archive.</li>
         <li><b>Lancez Valdombre.exe</b> dans le dossier extrait.</li>
       </ol>
-      <a class="btn" href="telechargement/Valdombre-1.0.0-windows.zip" download>Télécharger pour Windows</a>
+      <a class="btn" href="telechargement/Valdombre-2.0.0-windows.zip" download>Télécharger pour Windows</a>
       <p class="notwin" hidden>Valdombre se joue sur un PC Windows. Ouvrez cette page depuis votre PC pour l’installer.</p>
       <h3>Si Windows affiche un avertissement</h3>
       <p>Le jeu n’a pas de signature d’éditeur, Windows peut donc bloquer le premier lancement. Si vous avez téléchargé l’archive sur ce site, cliquez sur «&nbsp;Informations complémentaires&nbsp;», puis «&nbsp;Exécuter quand même&nbsp;».</p>
@@ -126,16 +174,16 @@
       <h3>Configuration</h3>
       <dl>
         <div><dt>Système</dt><dd>Windows 10 ou 11, 64 bits</dd></div>
-        <div><dt>Carte graphique</dt><dd>Compatible WebGL 2, avec quatre niveaux de qualité au choix</dd></div>
-        <div><dt>Espace disque</dt><dd><span data-v="dossier">241 Mo</span> une fois extrait</dd></div>
+        <div><dt>Carte graphique</dt><dd>Compatible WebGL 2. Quatre niveaux de qualité, rendu jusqu’en 4K</dd></div>
+        <div><dt>Espace disque</dt><dd><span data-v="dossier">257 Mo</span> une fois extrait</dd></div>
         <div><dt>Connexion</dt><dd>Inutile pour jouer</dd></div>
-        <div><dt>Sauvegarde</dt><dd>Automatique, sur votre PC</dd></div>
+        <div><dt>Sauvegarde</dt><dd>Automatique, sur votre PC. Les parties de la version 1.0 sont reprises</dd></div>
         <div><dt>Langue</dt><dd>Français</dd></div>
       </dl>
       <details>
         <summary>Vérifier le fichier téléchargé</summary>
         <p>Dans PowerShell, la commande <code>Get-FileHash</code> suivie du chemin du ZIP doit afficher cette empreinte SHA-256 :</p>
-        <code data-v="empreinte">d8b6b6704d5e626476032656dcfb726aea3ea75f569c810859dcbb2973b0dae2</code>
+        <code data-v="empreinte">50be10a683d8dd1ddd24f0e80e1719ece301cde95f50fdc244d15b026cdb506b</code>
       </details>
     </div>
   </div>
@@ -143,7 +191,7 @@
 </main>
 
 <footer>
-  <p>Valdombre <span data-v="version">1.0.0</span></p>
+  <p>Valdombre <span data-v="version">2.0.0</span></p>
   <p>Toutes les images viennent du jeu.</p>
   <a href="#haut">Haut de page</a>
 </footer>
