@@ -7,7 +7,7 @@
  <div id="cross"><i></i><i></i><i></i><i></i><em></em></div><div id="hit"></div>
  <div id="vitals"><div class="bar" id="hpb"><div id="hpf"></div><span id="hpn"></span></div><div class="bar" id="stb"><div id="stf"></div></div></div>
  <div id="loot"><span class="r" style="--c:#ffc861" title="Éclats"><i></i><b id="shards"></b></span><span class="r" style="--c:#8fc4ff" title="Fer noir"><i></i><b id="rfer"></b></span><span class="r" style="--c:#b48aff" title="Essence"><i></i><b id="ress"></b></span><span class="r" style="--c:#ff6ad0" title="Gemmes"><i></i><b id="rgem"></b></span></div>
- <div id="arms"></div><div id="dmg"></div><div id="tuto"><small id="tun"></small><b id="tut"></b><span id="tus"></span><div id="tup"><i></i></div><em><kbd>T</kbd> Passer le tutoriel</em></div>
+ <div id="arms"></div><div id="dmg"></div><div id="noms"></div><div id="equipe"></div><div id="tuto"><small id="tun"></small><b id="tut"></b><span id="tus"></span><div id="tup"><i></i></div><em><kbd>T</kbd> Passer le tutoriel</em></div>
  <div id="prompt"><kbd>E</kbd><span id="ptext"></span></div>
  <div id="boss"><b id="bossn"></b><div><div id="bossf"></div></div></div>
 </div>
@@ -18,8 +18,16 @@
 <div id="menu" class="screen on"><div class="col">
  <h1>Valdombre</h1><p id="tag">Cinq phares éteints, une île sans aube.</p>
  <div id="load"><div id="loadf"></div></div>
- <nav id="nav" hidden><button id="cont">Continuer</button><button id="new">Nouvelle partie</button><button id="opt">Options</button><button id="help">Commandes</button><button id="quit">Quitter</button></nav>
+ <nav id="nav" hidden><button id="cont">Continuer</button><button id="new">Nouvelle partie</button><button id="multi">Jouer à plusieurs</button><button id="opt">Options</button><button id="help">Commandes</button><button id="quit">Quitter</button></nav>
  <div id="maj" hidden><b id="majt"></b><span id="majs"></span><div id="majb" hidden><i id="majf"></i></div><button id="majo"></button></div><small id="ver"></small></div>
+ <section id="coopp" class="panel" hidden><h2>À plusieurs</h2>
+  <div id="chors"><p>Explorez l’île en coopération, jusqu’à 4 joueurs. Cette partie a sa propre sauvegarde, à part du solo.</p>
+   <label>Votre nom<input id="cnom" type="text" maxlength="16" placeholder="Voyageur" autocomplete="off" spellcheck="false"></label>
+   <div class="lig"><button id="creprendre" class="plein">Reprendre la partie à plusieurs</button><button id="cheberger" class="plein">Héberger une partie</button></div>
+   <label>Code d’un ami<input id="cin" type="text" maxlength="9" placeholder="ABC234" autocomplete="off" spellcheck="false"></label><div class="lig"><button id="crejoindre" class="plein">Rejoindre</button></div>
+   <small>Les PC se connectent directement entre eux : chaque joueur peut connaître l’adresse IP des autres. Ne jouez qu’avec des personnes de confiance.</small></div>
+  <div id="cen" hidden><p>Code de la partie</p><div class="lig"><b id="ccode"></b><button id="ccopier" class="plein">Copier le code</button></div><ul id="cliste"></ul><small>Le jeu continue pendant que ce menu est ouvert.</small><div class="lig"><button id="cquitter" class="plein">Quitter la partie à plusieurs</button></div></div>
+  <p id="cmsg" role="status"></p></section>
  <section id="optp" class="panel" hidden><h2>Options</h2>
   <label>Qualité graphique<select id="q"><option value="0">Basse</option><option value="1">Moyenne</option><option value="2">Haute</option><option value="3">Ultra</option></select></label>
   <label>Résolution de rendu<select id="res"><option value="0">Celle de l’écran</option><option value="1080">1080p</option><option value="1440">1440p</option><option value="2160">4K</option></select></label>
@@ -30,7 +38,7 @@
  <section id="helpp" class="panel" hidden><h2>Commandes</h2><dl>
   <dt>ZQSD / WASD</dt><dd>Se déplacer</dd><dt>Maj</dt><dd>Courir</dd><dt>Espace</dt><dd>Sauter ; maintenir en l’air pour planer</dd><dt>Ctrl ou C</dt><dd>Esquiver</dd><dt>Clic gauche</dt><dd>Attaquer ; maintenir pour bander l’arc</dd><dt>Clic droit</dt><dd>Viser, se garder ou pouvoir de l’arme</dd><dt>1 à 4, molette</dt><dd>Changer d’arme</dd><dt>R</dt><dd>Boire une potion</dd><dt>E</dt><dd>Interagir, miner, forger</dd><dt>F</dt><dd>Lanterne</dd><dt>M</dt><dd>Carte et voyage rapide</dd><dt>F11</dt><dd>Plein écran</dd><dt>Échap</dt><dd>Pause</dd></dl></section>
 </div>
-<div id="dead" class="screen"><h2>L’ombre vous emporte</h2><button id="retry">Se réveiller au dernier camp</button></div>
+<div id="dead" class="screen"><h2>L’ombre vous emporte</h2><p id="deadt"></p><button id="retry">Se réveiller au dernier camp</button></div>
 <div id="end" class="screen"><h2>L’aube revient</h2><p id="endt"></p><button id="endb">Continuer à explorer</button></div>
 <div id="fps"></div>
 <script src="game.js"></script></body></html>

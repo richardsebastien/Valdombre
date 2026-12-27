@@ -13,6 +13,7 @@
 - **Une forge** à chaque camp, pour améliorer quatre armes et trois pièces d’armure sur cinq niveaux.
 - **Des combats qui changent l’ambiance** : le ciel s’assombrit, des cendres tombent et la musique monte.
 - **Un Gardien** en trois phases, au sommet.
+- **La coopération jusqu’à 4 joueurs**, avec un simple code de partie.
 
 | | |
 |---|---|
@@ -28,6 +29,14 @@
 Il faut Windows 10 ou 11 en 64 bits et une carte graphique compatible WebGL 2. Le jeu n’est pas signé : si Windows affiche un avertissement, choisissez « Informations complémentaires », puis « Exécuter quand même ».
 
 À partir de la version 2.1.0, le menu du jeu propose les nouvelles versions et les installe en un clic, sans toucher à vos parties.
+
+## Jouer à plusieurs
+
+Dans le menu, choisissez **Jouer à plusieurs**. Un joueur héberge et donne son code à 6 caractères ; les autres le saisissent.
+
+- Tous les joueurs doivent avoir la même version du jeu.
+- L’hôte fait tourner la partie : quand il quitte, elle s’arrête pour tout le monde. Il retrouve ensuite le monde et l’équipement de chacun.
+- La mise en relation passe par le service public de [PeerJS](https://peerjs.com), puis les PC se relient directement. Chaque joueur peut donc connaître l’adresse IP des autres. Certains réseaux, comme ceux d’écoles ou d’entreprises, peuvent bloquer la liaison.
 
 ## Commandes
 
@@ -57,4 +66,4 @@ npm start       # compile et lance le jeu
 npm run dist    # crée le dossier Valdombre/ avec l’exécutable
 ```
 
-Le jeu utilise [Three.js](https://threejs.org) et [Electron](https://www.electronjs.org). L’organisation du code et la publication d’une version sont décrites dans [LISEZMOI.md](LISEZMOI.md).
+Le jeu utilise [Three.js](https://threejs.org), [Electron](https://www.electronjs.org) et [PeerJS](https://peerjs.com). L’organisation du code et la publication d’une version sont décrites dans [LISEZMOI.md](LISEZMOI.md).
