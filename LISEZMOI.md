@@ -16,6 +16,8 @@ Jeu d'exploration et de combat à la première personne, dans une île ouverte d
 
 GitHub compile le jeu, crée la Release avec le ZIP et met le site à jour (`.github/workflows/publier.yml`). Sans changement de version, seul le site est mis à jour.
 
+Les joueurs qui ont la version 2.1.0 ou plus récente voient la nouvelle version dans le menu du jeu et l'installent d'un clic. Pour que cela marche, garder le nom `Valdombre-x.y.z-windows.zip` et le dossier `Valdombre/` dans l'archive.
+
 ## Organisation
 | Fichier | Contenu |
 |---|---|
@@ -30,6 +32,7 @@ GitHub compile le jeu, crée la Release avec le ZIP et met le site à jour (`.gi
 | `src/sculpt.js`, `src/creatures.js`, `src/vfx.js` | sculpture des modèles, squelettes, effets |
 | `src/tuto.js` | tutoriel |
 | `src/fauna.js`, `src/audio.js`, `src/ui.js` | animaux, son, interface |
+| `app/maj.js`, `app/preload.js`, `src/maj.js` | mise à jour intégrée : téléchargement vérifié, installation, retour arrière ; encart du menu |
 | `src/main.js` | boucle de jeu, ambiance de combat, progression, sauvegarde |
 | `assets/`, `tools/models.js`, `tools/foliage.js` | modèles et feuillages précalculés, et leurs générateurs |
 

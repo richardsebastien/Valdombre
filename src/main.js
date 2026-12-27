@@ -14,6 +14,7 @@ import { createTuto } from './tuto.js';
 import { Fauna } from './fauna.js';
 import { Player } from './player.js';
 import { ui, $ } from './ui.js';
+import { initMaj } from './maj.js';
 import { startAudio, sfx, ambience, setVolume } from './audio.js';
 
 const SAVE = 'valdombre.save', OPT = 'valdombre.opt', load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
@@ -157,6 +158,6 @@ function warmUp() {
   combat.onBossDead = () => { ui.boss(null); bossDone = true; bossE = null; for (const e of [...combat.enemies]) if (e.src === 'boss' && !e.boss && !e.dead) e.die(); visuals(); sfx('beacon'); bossDying = 6; player.hp = player.maxHp; combat.slow = 1.2; }; player.onHurt = () => { ui.hurt(); combat.shake(0.35); }; player.onDeath = () => { setState('dead'); };
   player.onParry = () => { combat.slow = 0.35; combat.shake(0.25); }; player.onDodge = () => { combat.slow = 0.28; sfx('crit', 0.5); }; player.onDash = () => tuto?.event('dash'); player.onDrink = () => tuto?.event('drink'); player.onFull = () => ui.toast('Vous êtes déjà en pleine forme');
   applyOpt(); quality(); visuals(); $('fps').hidden = true; camera.position.set(180, 60, 1180); camera.lookAt(0, 120, 0); terrain.settle(camera.position); for (let i = 0; i < 60 && flora.update(camera.position, 40); i++) await bar(0.78 + i * 0.004); await bar(0.93); sky.update(17.35, camera); warmUp(); await bar(1);
-  $('load').hidden = true; $('nav').hidden = false; setState('menu'); requestAnimationFrame(frame);
+  $('load').hidden = true; $('nav').hidden = false; initMaj({ enJeu: () => started || state !== 'menu', sauver: save, prevenir: () => { if (state === 'play') ui.toast('Mise à jour prête', 'Ouvrez le menu avec Échap pour l’installer.'); } }); setState('menu'); requestAnimationFrame(frame);
   window.__g = { pace, THREE, step, renderer, scene, camera, pipe, terrain, flora, grass, sky, player, combat, places, begin, settle, setState, height, opt, resize, quality, buy, openChest, render: () => pipe.render(), get tuto() { return tuto; }, get bast() { return bast; }, get state() { return state; }, set hour(v) { hour = v; }, get hour() { return hour; }, set rain(v) { rainOn = v; rainT = 999; sky.rain = v; }, get near() { return near; }, get trial() { return trial; }, get boss() { return bossE; }, get bossDone() { return bossDone; }, lit, got, save }; window.__ready = true;
 })().catch(e => { console.error(e); $('tag').textContent = 'Erreur au chargement : ' + e.message; window.__fail = e.message + ' ' + e.stack; });
