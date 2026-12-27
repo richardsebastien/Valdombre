@@ -8,6 +8,7 @@ Jeu d'exploration et de combat à la première personne, dans une île ouverte d
 - `npm install` puis `npm start` : compile et lance
 - `npm run dist` : recrée le dossier `Valdombre/` (supprimer l'ancien avant)
 - `npm run site` : recrée le ZIP et met à jour la page de téléchargement dans `site/` (après `npm run dist`)
+- `npm run models` : recalcule les créatures et les armes (`assets/models.bin`) après une modification de `src/sculpt.js`
 
 ## Publier une version
 1. Augmenter `version` dans `package.json`.
@@ -19,12 +20,17 @@ GitHub compile le jeu, crée la Release avec le ZIP et met le site à jour (`.gi
 | Fichier | Contenu |
 |---|---|
 | `src/world.js` | relief, biomes, emplacement des lieux |
-| `src/render.js` | terrain, ciel, eau, météo |
+| `src/gfx.js` | rendu : ombres, occlusion, eau et reflets, brume, halo, résolution dynamique |
+| `src/render.js`, `src/textures.js` | terrain, ciel, météo ; matières calculées au lancement |
 | `src/flora.js` | arbres, rochers, herbe |
 | `src/places.js` | constructions et collisions |
-| `src/player.js` | déplacements, arc, planeur |
-| `src/entities.js` | ennemis, Gardien, projectiles |
+| `src/player.js` | déplacements, armes, esquive, parade, planeur |
+| `src/gear.js` | armes, armure, coûts, garnisons des villages |
+| `src/foes.js`, `src/entities.js` | ennemis et Gardien ; projectiles, dégâts, butin |
+| `src/sculpt.js`, `src/creatures.js`, `src/vfx.js` | sculpture des modèles, squelettes, effets |
+| `src/tuto.js` | tutoriel |
 | `src/fauna.js`, `src/audio.js`, `src/ui.js` | animaux, son, interface |
-| `src/main.js` | boucle de jeu, progression, sauvegarde |
+| `src/main.js` | boucle de jeu, ambiance de combat, progression, sauvegarde |
+| `assets/`, `tools/models.js`, `tools/foliage.js` | modèles et feuillages précalculés, et leurs générateurs |
 
 F3 affiche les images par seconde, F12 les outils de développement.

@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu } = require('electron');
+const { app, BrowserWindow, Menu, screen } = require('electron');
 app.commandLine.appendSwitch('force_high_performance_gpu');
 app.commandLine.appendSwitch('ignore-gpu-blocklist');
 Menu.setApplicationMenu(null);
@@ -10,6 +10,6 @@ app.whenReady().then(() => {
   });
   w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   w.once('ready-to-show', () => { w.maximize(); w.show(); });
-  w.loadFile(__dirname + '/index.html');
+  w.loadFile(__dirname + '/index.html', { query: { hz: String(Math.round(screen.getDisplayMatching(w.getBounds()).displayFrequency) || 60) } });
 });
 app.on('window-all-closed', () => app.quit());
