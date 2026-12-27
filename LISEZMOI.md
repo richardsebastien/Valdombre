@@ -33,6 +33,7 @@ Les joueurs qui ont la version 2.1.0 ou plus récente voient la nouvelle version
 | `src/tuto.js` | tutoriel |
 | `src/fauna.js`, `src/audio.js`, `src/ui.js` | animaux, son, interface |
 | `app/maj.js`, `app/preload.js`, `src/maj.js` | mise à jour intégrée : téléchargement vérifié, installation, retour arrière ; encart du menu |
+| `assets/logo.svg`, `assets/valdombre.ico` | logo ; `tools/dist.js` place l'icône et le nom du jeu dans `Valdombre.exe` |
 | `src/main.js` | boucle de jeu, ambiance de combat, progression, sauvegarde |
 | `assets/`, `tools/models.js`, `tools/foliage.js` | modèles et feuillages précalculés, et leurs générateurs |
 
