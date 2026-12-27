@@ -2,3 +2,4 @@ node_modules/
 Valdombre/
 site/telechargement/
 app/game.js
+site/version.json

@@ -1,11 +1,12 @@
 // Mise à jour intégrée.
-// 1. Le jeu compare sa version à la dernière publiée sur GitHub.
+// 1. Le jeu compare sa version à la dernière publiée (site du jeu, ou GitHub en secours).
 // 2. À la demande du joueur, il télécharge le ZIP, vérifie taille et empreinte SHA-256, puis l'extrait à part.
 // 3. Il lance la nouvelle version en mode « --appliquer » et se ferme. Celle-ci met l'ancienne de côté, se copie à sa place
 //    et la relance ; au moindre échec, l'ancienne est remise en place. Les sauvegardes sont ailleurs et ne bougent pas.
 const { app, BrowserWindow, ipcMain, net, session } = require('electron');
 const fs = require('original-fs'), path = require('path'), { spawn, execFile } = require('child_process'), { createHash } = require('crypto');
 const API = 'https://api.github.com/repos/richardsebastien/Valdombre/releases/latest';
+const SITE = 'https://richardsebastien.github.io/Valdombre/version.json';
 const SOURCE = 'https://github.com/richardsebastien/Valdombre/releases/download/';
 const EXE = 'Valdombre.exe', COTE = '.ancienne-version', dormir = ms => new Promise(r => setTimeout(r, ms));
 const jeu = path.dirname(process.execPath), dossier = () => path.join(app.getPath('userData'), 'maj');
@@ -17,17 +18,19 @@ const liste = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(f => f.isD
 // Vrai si une installation tourne en ce moment : relancer l'ancien jeu à cet instant abîmerait la copie
 const enCours = () => { try { const f = path.join(dossier(), 'en-cours'); if (Date.now() - fs.statSync(f).mtimeMs > 180000) return false; process.kill(+fs.readFileSync(f, 'utf8'), 0); return true; } catch { return false; } };
 
-const etat = { version: app.getVersion(), phase: 'rien', nouvelle: null, taille: 0, recu: 0, message: '' };
+const etat = { version: app.getVersion(), phase: 'rien', nouvelle: null, taille: 0, recu: 0, message: '', verif: null };
 let cible = null, stop = null, annule = false;
 const dire = o => { Object.assign(etat, o); for (const w of BrowserWindow.getAllWindows()) w.webContents.send('maj:etat', etat); };
 class Souci extends Error {} // message destiné au joueur
 
+// Dernière version : le site d'abord, car GitHub limite les demandes à 60 par heure et par connexion ; GitHub en secours
+const lire = async (url, o = {}) => { const r = await net.fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(12000), ...o }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
+const valide = (v, taille, sha) => { if (!/^\d+\.\d+\.\d+$/.test(v) || !Number.isInteger(taille) || taille < 1e6 || taille > 2e9 || !/^[0-9a-f]{64}$/.test(sha)) throw new Error('réponse inattendue'); return { v, taille, sha, url: `${SOURCE}v${v}/Valdombre-${v}-windows.zip` }; }; // l'adresse n'est jamais lue dans la réponse
+const surSite = async () => { const d = await lire(SITE); return valide(d.version, d.taille, d.sha256); };
+const surGitHub = async () => { const d = await lire(API, { headers: { Accept: 'application/vnd.github+json' } }), v = String(d.tag_name).replace(/^v/, ''), a = (d.assets || []).find(a => a.name === `Valdombre-${v}-windows.zip`); return valide(v, a?.size, String(a?.digest).replace(/^sha256:/, '')); };
 async function chercher() {
-  const r = await net.fetch(API, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store', signal: AbortSignal.timeout(12000) }); if (!r.ok) return;
-  const d = await r.json(), v = /^v?(\d+\.\d+\.\d+)$/.exec(d.tag_name || '')?.[1]; if (!v || d.draft || d.prerelease || !plusRecente(v, app.getVersion())) return;
-  const a = (d.assets || []).find(a => a.name === `Valdombre-${v}-windows.zip`), sha = /^sha256:([0-9a-f]{64})$/.exec(a?.digest || '')?.[1];
-  if (!sha || !a.browser_download_url.startsWith(SOURCE)) return; // sans empreinte, rien n'est proposé
-  cible = { v, url: a.browser_download_url, taille: a.size, sha }; dire({ phase: 'dispo', nouvelle: v, taille: a.size });
+  let c; for (const f of [surSite, surGitHub]) try { c = await f(); break; } catch { } if (!c) return dire({ verif: false }); dire({ verif: true });
+  if (plusRecente(c.v, app.getVersion())) { cible = c; dire({ phase: 'dispo', nouvelle: c.v, taille: c.taille }); }
 }
 
 async function telecharger() {

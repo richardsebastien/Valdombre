@@ -16,7 +16,7 @@ Jeu d'exploration et de combat à la première personne, dans une île ouverte d
 
 GitHub compile le jeu, crée la Release avec le ZIP et met le site à jour (`.github/workflows/publier.yml`). Sans changement de version, seul le site est mis à jour.
 
-Les joueurs qui ont la version 2.1.0 ou plus récente voient la nouvelle version dans le menu du jeu et l'installent d'un clic. Pour que cela marche, garder le nom `Valdombre-x.y.z-windows.zip` et le dossier `Valdombre/` dans l'archive.
+Les joueurs qui ont la version 2.1.0 ou plus récente voient la nouvelle version dans le menu du jeu et l'installent d'un clic. Le jeu lit `version.json` sur le site, créé par `npm run site`, et interroge GitHub en secours. Pour que cela marche, garder le nom `Valdombre-x.y.z-windows.zip` et le dossier `Valdombre/` dans l'archive.
 
 ## Organisation
 | Fichier | Contenu |
