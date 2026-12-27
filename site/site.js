@@ -30,10 +30,19 @@ function show(l) {
 }
 show(lights[4]);
 
-// Bande-annonce : rien n'est téléchargé avant la lecture ; les commandes du navigateur apparaissent ensuite.
-const film = document.querySelector('.screen video'), lire = document.querySelector('.screen button');
-film.controls = false;
-lire.hidden = false;
-lire.onclick = () => { film.controls = true; lire.hidden = true; film.focus(); film.play().catch(() => {}); };
+// Bande-annonce : le lecteur YouTube n'est chargé qu'au clic. Sans JavaScript, le lien ouvre YouTube.
+const film = document.querySelector('.screen');
+film.querySelector('a').onclick = e => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  const f = document.createElement('iframe');
+  f.src = 'https://www.youtube-nocookie.com/embed/Fk8eH6V56tc?autoplay=1&rel=0&hl=fr';
+  f.title = 'Bande-annonce de Valdombre';
+  f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+  f.referrerPolicy = 'strict-origin-when-cross-origin';
+  f.allowFullscreen = true;
+  film.replaceChildren(f);
+  f.focus();
+};
 
 if (!/Windows/.test(navigator.userAgent)) document.querySelectorAll('.notwin').forEach(p => p.hidden = false);
