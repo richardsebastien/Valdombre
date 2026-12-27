@@ -3,7 +3,9 @@
 <p align="center">Cinq phares éteints, une île sans aube.<br>Jeu d’exploration et de combat à la première personne, dans une île ouverte de 4 km sur 4.</p>
 <p align="center"><a href="https://github.com/richardsebastien/Valdombre/releases/latest"><b>Télécharger pour Windows</b></a> · <a href="https://richardsebastien.github.io/Valdombre/">Site du jeu</a></p>
 
-![Un phare rallumé projette un rayon bleu vers un ciel de crépuscule](site/img/phare-rallume.webp)
+[![Le Gardien, colosse de pierre et de lave, image de la bande-annonce](site/img/bande-annonce.webp)](https://richardsebastien.github.io/Valdombre/#bande-annonce)
+
+<p align="center"><a href="https://richardsebastien.github.io/Valdombre/#bande-annonce">Voir la bande-annonce (1 min 16)</a></p>
 
 ## Le jeu
 

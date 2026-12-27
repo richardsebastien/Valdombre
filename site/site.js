@@ -30,4 +30,10 @@ function show(l) {
 }
 show(lights[4]);
 
+// Bande-annonce : rien n'est téléchargé avant la lecture ; les commandes du navigateur apparaissent ensuite.
+const film = document.querySelector('.screen video'), lire = document.querySelector('.screen button');
+film.controls = false;
+lire.hidden = false;
+lire.onclick = () => { film.controls = true; lire.hidden = true; film.focus(); film.play().catch(() => {}); };
+
 if (!/Windows/.test(navigator.userAgent)) document.querySelectorAll('.notwin').forEach(p => p.hidden = false);

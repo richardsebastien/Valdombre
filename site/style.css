@@ -33,6 +33,18 @@ h1{font-size:clamp(60px,9vw,124px);line-height:1;letter-spacing:-.02em;margin-le
 .meta{margin-top:12px;font-size:15px}
 .notwin{margin-top:16px;padding:12px 16px;background:var(--ink);border-radius:4px;font-size:16px}
 
+.see{margin-top:10px}.see a{display:inline-block;padding:8px 0}
+.trailer{padding:clamp(48px,6vw,88px) var(--gut)}
+.trailer .wrap{max-width:min(1240px,calc((100svh - 190px)*16/9))}
+.screen{position:relative;margin:clamp(20px,2.4vw,32px) 0 14px;background:var(--ink);border-radius:6px;overflow:hidden}
+.screen video{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.screen button{position:absolute;inset:0;width:100%;display:flex;align-items:flex-end;gap:14px;padding:clamp(16px,2.6vw,34px);border:0;background:linear-gradient(#1b183800 55%,#1b1838d9);color:var(--cream);font:600 19px/54px "Segoe UI",system-ui,sans-serif;cursor:pointer}
+.screen button[hidden]{display:none}
+.screen button:focus-visible{outline-offset:-6px}
+.screen i{width:54px;height:54px;border-radius:4px;background:var(--ice);transition:background .15s;display:grid;place-items:center}
+.screen i::after{content:"";width:18px;height:22px;margin-left:4px;background:var(--ink);clip-path:polygon(0 0,100% 50%,0 100%)}
+.screen button:hover i{background:#c9f4ff}
+
 .island{background:var(--sea);padding:clamp(48px,7vw,96px) var(--gut)}
 .island .wrap{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
 .map{position:relative}
@@ -114,6 +126,7 @@ footer a{padding:6px 0;margin:-6px 0}
   .intro .btn{margin-top:20px}
   .intro .btn,.sheet .btn{display:block;text-align:center}
   .map{margin-inline:-10px}.map button,.peak{font-size:14px}
+  .trailer{padding-inline:0}.trailer .wrap{max-width:none}.trailer h2,.trailer p{padding-inline:var(--gut)}.screen{border-radius:0}
   .wide img{height:auto;min-height:0;aspect-ratio:4/3}.wide::after{display:none}.wide figcaption{position:static;padding-top:24px}
   .trio{grid-template-columns:minmax(0,1fr);gap:36px}.trio figcaption,.trio figure:first-child figcaption{padding:18px var(--gut) 0}.trio img{aspect-ratio:16/10}
   .wide.last figcaption{padding-bottom:44px}
