@@ -1,0 +1,30 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Valdombre</title><link rel="stylesheet" href="style.css"></head><body>
+<canvas id="gl"></canvas>
+<div id="hurtlow"></div><div id="hurt"></div>
+<div id="hud">
+ <canvas id="compass" width="1040" height="96"></canvas>
+ <div id="quest"><b id="obj"></b><span id="objs"></span></div>
+ <div id="cross"><i></i><i></i><i></i><i></i><em></em></div><div id="hit"></div>
+ <div id="vitals"><div class="bar" id="hpb"><div id="hpf"></div><span id="hpn"></span></div><div class="bar" id="stb"><div id="stf"></div></div></div>
+ <div id="loot"><svg viewBox="0 0 20 30" width="14" height="21"><path d="M10 0 19 13 10 30 1 13Z" fill="#ffc861"/><path d="M10 0 19 13H1Z" fill="#ffe3a6"/></svg><span id="shards"></span></div>
+ <div id="prompt"><kbd>E</kbd><span id="ptext"></span></div>
+ <div id="boss"><b>Le Gardien de Valdombre</b><div><div id="bossf"></div></div></div>
+</div>
+<div id="area"></div><div id="toast"></div>
+<div id="map" class="screen"><canvas id="mapc" width="1200" height="1200"></canvas><p>Cliquez sur un camp découvert pour vous y rendre. <kbd>M</kbd> pour fermer.</p></div>
+<div id="menu" class="screen on"><div class="col">
+ <h1>Valdombre</h1><p id="tag">Cinq phares éteints, une île sans aube.</p>
+ <div id="load"><div id="loadf"></div></div>
+ <nav id="nav" hidden><button id="cont">Continuer</button><button id="new">Nouvelle partie</button><button id="opt">Options</button><button id="help">Commandes</button><button id="quit">Quitter</button></nav></div>
+ <section id="optp" class="panel" hidden><h2>Options</h2>
+  <label>Qualité graphique<select id="q"><option value="0">Basse</option><option value="1">Moyenne</option><option value="2">Haute</option><option value="3">Ultra</option></select></label>
+  <label>Champ de vision <output id="fovo"></output><input id="fov" type="range" min="60" max="100"></label>
+  <label>Sensibilité de la souris <output id="senso"></output><input id="sens" type="range" min="0.3" max="2.5" step="0.1"></label>
+  <label>Volume <output id="volo"></output><input id="vol" type="range" min="0" max="1" step="0.05"></label></section>
+ <section id="helpp" class="panel" hidden><h2>Commandes</h2><dl>
+  <dt>ZQSD / WASD</dt><dd>Se déplacer</dd><dt>Souris</dt><dd>Regarder</dd><dt>Clic gauche</dt><dd>Maintenir pour bander l’arc, relâcher pour tirer</dd><dt>Clic droit</dt><dd>Viser</dd><dt>Maj</dt><dd>Courir</dd><dt>Espace</dt><dd>Sauter ; maintenir en l’air pour planer</dd><dt>E</dt><dd>Interagir</dd><dt>F</dt><dd>Lanterne</dd><dt>M</dt><dd>Carte et voyage rapide</dd><dt>F11</dt><dd>Plein écran</dd><dt>Échap</dt><dd>Pause</dd></dl></section>
+</div>
+<div id="dead" class="screen"><h2>L’ombre vous emporte</h2><button id="retry">Se réveiller au dernier camp</button></div>
+<div id="end" class="screen"><h2>L’aube revient</h2><p id="endt"></p><button id="endb">Continuer à explorer</button></div>
+<div id="fps"></div>
+<script src="game.js"></script></body></html>

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Valdombre, jeu d’exploration pour Windows</title>
+<meta name="description" content="Téléchargez Valdombre : une île ouverte de 4 km sur 4 à explorer à pied, à l’arc et au planeur. Rallumez cinq phares et affrontez le Gardien.">
+<meta property="og:title" content="Valdombre">
+<meta property="og:description" content="Cinq phares éteints, une île sans aube. Jeu d’exploration et de combat pour Windows.">
+<meta name="theme-color" content="#1b1838">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b1838'/%3E%3Cpath d='M16 3 24 16 16 29 8 16Z' fill='%238fe6ff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+
+<header>
+  <a class="logo" href="#haut">Valdombre</a>
+  <nav aria-label="Sections">
+    <a href="#ile">L’île</a>
+    <a href="#aventure">L’aventure</a>
+    <a href="#commandes">Commandes</a>
+    <a href="#installer">Installer</a>
+  </nav>
+</header>
+
+<main id="contenu">
+<section class="hero" id="haut">
+  <img src="img/phare-eteint.webp" width="1920" height="1080" alt="" fetchpriority="high">
+  <img class="lit" src="img/phare-rallume.webp" width="1920" height="1080" alt="Un cercle de colonnes en pierre au crépuscule. Un cristal y projette un rayon bleu vers le ciel.">
+  <div class="intro">
+    <h1>Valdombre</h1>
+    <p class="tag">Cinq phares éteints, une île sans aube.</p>
+    <p>Explorez une île ouverte de 4 km sur 4, à pied, à l’arc et au planeur, pour y ramener la lumière.</p>
+    <a class="btn" href="telechargement/Valdombre-1.0.0-windows.zip" download>Télécharger pour Windows</a>
+    <p class="meta">Version <span data-v="version">1.0.0</span>, archive ZIP de <span data-v="zip">105 Mo</span></p>
+    <p class="notwin" hidden>Valdombre se joue sur un PC Windows. Ouvrez cette page depuis votre PC pour l’installer.</p>
+  </div>
+</section>
+
+<section class="island" id="ile">
+  <div class="wrap">
+    <div class="map">
+      <img src="img/carte.png" width="512" height="512" alt="Carte de l’île : neige au nord, désert à l’est, prairies au sud-est, bois d’automne au sud-ouest, forêt à l’ouest, et une montagne au centre.">
+      <span class="peak">Mont Valdombre</span>
+      <div id="pins"></div>
+    </div>
+    <div class="region">
+      <h2>Cinq régions, cinq phares</h2>
+      <p>Chaque phare rallumé vous donne un pouvoir. Choisissez-en un sur la carte.</p>
+      <figure aria-live="polite">
+        <img id="rimg" src="img/levant.webp" width="1920" height="1080" alt="Le Phare du Levant">
+        <figcaption>
+          <h3 id="rname">Phare du Levant</h3>
+          <p id="rplace">Prairies du Levant</p>
+          <p id="rgift"><b>Triple trait.</b> Chaque tir lance trois flèches.</p>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="adventure" id="aventure">
+  <figure class="wide">
+    <img src="img/planeur.webp" width="1920" height="1080" loading="lazy" alt="Vue sous la voile orange du planeur, au-dessus des prairies, face au Mont Valdombre.">
+    <figcaption><div class="wrap">
+      <h2>Sautez, le vent fait le reste</h2>
+      <p>Déployez le planeur en plein saut et cherchez les courants ascendants pour franchir les collines. Des tours, des villages en ruine et 60 éclats de lumière attendent ceux qui s’écartent du chemin.</p>
+    </div></figcaption>
+  </figure>
+  <div class="pair">
+    <figure>
+      <img src="img/combat.webp" width="1920" height="1080" loading="lazy" alt="De nuit, quatre ombres encapuchonnées approchent. Le joueur bande un arc à la flèche lumineuse.">
+      <figcaption>
+        <h2>La nuit, les ombres rôdent</h2>
+        <p>Une journée dure 24 minutes. Après le coucher du soleil, les ombres attaquent plus souvent et en plus grand nombre. Bandez l’arc à fond, visez juste, ou dormez au camp jusqu’à l’aube.</p>
+      </figcaption>
+    </figure>
+    <figure>
+      <img src="img/gardien.webp" width="1920" height="1080" loading="lazy" alt="Au sommet, sous les étoiles, le Gardien : une créature flottante faite de blocs rouges.">
+      <figcaption>
+        <h2>Au sommet, le Gardien</h2>
+        <p>Il reste scellé tant que les cinq phares ne brillent pas. Ensuite, un grand courant s’élève au pied de la montagne et vous porte jusqu’à lui.</p>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="controls" id="commandes">
+  <div class="wrap">
+    <div>
+      <h2>Commandes</h2>
+      <p>Le jeu se joue au clavier et à la souris. La sensibilité, le champ de vision et le volume se règlent dans les options.</p>
+    </div>
+    <dl>
+      <div><dt><kbd>ZQSD</kbd> ou <kbd>WASD</kbd></dt><dd>Se déplacer</dd></div>
+      <div><dt><kbd>Maj</kbd></dt><dd>Courir</dd></div>
+      <div><dt><kbd>Espace</kbd></dt><dd>Sauter, maintenir en l’air pour planer</dd></div>
+      <div><dt><kbd>Clic gauche</kbd></dt><dd>Maintenir pour bander l’arc, relâcher pour tirer</dd></div>
+      <div><dt><kbd>Clic droit</kbd></dt><dd>Viser</dd></div>
+      <div><dt><kbd>E</kbd></dt><dd>Interagir</dd></div>
+      <div><dt><kbd>F</kbd></dt><dd>Lanterne</dd></div>
+      <div><dt><kbd>M</kbd></dt><dd>Carte et voyage rapide entre les camps</dd></div>
+      <div><dt><kbd>F11</kbd></dt><dd>Plein écran</dd></div>
+      <div><dt><kbd>Échap</kbd></dt><dd>Pause</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="install" id="installer">
+  <img src="img/aube.webp" width="1920" height="1080" loading="lazy" alt="">
+  <div class="wrap">
+    <div class="sheet">
+      <h2>Installer Valdombre</h2>
+      <ol>
+        <li><b>Téléchargez l’archive</b> et enregistrez-la sur votre PC.</li>
+        <li><b>Extrayez tout le dossier.</b> Clic droit sur le ZIP, puis «&nbsp;Extraire tout&nbsp;». Le jeu ne démarre pas depuis l’archive.</li>
+        <li><b>Lancez Valdombre.exe</b> dans le dossier extrait.</li>
+      </ol>
+      <a class="btn" href="telechargement/Valdombre-1.0.0-windows.zip" download>Télécharger pour Windows</a>
+      <p class="notwin" hidden>Valdombre se joue sur un PC Windows. Ouvrez cette page depuis votre PC pour l’installer.</p>
+      <h3>Si Windows affiche un avertissement</h3>
+      <p>Le jeu n’a pas de signature d’éditeur, Windows peut donc bloquer le premier lancement. Si vous avez téléchargé l’archive sur ce site, cliquez sur «&nbsp;Informations complémentaires&nbsp;», puis «&nbsp;Exécuter quand même&nbsp;».</p>
+    </div>
+    <div class="sheet specs">
+      <h3>Configuration</h3>
+      <dl>
+        <div><dt>Système</dt><dd>Windows 10 ou 11, 64 bits</dd></div>
+        <div><dt>Carte graphique</dt><dd>Compatible WebGL 2, avec quatre niveaux de qualité au choix</dd></div>
+        <div><dt>Espace disque</dt><dd><span data-v="dossier">241 Mo</span> une fois extrait</dd></div>
+        <div><dt>Connexion</dt><dd>Inutile pour jouer</dd></div>
+        <div><dt>Sauvegarde</dt><dd>Automatique, sur votre PC</dd></div>
+        <div><dt>Langue</dt><dd>Français</dd></div>
+      </dl>
+      <details>
+        <summary>Vérifier le fichier téléchargé</summary>
+        <p>Dans PowerShell, la commande <code>Get-FileHash</code> suivie du chemin du ZIP doit afficher cette empreinte SHA-256 :</p>
+        <code data-v="empreinte">d8b6b6704d5e626476032656dcfb726aea3ea75f569c810859dcbb2973b0dae2</code>
+      </details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>Valdombre <span data-v="version">1.0.0</span></p>
+  <p>Toutes les images viennent du jeu.</p>
+  <a href="#haut">Haut de page</a>
+</footer>
+
+<script src="site.js"></script>
+</body>
+</html>

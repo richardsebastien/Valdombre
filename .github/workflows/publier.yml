@@ -1,0 +1,57 @@
+# À chaque envoi sur main : compile le jeu, publie le ZIP dans les Releases et met le site en ligne.
+# Un nouveau ZIP n'est créé que si la version de package.json a changé.
+name: Publier
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency: publier
+jobs:
+  jeu:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Compiler le jeu, ou reprendre la version déjà publiée
+        run: |
+          V=$(node -p "require('./package.json').version")
+          echo "V=$V" >> "$GITHUB_ENV"
+          if gh release view "v$V" > /dev/null 2>&1; then
+            gh release download "v$V" --pattern "Valdombre-$V-windows.zip" --dir site/telechargement
+            /c/Windows/System32/tar.exe -x -f "site/telechargement/Valdombre-$V-windows.zip"
+            npm run site -- --garder
+          else
+            npm ci
+            npm run dist
+            npm run site
+            gh release create "v$V" "site/telechargement/Valdombre-$V-windows.zip" --target "$GITHUB_SHA" --title "Valdombre $V" --notes "Extraire tout le ZIP, puis lancer Valdombre.exe (Windows 10 ou 11, 64 bits)."
+          fi
+      - name: Relier la page au ZIP des Releases
+        run: |
+          sed -i "s|href=\"telechargement/|href=\"https://github.com/$GITHUB_REPOSITORY/releases/download/v$V/|g" site/index.html
+          grep -q "releases/download/v$V/Valdombre-$V-windows.zip" site/index.html
+          rm -r site/telechargement
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+  site:
+    needs: jeu
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v5
