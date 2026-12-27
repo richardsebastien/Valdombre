@@ -7,18 +7,20 @@
  <div id="cross"><i></i><i></i><i></i><i></i><em></em></div><div id="hit"></div>
  <div id="vitals"><div class="bar" id="hpb"><div id="hpf"></div><span id="hpn"></span></div><div class="bar" id="stb"><div id="stf"></div></div></div>
  <div id="loot"><span class="r" style="--c:#ffc861" title="Éclats"><i></i><b id="shards"></b></span><span class="r" style="--c:#8fc4ff" title="Fer noir"><i></i><b id="rfer"></b></span><span class="r" style="--c:#b48aff" title="Essence"><i></i><b id="ress"></b></span><span class="r" style="--c:#ff6ad0" title="Gemmes"><i></i><b id="rgem"></b></span></div>
- <div id="arms"></div><div id="dmg"></div><div id="noms"></div><div id="equipe"></div><div id="tuto"><small id="tun"></small><b id="tut"></b><span id="tus"></span><div id="tup"><i></i></div><em><kbd>T</kbd> Passer le tutoriel</em></div>
+ <div id="arms"></div><div id="dmg"></div><div id="arh"><b id="arv"></b><span id="ars"></span><em id="arc"></em><small id="arn"></small><small id="arr"></small></div><div id="noms"></div><div id="equipe"></div><div id="tuto"><small id="tun"></small><b id="tut"></b><span id="tus"></span><div id="tup"><i></i></div><em><kbd>T</kbd> Passer le tutoriel</em></div>
  <div id="prompt"><kbd>E</kbd><span id="ptext"></span></div>
  <div id="boss"><b id="bossn"></b><div><div id="bossf"></div></div></div>
 </div>
 <div id="area"></div><div id="toast"></div>
 <div id="map" class="screen"><canvas id="mapc" width="1200" height="1200"></canvas><p>Cliquez sur un camp découvert pour vous y rendre. <kbd>M</kbd> pour fermer.</p></div>
-<div id="forge" class="screen"><div class="fg"><header><h2>Forge</h2><div id="fres"></div></header><div id="fcards"></div><p><kbd>E</kbd> ou <kbd>Échap</kbd> pour fermer. Fer noir : filons bleutés. Essence : ennemis vaincus. Gemmes : coffres, phares et capitaines.</p></div></div>
+<div id="forge" class="screen"><div class="fg"><header><h2>Forge</h2><div id="fres"></div></header><div id="ftabs" class="tabs"></div><div id="fcards"></div><p><kbd>E</kbd> ou <kbd>Échap</kbd> pour fermer. Fer noir : filons bleutés. Essence : ennemis vaincus. Gemmes : coffres, phares et capitaines.</p></div></div>
+<div id="journal" class="screen"><div class="fg"><header><h2>Journal</h2></header><div id="jtabs" class="tabs"></div><div id="jbox"></div><p><kbd>J</kbd> ou <kbd>Échap</kbd> pour fermer.</p></div></div>
+<div id="defi" class="screen"><div class="dp"><h2 id="dtitre"></h2><div id="dbox"></div></div></div>
 <div id="intro" class="screen"><h2>Première aventure ?</h2><p>Le tutoriel dure environ trois minutes : déplacements, tir, minerai, forge et combat. Vous pourrez l’arrêter à tout moment avec <kbd>T</kbd>.</p><div><button id="tyes">Commencer par le tutoriel</button><button id="tno">Passer le tutoriel</button></div></div>
 <div id="menu" class="screen on"><div class="col">
  <h1>Valdombre</h1><p id="tag">Cinq phares éteints, une île sans aube.</p>
  <div id="load"><div id="loadf"></div></div>
- <nav id="nav" hidden><button id="cont">Continuer</button><button id="new">Nouvelle partie</button><button id="multi">Jouer à plusieurs</button><button id="opt">Options</button><button id="help">Commandes</button><button id="quit">Quitter</button></nav>
+ <nav id="nav" hidden><button id="cont">Continuer</button><button id="plus2" hidden>Nouvelle partie +</button><button id="jour" hidden>Journal</button><button id="new">Nouvelle partie</button><button id="multi">Jouer à plusieurs</button><button id="opt">Options</button><button id="help">Commandes</button><button id="quit">Quitter</button></nav>
  <div id="maj" hidden><b id="majt"></b><span id="majs"></span><div id="majb" hidden><i id="majf"></i></div><button id="majo"></button></div><small id="ver"></small></div>
  <section id="coopp" class="panel" hidden><h2>À plusieurs</h2>
   <div id="chors"><p>Explorez l’île en coopération, jusqu’à 4 joueurs. Cette partie a sa propre sauvegarde, à part du solo.</p>
@@ -36,9 +38,9 @@
   <label>Sensibilité de la souris <output id="senso"></output><input id="sens" type="range" min="0.3" max="2.5" step="0.1"></label>
   <label>Volume <output id="volo"></output><input id="vol" type="range" min="0" max="1" step="0.05"></label></section>
  <section id="helpp" class="panel" hidden><h2>Commandes</h2><dl>
-  <dt>ZQSD / WASD</dt><dd>Se déplacer</dd><dt>Maj</dt><dd>Courir</dd><dt>Espace</dt><dd>Sauter ; maintenir en l’air pour planer</dd><dt>Ctrl ou C</dt><dd>Esquiver</dd><dt>Clic gauche</dt><dd>Attaquer ; maintenir pour bander l’arc</dd><dt>Clic droit</dt><dd>Viser, se garder ou pouvoir de l’arme</dd><dt>1 à 4, molette</dt><dd>Changer d’arme</dd><dt>R</dt><dd>Boire une potion</dd><dt>E</dt><dd>Interagir, miner, forger</dd><dt>F</dt><dd>Lanterne</dd><dt>M</dt><dd>Carte et voyage rapide</dd><dt>F11</dt><dd>Plein écran</dd><dt>Échap</dt><dd>Pause</dd></dl></section>
+  <dt>ZQSD / WASD</dt><dd>Se déplacer</dd><dt>Maj</dt><dd>Courir</dd><dt>Espace</dt><dd>Sauter ; maintenir en l’air pour planer</dd><dt>Ctrl ou C</dt><dd>Esquiver</dd><dt>Clic gauche</dt><dd>Attaquer ; maintenir pour bander l’arc</dd><dt>Clic droit</dt><dd>Viser, se garder ou pouvoir de l’arme</dd><dt>1 à 6, molette</dt><dd>Changer d’arme</dd><dt>R</dt><dd>Boire une potion</dd><dt>E</dt><dd>Interagir, miner, forger</dd><dt>F</dt><dd>Lanterne</dd><dt>M</dt><dd>Carte et voyage rapide</dd><dt>J</dt><dd>Journal : contrats, reliques, succès</dd><dt>F11</dt><dd>Plein écran</dd><dt>Échap</dt><dd>Pause</dd></dl></section>
 </div>
 <div id="dead" class="screen"><h2>L’ombre vous emporte</h2><p id="deadt"></p><button id="retry">Se réveiller au dernier camp</button></div>
-<div id="end" class="screen"><h2>L’aube revient</h2><p id="endt"></p><button id="endb">Continuer à explorer</button></div>
+<div id="end" class="screen"><h2>L’aube revient</h2><p id="endt"></p><button id="plus" hidden>Nouvelle partie + : garder son équipement et affronter une ombre plus forte</button><button id="endb">Continuer à explorer</button></div>
 <div id="fps"></div>
 <script src="game.js"></script></body></html>

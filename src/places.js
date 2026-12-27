@@ -1,6 +1,6 @@
 // Constructions : phares, camps, tours, villages, courants ascendants, éclats. Et collisions statiques.
 import * as THREE from 'three';
-import { SHRINES, CAMPS, TOWERS, VILLAGES, UPDRAFTS, SUMMIT, height, nearSite, rng, HALF } from './world.js';
+import { SHRINES, CAMPS, TOWERS, VILLAGES, UPDRAFTS, SUMMIT, ARENE, height, nearSite, rng, HALF } from './world.js';
 import { paint, merge, attr, sculpt, ell, cap, noise3 } from './geo.js';
 import { shared, fx, TRI, SOFT, softU, soft } from './gfx.js';
 
@@ -92,6 +92,13 @@ export function buildPlaces(scene) {
     const beam = new THREE.Mesh(new THREE.CylinderGeometry(7, 3, 700, 24, 1, true).translate(0, 350, 0), beamMat(0xffe2a0, 1)); beam.position.set(0, SUMMIT.h, 0); beam.visible = false; beam.frustumCulled = false; soft(beam, 4); scene.add(beam);
     out.summit = { ...SUMMIT, crystal: cr, beam }; }
 
+  // Arène des Ombres : dalle ronde, douze monolithes et un autel
+  { const b = new Builder(ARENE.x, ARENE.h, ARENE.z), a = 0x5c5466, c = 0x8f86a0, R = ARENE.R;
+    b.cyl(0, -4, 0, R + 1.6, R + 0.8, 4.2, 40, a, true, c).cyl(0, 0.2, 0, 3.2, 2.9, 0.22, 24, a, true, c).cyl(0, 0.4, 0, 0.85, 0.6, 1.05, 8, a, true, c);
+    for (let i = 0; i < 12; i++) { const t = i / 12 * 6.283 + 0.13, h = 5.2 + (i * 5 % 4) * 0.9, x = Math.cos(t) * (R + 0.2), z = Math.sin(t) * (R + 0.2); b.box(x, 0.1, z, 1.3, h, 2.1, -t, a, true, c); if (i % 3 === 0) b.box(x, h + 0.1, z, 1.7, 0.5, 2.5, -t, c, false); }
+    b.done(scene, mat); const cr = new THREE.Mesh(crystalG, glowLit(0x3a2440, 0xc05aff, 1.2)); cr.scale.setScalar(0.62); cr.position.set(ARENE.x, ARENE.h + 2.6, ARENE.z); cr.castShadow = true; scene.add(cr);
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.4, R - 0.2, 16, 72, 1, true).translate(0, 8, 0), beamMat(0xa04aff, 0.35)); beam.position.set(ARENE.x, ARENE.h, ARENE.z); beam.visible = false; soft(beam, 4); scene.add(beam); out.arene = { ...ARENE, crystal: cr, beam }; }
+
   const flameMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { ...softU(), time: shared.time, nz: shared.noise },
     vertexShader: 'varying vec2 u; varying float vz; void main(){ u=uv; vec4 c=modelMatrix*vec4(0.,0.,0.,1.); vec3 r=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]); gl_Position=projectionMatrix*viewMatrix*vec4(c.xyz+r*position.x+vec3(0.,position.y,0.),1.); vz=gl_Position.w; }',
     fragmentShader: SOFT + 'varying float vz; varying vec2 u; uniform float time; uniform sampler2D nz; void main(){ float n=texture2D(nz,vec2(u.x*.5,u.y*.35-time*.5)).r; float w=abs(u.x-.5+(n-.5)*.4*u.y)*2.; float f=smoothstep(.75*(1.-u.y)+.08,.0,w)*smoothstep(1.,.3,u.y+n*.4)*smoothstep(0.,.08,u.y); gl_FragColor=vec4(mix(vec3(3.2,.7,.1),vec3(4.,2.4,.8),f)*f,f*softVis(vz,.3)); }' });
@@ -144,5 +151,7 @@ export function buildPlaces(scene) {
   { const r = rng(77); let g = 0; while (out.shards.length < 60 && g++ < 5000) { const x = (r() * 2 - 1) * HALF * 0.85, z = (r() * 2 - 1) * HALF * 0.85, h = height(x, z); if (h < 2.5 || nearSite(x, z, 1.5) || Math.hypot(height(x + 2, z) - h, height(x, z + 2) - h) > 1.3 || out.shards.some(s => Math.hypot(s[0] - x, s[2] - z) < 170)) continue; out.shards.push([x, h + 1.1, z]); }
     const m = glowLit(0x3a2a10, 0xffb63c, 1.7), gm = new THREE.OctahedronGeometry(0.3, 0).scale(0.7, 1.4, 0.7);
     out.shards = out.shards.map(([x, y, z]) => { const o = new THREE.Mesh(gm, m); o.position.set(x, y, z); scene.add(o); return { x, y, z, mesh: o, got: false }; }); }
+  // Repaires des chefs traqués
+  { const r = rng(909); let g = 0; out.repaires = []; while (out.repaires.length < 16 && g++ < 9000) { const x = (r() * 2 - 1) * HALF * 0.78, z = (r() * 2 - 1) * HALF * 0.78, h = height(x, z); if (h < 4 || h > 190 || Math.hypot(x, z) < 300 || nearSite(x, z, 3) || Math.hypot(height(x + 5, z) - h, height(x, z + 5) - h) > 2 || [...VILLAGES, ...SHRINES, ARENE].some(o => Math.hypot(o.x - x, o.z - z) < 210) || out.repaires.some(o => Math.hypot(o.x - x, o.z - z) < 330)) continue; out.repaires.push({ x, z, h }); } }
   return out;
 }

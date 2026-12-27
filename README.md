@@ -10,7 +10,10 @@
 - **Une île à explorer** à pied et au planeur : prairies, forêt, désert, toundra et bois d’automne autour d’une montagne.
 - **Cinq phares à rallumer.** Chacun donne un pouvoir, comme le second saut ou la flèche explosive.
 - **Trois villages occupés.** Battez le capitaine et sa garnison pour gagner une épée, un marteau ou un bâton de foudre.
-- **Une forge** à chaque camp, pour améliorer quatre armes et trois pièces d’armure sur cinq niveaux.
+- **Une forge** à chaque camp, pour améliorer six armes et cinq pièces d’armure.
+- **L’Arène des Ombres** : des vagues sans fin, un score et un défi du jour aux règles changeantes.
+- **Des contrats et des reliques** : traquez des chefs d’élite et portez deux ou trois des douze reliques.
+- **La Nouvelle partie +** : gardez votre équipement et affrontez une ombre plus forte à chaque cycle.
 - **Des combats qui changent l’ambiance** : le ciel s’assombrit, des cendres tombent et la musique monte.
 - **Un Gardien** en trois phases, au sommet.
 - **La coopération jusqu’à 4 joueurs**, avec un simple code de partie.
@@ -48,11 +51,12 @@ Dans le menu, choisissez **Jouer à plusieurs**. Un joueur héberge et donne son
 | <kbd>Ctrl</kbd> ou <kbd>C</kbd> | Esquiver |
 | Clic gauche | Attaquer ; à l’arc, maintenir puis relâcher |
 | Clic droit | Viser, parer ou lancer le pouvoir de l’arme |
-| <kbd>1</kbd> à <kbd>4</kbd> ou molette | Changer d’arme |
+| <kbd>1</kbd> à <kbd>6</kbd> ou molette | Changer d’arme |
 | <kbd>R</kbd> | Boire une potion |
 | <kbd>E</kbd> | Interagir, miner, ouvrir la forge |
 | <kbd>F</kbd> | Lanterne |
 | <kbd>M</kbd> | Carte et voyage rapide |
+| <kbd>J</kbd> | Journal : contrats, reliques, succès |
 | <kbd>F11</kbd> | Plein écran |
 | <kbd>Échap</kbd> | Pause |
 

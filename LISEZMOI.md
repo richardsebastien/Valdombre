@@ -27,7 +27,8 @@ Les joueurs qui ont la version 2.1.0 ou plus récente voient la nouvelle version
 | `src/flora.js` | arbres, rochers, herbe |
 | `src/places.js` | constructions et collisions |
 | `src/player.js` | déplacements, armes, esquive, parade, planeur |
-| `src/gear.js` | armes, armure, coûts, garnisons des villages |
+| `src/gear.js` | armes, armure, reliques, coûts, garnisons des villages |
+| `src/defis.js` | vagues et règles de l'arène, contrats, succès |
 | `src/foes.js`, `src/entities.js` | ennemis et Gardien ; projectiles, dégâts, butin |
 | `src/sculpt.js`, `src/creatures.js`, `src/vfx.js` | sculpture des modèles, squelettes, effets |
 | `src/tuto.js` | tutoriel |

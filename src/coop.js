@@ -5,7 +5,7 @@ import { Reseau } from './net.js';
 import { Allie, F, COULEURS } from './allies.js';
 import { clamp } from './world.js';
 import { version } from '../package.json';
-const MAX = 4, CADENCE = 0.05, CLE = 'valdombre.coop', ARMES = ['s0', 's1', 's2', 'm0', 'm1', 'b0', 'b1', 'arc'], GENRES = ['rodeur', 'sorcier', 'loup', 'brute'];
+const MAX = 4, CADENCE = 0.05, CLE = 'valdombre.coop', ARMES = ['s0', 's1', 's2', 'm0', 'm1', 'b0', 'b1', 'arc', 'd0', 'd1', 'd9', 'l0', 'l1'], GENRES = ['rodeur', 'sorcier', 'loup', 'brute'];
 const r2 = v => Math.round(v * 100) / 100, num = (v, a = -1e5, b = 1e5, d = 0) => Number.isFinite(v) ? clamp(v, a, b) : d, vec = a => V(num(a?.[0]), num(a?.[1]), num(a?.[2])), t3 = v => [r2(v.x), r2(v.y), r2(v.z)];
 export const nomPropre = t => String(t ?? '').replace(/[\u0000-\u001f<>&]/g, '').trim().slice(0, 16) || 'Voyageur';
 export { COULEURS };
@@ -39,7 +39,7 @@ export class Coop {
   versHote(m) { if (this.chez) this.res.envoyer(this.chez, m); }
   numero() { return ++this.n; }
   naissance(e, o = {}) { if (this.hote) this.tous({ t: 'e+', l: [this.fiche(e, o)] }); e.fiche = o; }
-  fiche(e, o = e.fiche || {}) { return { i: e.id, k: e.kind, s: e.src, p: t3(e.pos), m: Math.round(e.max), d: r2(e.dmg || 0), n: o.name, c: o.scale, e: o.emis, r: o.rim }; }
+  fiche(e, o = e.fiche || {}) { return { i: e.id, k: e.kind, s: e.src, p: t3(e.pos), m: Math.round(e.max), d: r2(e.dmg || 0), n: o.name, c: o.scale, e: o.emis, r: o.rim, f: e.af }; }
   oubli(l) { if (this.on && this.hote && l.length) this.tous({ t: 'e-', l: l.map(e => e.id) }); }
   mort(e, dir) { if (this.on && this.hote) this.tous({ t: 'e!', i: e.id, d: dir ? t3(dir) : null }); }
   coup(e, d, dir, o) { this.versHote({ t: 'h', i: e.id, d: r2(d), v: t3(dir), k: o.kb, p: o.poise, c: o.crit ? 1 : 0 }); }
@@ -68,7 +68,7 @@ export class Coop {
     const E = this.G.combat.enemies.filter(e => !e.dead); for (let i = 0; i < E.length; i += 30) this.res.envoyer(l, { t: 'e+', l: E.slice(i, i + 30).map(e => this.fiche(e)), tot: 1 }); this.tous({ t: 'venu', id, nom: p.nom }, l); this.G.dire(`${p.nom} rejoint la partie`); this.G.change();
   }
   ajouter(id, nom) { const p = new Allie(id, nom, this.G.scene, this.G.player.wing); this.pals.push(p); return p; }
-  verifier(s) { const n = (i, a, b, d) => num(s?.[i], a, b, d); return [n(0), n(1), n(2), n(3, -1e4, 1e4), n(4, -2, 2), n(5, 0, 4095) | 0, n(6, 0, 3) | 0, n(7, 0, 1), n(8, 0, 5000), n(9, 1, 5000, 100), n(10, 0, 5) | 0]; }
+  verifier(s) { const n = (i, a, b, d) => num(s?.[i], a, b, d); return [n(0), n(1), n(2), n(3, -1e4, 1e4), n(4, -2, 2), n(5, 0, 4095) | 0, n(6, 0, 5) | 0, n(7, 0, 1), n(8, 0, 5000), n(9, 1, 5000, 100), n(10, 0, 10) | 0]; }
   chezInvite(l, m) {
     if (m.t === 'ok' && this.accueil) { this.on = true; for (const [id, nom] of m.j || []) this.ajouter(num(id, 0, 3) | 0, nomPropre(nom)); this.lancer(num(m.id, 1, 3) | 0, m.monde, m.perso); this.accueil.ok(); return; } if (m.t === 'non') { this.accueil?.ko(new Error(nomPropre2(m.r))); return; } if (!this.on) return; const C = this.G.combat;
     if (m.t === 's') { if (m.q <= this.vuSeq) return; this.vuSeq = m.q; for (const [id, ...s] of m.j) if (id !== this.id) this.pals.find(p => p.id === id)?.etat(this.verifier(s)); const I = new Map(C.enemies.map(e => [e.id, e])); for (const s of m.e) I.get(s[0])?.recevoir(s.map(v => num(v))); this.G.temps(num(m.h, 0, 24), num(m.r, 0, 1)); }
@@ -78,15 +78,15 @@ export class Coop {
   }
   naitre(f) {
     const C = this.G.combat, p = vec(f.p); if (C.enemies.some(e => e.id === f.i)) return; let e; if (f.k === 'gardien') { e = new Guardian(C, { loin: true }); e.id = f.i; e.max = e.hp = num(f.m, 1, 1e6, 6200); C.enemies.push(e); C.onBoss?.(e); return; }
-    if (!GENRES.includes(f.k)) return; e = new Foe(C, p.x, p.z, f.k, String(f.s ?? ''), { loin: true, max: num(f.m, 1, 1e6, 60), dm: num(f.d, 0, 200, 10), name: f.n ? String(f.n).slice(0, 60) : undefined, scale: f.c ? num(f.c, 0.5, 2, 1) : undefined, emis: f.e, rim: f.r }); e.id = f.i; C.enemies.push(e);
+    if (!GENRES.includes(f.k)) return; e = new Foe(C, p.x, p.z, f.k, String(f.s ?? ''), { loin: true, max: num(f.m, 1, 1e6, 60), dm: num(f.d, 0, 200, 10), name: f.n ? String(f.n).slice(0, 60) : undefined, scale: f.c ? num(f.c, 0.5, 2, 1) : undefined, emis: f.e, rim: f.r, af: f.f }); e.id = f.i; C.enemies.push(e);
   }
   // Gestes et pouvoirs des autres joueurs
   voir(m) {
     const p = this.pals.find(q => q.id === m.de), C = this.G.combat; if (!p) return; if (m.k === 'cp') { p.geste(ARMES[m.n]); return; } if (m.k === 'ec') { const l = (m.l || []).slice(0, 8).map(vec); if (l.length > 1) C.eclairVu(l); return; }
-    const q = vec(m.p); if (m.k === 'fl') C.shoot(q, vec(m.d).normalize(), num(m.a, 0, 1), 0, !!m.b, { vu: true }); else if (m.k === 'on') C.waveFx(q, num(m.a, 1, 20), num(m.b, 0, 0xffffff)); else if (m.k === 'no') C.novaVue(q, num(m.a, 1, 20));
+    const q = vec(m.p); if (m.k === 'fl') C.shoot(q, vec(m.d).normalize(), num(m.a, 0, 1), 0, !!(m.b & 1), { vu: true, lance: !!(m.b & 2) }); else if (m.k === 'on') C.waveFx(q, num(m.a, 1, 20), num(m.b, 0, 0xffffff)); else if (m.k === 'no') C.novaVue(q, num(m.a, 1, 20));
   }
   // ---- À chaque image
-  tick(dt, cam) { if (!this.on) return; for (const p of this.pals) p.update(dt, cam); if ((this.te += dt) < CADENCE) return; this.te = Math.min(this.te - CADENCE, CADENCE); const G = this.G, s = this.monEtat();
+  tick(dt, cam) { if (!this.on) return; const M = this.G.player; for (const p of this.pals) { p.update(dt, cam); const x = M.pos.x - p.pos.x, z = M.pos.z - p.pos.z, d = Math.hypot(x, z); if (d < 0.85 && Math.abs(M.pos.y - p.pos.y) < 1.5) { if (!p.dead && !M.dead) { const a = d > 0.05 ? Math.atan2(x, z) : this.id * 1.7, q = Math.min(0.85 - d, dt * 4); M.pos.x += Math.sin(a) * q; M.pos.z += Math.cos(a) * q; } if (d < 0.6) p.m.visible = false; } } /* on s'écarte au lieu de se superposer */ if ((this.te += dt) < CADENCE) return; this.te = Math.min(this.te - CADENCE, CADENCE); const G = this.G, s = this.monEtat();
     if (!this.hote) { this.res.vite(this.chez, { t: 'moi', s }); return; } if (!this.pals.length) return;
     const m = JSON.stringify({ t: 's', q: ++this.seq, h: Math.round(G.heure() * 1000) / 1000, r: G.pluie(), j: [[this.id, ...s], ...this.pals.map(p => [p.id, r2(p.vers.x), r2(p.vers.y), r2(p.vers.z), r2(p.yawV || 0), r2(p.pitch), p.f, p.w, r2(p.charge), Math.round(p.hp), Math.round(p.maxHp), p.lv])], e: G.combat.enemies.filter(e => !e.dead).map(e => e.etat()) }); for (const l of this.res.liens) if (l.joueur) this.res.vite(l, m); }
   monEtat() { const p = this.G.player, f = (p.ground ? F.sol : 0) | (p.swim ? F.nage : 0) | (p.glide ? F.plane : 0) | (p.sprint ? F.court : 0) | (p.guard ? F.garde : 0) | (p.drawing ? F.bande : 0) | (p.drink > 0 ? F.boit : 0) | (p.dead ? F.mort : 0) | (p.dashT > 0 ? F.ruade : 0); return [r2(p.pos.x), r2(p.pos.y), r2(p.pos.z), r2(p.yaw), r2(p.pitch), f, p.w, r2(p.charge), Math.ceil(p.hp), Math.round(p.maxHp), p.gear.lv[p.w]]; }

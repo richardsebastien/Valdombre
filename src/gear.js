@@ -1,20 +1,46 @@
 // Équipement : armes, armures, coûts et effets des améliorations.
-export const MAXLV = 5;
+export const MAXLV = 5, ABSLV = 10; // plafond de la forge : 5, puis +2 à chaque Nouvelle partie +
+export const plafond = cycle => Math.min(ABSLV, MAXLV + 2 * (cycle || 0));
 export const WEAPONS = [
   { id: 'arc', name: 'Arc de guet', color: 0x5ac8ff, lmb: 'Maintenir pour bander, relâcher pour tirer', rmb: 'Viser', perks: { 3: 'Corde vive : bande 35 % plus vite', 5: 'Trait perçant : traverse deux ennemis' } },
   { id: 'epee', name: 'Lame d’Aube', color: 0xffb84a, lmb: 'Enchaîner trois coups', rmb: 'Se garder ; juste avant l’impact : parade', perks: { 3: 'Soif de lumière : rend 5 % des dégâts en vie', 5: 'Croissant : le troisième coup projette une lame de lumière' } },
   { id: 'marteau', name: 'Brise-Roc', color: 0xff6a2a, lmb: 'Coup lourd qui étourdit', rmb: 'Séisme autour de vous', perks: { 3: 'Onde lourde : chaque coup frappe plus large', 5: 'Réplique : une seconde onde suit le séisme' } },
   { id: 'baton', name: 'Bâton d’Orage', color: 0x9aa4ff, lmb: 'Éclair qui rebondit', rmb: 'Nova de givre', perks: { 3: 'Fourche : deux rebonds de plus', 5: 'Grand froid : la nova frappe deux fois plus fort' } },
+  { id: 'croc', name: 'Crocs jumeaux', color: 0x7dffa0, lmb: 'Coups rapides, souvent critiques', rmb: 'Ruée qui traverse les ennemis', perks: { 3: 'Affûtés : 20 % de critiques en plus', 5: 'Curée : une ruée mortelle se recharge aussitôt' }, ou: 'Arène des Ombres, vague 8' },
+  { id: 'lance', name: 'Lance du Phare', color: 0xfff0a0, lmb: 'Longue estocade', rmb: 'Javelot qui transperce', perks: { 3: 'Élan : l’estocade repousse et touche plus loin', 5: 'Foudre d’aube : le javelot explose' }, ou: 'Vaincre le Gardien' },
 ];
+const pc = (b, l) => Math.round((1 - b ** l) * 100);
 export const ARMOR = [
-  { id: 'casque', name: 'Casque', fx: l => `+${l * 12} de vie` }, { id: 'plastron', name: 'Plastron', fx: l => `−${l * 7} % de dégâts subis` }, { id: 'bottes', name: 'Bottes', fx: l => `+${l * 8} d’endurance, +${l * 2} % de vitesse` },
+  { id: 'casque', name: 'Casque', fx: l => `+${l * 12} de vie` }, { id: 'plastron', name: 'Plastron', fx: l => `−${pc(0.93, l)} % de dégâts subis` }, { id: 'bottes', name: 'Bottes', fx: l => `+${l * 8} d’endurance, +${l * 2} % de vitesse` },
+  { id: 'gants', name: 'Gants', fx: l => `+${l * 4} % de dégâts` }, { id: 'cape', name: 'Cape', fx: l => `−${pc(0.92, l)} % d’endurance pour esquiver et planer` },
 ];
-export const cost = lv => ({ fer: 2 + 2 * lv, ess: 3 + 4 * lv, gem: lv < 2 ? 0 : lv - 1 });
+// Reliques : effets passifs, deux portées à la fois (trois en Nouvelle partie +)
+export const RELIQUES = [
+  { id: 'croc', name: 'Croc sanglant', t: 'Chaque ennemi vaincu près de vous rend 6 de vie.', c: '#ff6a6a' },
+  { id: 'oeil', name: 'Œil du guetteur', t: 'Une chance sur dix d’infliger un coup critique.', c: '#ffd86a' },
+  { id: 'plume', name: 'Plume de vent', t: 'Les esquives coûtent moitié moins d’endurance.', c: '#a8e8ff' },
+  { id: 'ambre', name: 'Larme d’ambre', t: 'Les potions rendent 90 % de la vie.', c: '#ffb04a' },
+  { id: 'epine', name: 'Écaille d’épines', t: 'Un ennemi qui vous frappe au corps à corps subit 35 dégâts.', c: '#a0d080' },
+  { id: 'phenix', name: 'Cendre de phénix', t: 'Vous survivez à un coup mortel, une fois toutes les 3 minutes.', c: '#ff8a3a' },
+  { id: 'sable', name: 'Sablier fêlé', t: 'Les pouvoirs des armes se rechargent 30 % plus vite.', c: '#e0c890' },
+  { id: 'mineur', name: 'Lampe du mineur', t: 'Un fer noir de plus à chaque filon frappé.', c: '#8fc4ff' },
+  { id: 'rage', name: 'Masque de rage', t: '+30 % de dégâts quand il vous reste moins de 40 % de vie.', c: '#ff5a8a' },
+  { id: 'perle', name: 'Perle d’éclat', t: 'La vie revient deux fois plus tôt et plus vite.', c: '#d8c0ff' },
+  { id: 'sceau', name: 'Sceau du Gardien', t: '12 % de dégâts subis en moins.', c: '#c0c8d8' },
+  { id: 'chasse', name: 'Trophée de chasse', t: '+25 % de dégâts contre les élites, les capitaines et le Gardien.', c: '#e8a86a' },
+];
+export const places = cycle => cycle > 0 ? 3 : 2;
+export const cost = lv => ({ fer: 2 + 2 * lv, ess: 3 + 4 * lv, gem: lv < 2 ? 0 : lv < 5 ? lv - 1 : 4 });
 export const RES = { fer: ['Fer noir', '#8fc4ff'], ess: ['Essence', '#b48aff'], gem: ['Gemmes', '#ff6ad0'] };
 export const power = lv => 1 + 0.2 * lv;
-export const fresh = () => ({ own: [1, 0, 0, 0], lv: [0, 0, 0, 0], ar: [0, 0, 0], fer: 0, ess: 0, gem: 0, pot: 3, cur: 0 });
-export const can = (g, lv) => { const c = cost(lv); return lv < MAXLV && g.fer >= c.fer && g.ess >= c.ess && g.gem >= c.gem; };
-export function upgrade(g, kind, i) { const a = kind === 'w' ? g.lv : g.ar; if (!can(g, a[i])) return false; const c = cost(a[i]); g.fer -= c.fer; g.ess -= c.ess; g.gem -= c.gem; a[i]++; return true; }
+export const fresh = () => ({ own: [1, 0, 0, 0, 0, 0], lv: [0, 0, 0, 0, 0, 0], ar: [0, 0, 0, 0, 0], rel: [], eq: [], fer: 0, ess: 0, gem: 0, pot: 3, cur: 0 });
+// Remet un équipement en ordre : anciennes sauvegardes, ou données reçues d'un autre PC (uniquement des nombres dans les bornes du jeu)
+export function sain(g, cycle = 0) {
+  const n = (v, b, d = 0) => Number.isFinite(+v) ? Math.max(0, Math.min(b, Math.floor(+v))) : d, l = (a, k, b) => Array.from({ length: k }, (_, i) => n(a?.[i], b)), ids = a => [...new Set((Array.isArray(a) ? a : []).filter(i => Number.isInteger(i) && i >= 0 && i < RELIQUES.length))], own = l(g?.own, 6, 1), rel = ids(g?.rel); own[0] = 1; const cur = n(g?.cur, 5);
+  return { own, lv: l(g?.lv, 6, ABSLV), ar: l(g?.ar, 5, ABSLV), rel, eq: ids(g?.eq).filter(i => rel.includes(i)).slice(0, places(cycle)), fer: n(g?.fer, 9999), ess: n(g?.ess, 9999), gem: n(g?.gem, 9999), pot: n(g?.pot, 3, 3), cur: own[cur] ? cur : 0 };
+}
+export const can = (g, lv, max = MAXLV) => { const c = cost(lv); return lv < max && g.fer >= c.fer && g.ess >= c.ess && g.gem >= c.gem; };
+export function upgrade(g, kind, i, max = MAXLV) { const a = kind === 'w' ? g.lv : g.ar; if (!can(g, a[i], max)) return false; const c = cost(a[i]); g.fer -= c.fer; g.ess -= c.ess; g.gem -= c.gem; a[i]++; return true; }
 // Bastions des trois villages : composition de la garnison et capitaine
 export const BASTIONS = [
   { arm: 1, cap: { name: 'Morvane, geôlier des Brumes', emis: 0x6affc0, rim: 0x0c4a38, hp: 1.15, scale: 1.08 }, foes: ['rodeur', 'rodeur', 'loup', 'loup'] },

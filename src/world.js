@@ -122,6 +122,8 @@ export const UPDRAFTS = [
   { x: 90, z: 470, up: 330, great: true }, // s'éveille quand les cinq phares brillent
 ];
 export const SUMMIT = { x: 0, z: 0 };
+// Emplacement choisi pour ne déplacer aucun filon, coffre ni éclat : les sauvegardes les désignent par leur rang
+export const ARENE = { name: 'Arène des Ombres', x: 220, z: 1215, R: 23 };
 
 const sites = [], siteGrid = new Map();
 function addSite(o, r, minH) {
@@ -138,6 +140,7 @@ CAMPS.forEach(s => addSite(s, 9, 5));
 TOWERS.forEach(s => addSite(s, 9, 9));
 VILLAGES.forEach(s => addSite(s, 30, 7));
 UPDRAFTS.forEach(s => addSite(s, 6, 5));
+addSite(ARENE, 27, 9);
 
 export function height(x, z) {
   let h = rawHeight(x, z);
