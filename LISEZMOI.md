@@ -32,6 +32,9 @@ Les joueurs qui ont la version 2.1.0 ou plus récente voient la nouvelle version
 | `src/faille.js` | la Faille : plan des étages tiré d'une graine, décors, salles, butin ; l'espace souterrain est au large, à x > 4000 |
 | `src/donjons.js`, `src/miroirs.js` | les cinq donjons : plans, énigmes, pièges, mobilier, entrées sur l'île ; tracé des rayons de miroirs. Les murs, herses et combats viennent de `faille.js` |
 | `src/colosses.js` | Ormak, Sahr et Ilvane : trajets, actions, points faibles, retour après leur chute |
+| `src/recoltes.js`, `src/peche.js` | plantes, bois et pierre à ramasser, plats et élixirs ; pêche et espèces de poissons |
+| `src/villages.js` | villages à rebâtir : chantiers, bâtiments, habitants. Leurs terrains sont fixés dans `CHANTIERS` (`src/world.js`) |
+| `src/imprevus.js` | événements imprévus : tirage par l'hôte, déroulement, récompenses |
 | `src/effets.js` | effets des armes enchantées et des pouvoirs, tirages, raretés |
 | `src/reperes.js` | mini-carte, repères et leur suivi |
 | `src/gear.js` | armes, armure, reliques, vestiges, coûts, garnisons des villages |

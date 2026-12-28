@@ -131,6 +131,8 @@ export const ARENE = { name: 'Arène des Ombres', x: 220, z: 1215, R: 23 };
 export const FAILLE = { x: 26, z: 1332 }, gouffre = { x: 6000, z: 0, y: 600, sol: null, sorte: 'stone' };
 // Entrées des cinq donjons, du plus facile au plus dur : posées sans toucher au relief, comme la Faille
 export const ANTRES = [{ x: 488, z: 829 }, { x: -810, z: 1225 }, { x: -689, z: -18 }, { x: 1192, z: 576 }, { x: 686, z: -1096 }];
+// Terrains à bâtir des trois villages : auberge, bâtiment propre au village, tour. Choisis entre les maisons, hors des sentiers ; rien n'y pousse
+export const CHANTIERS = [[[-119.4, 929.1], [-167.6, 912.7], [-174, 962]], [[783.6, 448.1], [832.3, 423.9], [777.5, 398.7]], [[-733.2, -701.6], [-757.2, -752.4], [-780.2, -696.5]]];
 const sites = [], siteGrid = new Map();
 function addSite(o, r, minH) {
   o.h = Math.max(rawHeight(o.x, o.z), minH); o.r = r; sites.push(o);
@@ -176,6 +178,7 @@ export function sentier(x, z) { const l = bouts.get(clef(x, z)); if (!l) return 
 export const EMPRISE = { halte: 7, ombre: 8.5, ruine: 7, stele: 2.6, autel: 4, veille: 8, arche: 4.5, epave: 8, statue: 3, puits: 2.8, dolmen: 4, obelisque: 2.6 };
 const coins = new Map(); for (const t in LIEUX) for (const [x, z] of LIEUX[t]) for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) { const k = (Math.floor(x / 32) + u) * 1000 + Math.floor(z / 32) + v; if (!coins.has(k)) coins.set(k, []); coins.get(k).push(x, z, EMPRISE[t]); }
 for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) { const k = (Math.floor(FAILLE.x / 32) + u) * 1000 + Math.floor(FAILLE.z / 32) + v; if (!coins.has(k)) coins.set(k, []); coins.get(k).push(FAILLE.x, FAILLE.z, 6.5); }
+for (const [x, z, R] of CHANTIERS.flatMap(l => l.map(([x, z], i) => [x, z, [12, 10.5, 7][i]]))) for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) { const k = (Math.floor(x / 32) + u) * 1000 + Math.floor(z / 32) + v; if (!coins.has(k)) coins.set(k, []); coins.get(k).push(x, z, R); }
 for (const A of ANTRES) for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) { const k = (Math.floor(A.x / 32) + u) * 1000 + Math.floor(A.z / 32) + v; if (!coins.has(k)) coins.set(k, []); coins.get(k).push(A.x, A.z, 13); }
 // Emprise du petit lieu le plus proche : 0 en son centre, 1 à sa limite
 export function emprise(x, z) { const l = coins.get(clef(x, z)); let m = 9; if (l) for (let i = 0; i < l.length; i += 3) m = Math.min(m, Math.hypot(x - l[i], z - l[i + 1]) / l[i + 2]); return m; }

@@ -54,6 +54,13 @@ const N = { // nom : [niveau dB, variantes, stéréo]
   porte: [-17, [[[`${B}bfh1_rock_breaking_02`, 0, 9, { r: 0.55, lp: 2400 }], [`${BG}cannon_04`, 0, 9, { r: 0.6, lp: 700, t: 0.35 }], [`${MW}hammer_03`, 0, 9, { r: 0.45, t: 0.36, g: -4 }]], [[`${B}bfh1_rock_breaking_01`, 0, 9, { r: 0.5, lp: 2600 }], [`${BG}cannon_01`, 0, 9, { r: 0.55, lp: 700, t: 0.3 }], [`${MW}hammer_01`, 0, 9, { r: 0.45, t: 0.3, g: -4 }]]]],
   // donjons et colosses
   ...Object.fromEntries([293.7, 349.2, 392, 440, 523.3].map((f, i) => ['cloche' + i, [-19, [[['cloche', [f], { d: 2.6 }], ['cloche', [f / 2], { d: 3, g: -7 }], [`${C1}bell_03`, 0, 9, { g: -15, r: f / 440 }]]]]])),
+  plouf: [-20, [7, 10, 12].map((k, i) => [[`${EAU}splash_${deux(k)}`, 0, 9, { r: 1.25 + i * 0.12 }], ['plop_0' + (1 + i % 2), 0, 9, { g: -4, r: 0.9 }]])],
+  moulinet: [-29, [1, 1.15, 0.9].map(r => [...[0, 0.055, 0.11, 0.165, 0.22].map(t => [`${RPG}metalClick`, 0, 9, { t, r: 1.7 * r, g: -t * 18 }]), [`${RPG}handleSmallLeather.ogg`, 0, 9, { g: -8 }]])],
+  cueillir: [-27, [0, 1, 2].map(i => [[`${PAS}leaves0${1 + i % 2}`, 0, 0.5, { r: 1.2 + i * 0.1, f: 0.2 }], [`${R2}cloth.wav`, 0, 9, { g: -4, r: 1.15 }], ['plop_01', 0, 9, { g: -9, r: 1.5 }]])],
+  cuire: [-22, [[['loop_bubbles_1', 0, 2.2, { f: 0.9 }], ['burble_01', 0, 9, { g: -4, t: 0.2 }], [`${RPG}metalPot1`, 0, 9, { g: -5 }], [`${C2}sfx100v2_air_01`, 0, 1.6, { g: -12, hp: 900, t: 0.7, f: 1 }]]]],
+  batir: [-17, [[...[0, 0.24, 0.48, 0.86, 1.1].map((t, i) => [`${MW}wood_hammer_0${1 + i % 2}`, 0, 9, { t, r: 0.95 + (i % 3) * 0.05 }]), [`${MW}wood_hit_04`, 0, 9, { t: 1.4, r: 0.6 }], [`${B}bfh1_rock_falling_03`, 0, 9, { t: 1.42, g: -7 }]]]],
+  etoile: [-17, [[[`${C2}sfx100v2_air_02`, 0, 9, { r: 0.35, f: 1.5 }], [`${C2}sfx100v2_thunder_01`, 0.6, 5.2, { r: 0.55, g: -5, lp: 700, f: 2 }], ['cloche', [1174, 1568, 2093], { d: 1.4, pas: 0.12, g: -14 }]]]],
+  cor: [-16, [[['cloche', [98, 147], { d: 2.8, pas: 0, g: 2 }], [`${C1}gong_01`, 0, 9, { r: 0.7, g: -3 }], [`${C1}gong_02`, 0, 9, { r: 0.62, t: 0.9, g: -4 }], ['howl', 0, 9, { r: 0.55, g: -10 }]]]],
   rouage: [-20, [1, 0.88, 1.12].map((r, i) => [[`${MW}hammer_0${1 + i}`, 0, 9, { r: 0.7 * r }], ['machine_0' + (1 + i), 0, 1.1, { g: -5, r: 0.8 * r, f: 0.5 }], [`${RPG}metalClick`, 0, 9, { t: 0.08, r: 0.7 }]])],
   grappin: [-20, [1, 1.12].map(r => [['Crossbow Shoot', 0, 0.6, { r: 1.2 * r, f: 0.2 }], [`${R2}cloth-heavy.wav`, 0, 9, { r: 1.3 * r, t: 0.03 }], [`${C2}sfx100v2_air_03`, 0, 9, { r: 1.2 * r, g: -4, t: 0.04 }]])],
   flamme: [-20, [0.8, 1].map(r => [[`${C2}sfx100v2_air_02`, 0, 9, { r: 0.7 * r, lp: 3000 }], ['fire-crackling__fire-1', 1, 2.2, { g: -3, f: 0.6 }], [`${R2}magic1.wav`, 0, 9, { r: 0.6 * r, g: -9 }]])],

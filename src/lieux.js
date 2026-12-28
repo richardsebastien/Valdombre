@@ -100,6 +100,7 @@ export class Pnj {
     this.L = L; this.nom = nom; this.pos = new THREE.Vector3(L.pnj.x, L.pnj.y, L.pnj.z); const m = spawnModel('heros', { teinte, emis }); m.u.uTe.value.multiplyScalar(3); this.m = m.mesh; this.b = m.bones; this.m.position.copy(this.pos); this.m.visible = false; this.m.castShadow = true; scene.add(this.m); this.yaw = Math.atan2(L.x - this.pos.x, L.z - this.pos.z); this.t = nom.length; this.salut = 0; solidCyl(this.pos.x, this.pos.z, 0.38, this.pos.y - 1, this.pos.y + 1.8);
     marqueG ??= merge([new THREE.OctahedronGeometry(0.1, 0).scale(1, 2.3, 1).translate(0, 0.22, 0), new THREE.OctahedronGeometry(0.075, 0).translate(0, -0.14, 0)].map(g => paint(g, 0xffffff))); this.marque = new THREE.Mesh(marqueG, new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffc040).multiplyScalar(2.2) })); this.marque.visible = false; scene.add(this.marque);
   }
+  retirer() { this.m.parent?.remove(this.m, this.marque); this.m.material.dispose(); this.m.skeleton.dispose(); this.marque.material.dispose(); }
   signe(c) { this.sig = c; if (c) this.marque.material.color.set(c).multiplyScalar(2.2); }
   update(dt, p, T) {
     const d = Math.hypot(p.x - this.pos.x, p.z - this.pos.z); this.d = d; this.m.visible = d < 170; this.marque.visible = !!this.sig && d < 170; if (d > 170) return; this.t += dt; const L = this.m.userData.lod, g = L[d > 40 ? 1 : 0]; if (this.m.geometry !== g) this.m.geometry = g; this.m.castShadow = d < 70;

@@ -127,12 +127,13 @@ export function buildPlaces(scene) {
     const last = (N - 1) * 0.262 + n; for (let i = 0; i < 9; i++) { const t = last + 0.9 + i * 0.6; b.box(Math.cos(t) * 3.05, H + 0.3, Math.sin(t) * 3.05, 0.45, 0.8, 1.2, -t, 0x77736a, true, 0xa39e90); }
     b.done(scene, mat); out.shards.push([s.x, s.h + H + 1.6, s.z]); { const a = n * 1.7 + 2; out.chests.push(chest(scene, mat, s.x + Math.cos(a) * 7.4, s.h, s.z + Math.sin(a) * 7.4, a, {})); }
   });
+  out.maisons = [[], [], []];
   VILLAGES.forEach((s, n) => {
     const r = rng(40 + n), b = new Builder(s.x, s.h, s.z), wall = [0xb8a88c, 0xc89868, 0x98a4ae][n], w2 = [0xd6c8aa, 0xe2b888, 0xc4d0da][n];
     for (let i = 0; i < 7; i++) {
       const t = i / 7 * 6.283 + r() * 0.3, d = 17 + r() * 8, x = Math.cos(t) * d, z = Math.sin(t) * d, W = 6 + r() * 2.5, D = 5 + r() * 2, h = 2.9, rot = -t + Math.PI / 2, c = Math.cos(rot), q = Math.sin(rot);
       const at = (lx, lz) => [x + lx * c + lz * q, z - lx * q + lz * c], wl = (lx, lz, w, dd, y = -1, hh = h + 1) => { const [px, pz] = at(lx, lz); b.box(px, y, pz, w, hh, dd, rot, wall, true, w2); };
-      const br = r() < 0.4; wl(0, D / 2, W, 0.35, -1, br ? 2.6 : h + 1); wl(-W / 2, 0, 0.35, D); wl(W / 2, 0, 0.35, D, -1, br ? 3 : h + 1); wl(-W / 4 - 0.35, -D / 2, W / 2 - 0.7, 0.35); wl(W / 4 + 0.35, -D / 2, W / 2 - 0.7, 0.35);
+      const br = r() < 0.4; out.maisons[n].push({ x: s.x + x, z: s.z + z, W, D, rot, br }); wl(0, D / 2, W, 0.35, -1, br ? 2.6 : h + 1); wl(-W / 2, 0, 0.35, D); wl(W / 2, 0, 0.35, D, -1, br ? 3 : h + 1); wl(-W / 4 - 0.35, -D / 2, W / 2 - 0.7, 0.35); wl(W / 4 + 0.35, -D / 2, W / 2 - 0.7, 0.35);
       if (!br) { for (const k of [-1, 1]) b.geo(paint(new THREE.BoxGeometry(W + 0.9, 0.18, D / 2 + 1.3, 5, 1, 3).rotateX(k * 0.62).translate(0, h + 0.95, k * (D / 4 + 0.12)), [0x6a3f2c, 0x8f5a38, 0x55606c][n], [0x96583a, 0xb87a4c, 0xdfe8f0][n], 0.06).rotateY(rot).translate(x, 0, z), 7);
         const [bx, bz] = at(W * 0.25, D * 0.25); b.kind(7).box(bx, 0, bz, 0.9, 0.8, 0.9, rot + 0.4, 0x6b4d30, true, 0x8f6b45).kind(6); for (const k of [-1, 0, 1]) { const [qx, qz] = at(k * W * 0.42, D / 2 + 0.24); b.geo(paint(new THREE.BoxGeometry(0.18, h + 0.7, 0.14).rotateY(rot).translate(qx, h / 2, qz), 0x4a3524, 0x5f4630), 7); } }
       else out.shards.push([s.x + x, s.h + 1, s.z + z]);
@@ -157,7 +158,7 @@ export function buildPlaces(scene) {
   { const r = rng(77); let g = 0; while (out.shards.length < 60 && g++ < 5000) { const x = (r() * 2 - 1) * HALF * 0.85, z = (r() * 2 - 1) * HALF * 0.85, h = height(x, z); if (h < 2.5 || nearSite(x, z, 1.5) || Math.hypot(height(x + 2, z) - h, height(x, z + 2) - h) > 1.3 || out.shards.some(s => Math.hypot(s[0] - x, s[2] - z) < 170)) continue; out.shards.push([x, h + 1.1, z]); }
     const m = glowLit(0x3a2a10, 0xffb63c, 1.7), gm = new THREE.OctahedronGeometry(0.3, 0).scale(0.7, 1.4, 0.7);
     out.shards = out.shards.map(([x, y, z]) => { const o = new THREE.Mesh(gm, m); o.position.set(x, y, z); scene.add(o); return { x, y, z, mesh: o, got: false }; }); }
-  out.coffreG = chestG;
+  out.coffreG = chestG; out.minerai = () => { const m = new THREE.Mesh(oreG, creatureMat({ emis: 0xff9a40 })); m.castShadow = m.receiveShadow = true; return m; };
   // Repaires des chefs traqués
   { const r = rng(909); let g = 0; out.repaires = []; while (out.repaires.length < 16 && g++ < 9000) { const x = (r() * 2 - 1) * HALF * 0.78, z = (r() * 2 - 1) * HALF * 0.78, h = height(x, z); if (h < 4 || h > 190 || Math.hypot(x, z) < 300 || nearSite(x, z, 3) || Math.hypot(height(x + 5, z) - h, height(x, z + 5) - h) > 2 || [...VILLAGES, ...SHRINES, ARENE].some(o => Math.hypot(o.x - x, o.z - z) < 210) || out.repaires.some(o => Math.hypot(o.x - x, o.z - z) < 330)) continue; out.repaires.push({ x, z, h }); } }
   return out;

@@ -1,5 +1,6 @@
 // Équipement : armes, armures, coûts et effets des améliorations.
 import { sainButin } from './effets.js';
+import { inventaire, PLATS, ELIXIRS, DUREE_PLAT } from './recoltes.js';
 export const MAXLV = 5, ABSLV = 10; // plafond de la forge : 5, puis +2 à chaque Nouvelle partie +
 export const plafond = cycle => Math.min(ABSLV, MAXLV + 2 * (cycle || 0));
 export const WEAPONS = [
@@ -41,14 +42,16 @@ export const VESTIGES = [
   { name: 'Cœur de givre', t: 'Une parade ou une esquive au dernier instant gèle tout autour de vous.', c: '#a0d8ff' },
 ];
 export const places = cycle => cycle > 0 ? 3 : 2;
-export const cost = lv => ({ fer: 2 + 2 * lv, ess: 3 + 4 * lv, gem: lv < 2 ? 0 : lv < 5 ? lv - 1 : 4 });
+// La grande forge du Bourg Gelé fait un prix : remise en cours, 1 partout ailleurs
+let remise = 1; export const solder = v => { remise = v || 1; }; const rab = v => v && Math.max(1, Math.floor(v * remise));
+export const cost = lv => ({ fer: rab(2 + 2 * lv), ess: rab(3 + 4 * lv), gem: rab(lv < 2 ? 0 : lv < 5 ? lv - 1 : 4) });
 export const RES = { fer: ['Fer noir', '#8fc4ff'], ess: ['Essence', '#b48aff'], gem: ['Gemmes', '#ff6ad0'] };
 export const power = lv => 1 + 0.2 * lv;
-export const fresh = () => ({ own: [1, 0, 0, 0, 0, 0], lv: [0, 0, 0, 0, 0, 0], ar: [0, 0, 0, 0, 0], rel: [], eq: [], but: [], ves: [0, 0, 0, 0, 0], fer: 0, ess: 0, gem: 0, pot: 3, cur: 0 });
+export const fresh = () => ({ own: [1, 0, 0, 0, 0, 0], lv: [0, 0, 0, 0, 0, 0], ar: [0, 0, 0, 0, 0], rel: [], eq: [], but: [], ves: [0, 0, 0, 0, 0], inv: inventaire(), mets: [0, 0], eli: [0, 0], fer: 0, ess: 0, gem: 0, pot: 3, cur: 0 });
 // Remet un équipement en ordre : anciennes sauvegardes, ou données reçues d'un autre PC (uniquement des nombres dans les bornes du jeu)
 export function sain(g, cycle = 0) {
   const n = (v, b, d = 0) => Number.isFinite(+v) ? Math.max(0, Math.min(b, Math.floor(+v))) : d, l = (a, k, b) => Array.from({ length: k }, (_, i) => n(a?.[i], b)), ids = a => [...new Set((Array.isArray(a) ? a : []).filter(i => Number.isInteger(i) && i >= 0 && i < RELIQUES.length))], own = l(g?.own, 6, 1), rel = ids(g?.rel); own[0] = 1; const cur = n(g?.cur, 5);
-  return { but: sainButin(g?.but), own, lv: l(g?.lv, 6, ABSLV), ves: l(g?.ves, 5, 1), ar: l(g?.ar, 5, ABSLV), rel, eq: ids(g?.eq).filter(i => rel.includes(i)).slice(0, places(cycle)), fer: n(g?.fer, 9999), ess: n(g?.ess, 9999), gem: n(g?.gem, 9999), pot: n(g?.pot, 3, 3), cur: own[cur] ? cur : 0 };
+  return { but: sainButin(g?.but), own, lv: l(g?.lv, 6, ABSLV), ves: l(g?.ves, 5, 1), inv: inventaire(g?.inv), mets: [n(g?.mets?.[0], PLATS.length - 1), n(g?.mets?.[1], DUREE_PLAT * 1.5)], eli: [n(g?.eli?.[0], ELIXIRS.length - 1), n(g?.eli?.[1], 5)], ar: l(g?.ar, 5, ABSLV), rel, eq: ids(g?.eq).filter(i => rel.includes(i)).slice(0, places(cycle)), fer: n(g?.fer, 9999), ess: n(g?.ess, 9999), gem: n(g?.gem, 9999), pot: n(g?.pot, 3, 3), cur: own[cur] ? cur : 0 };
 }
 export const can = (g, lv, max = MAXLV) => { const c = cost(lv); return lv < max && g.fer >= c.fer && g.ess >= c.ess && g.gem >= c.gem; };
 export function upgrade(g, kind, i, max = MAXLV) { const a = kind === 'w' ? g.lv : g.ar; if (!can(g, a[i], max)) return false; const c = cost(a[i]); g.fer -= c.fer; g.ess -= c.ess; g.gem -= c.gem; a[i]++; return true; }

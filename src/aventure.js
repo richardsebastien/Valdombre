@@ -21,7 +21,7 @@ export class Aventure {
   // ---- Sauvegarde
   charger(p, m) {
     this.q = quetesSaines(p?.quetes); const v = p?.lieux || {}; this.lu = { stele: bits(v.s, 30), statue: bits(v.t, 30), veille: bits(v.v, 30) }; this.suivie = Number.isInteger(p?.suivie) && etape(p.suivie, this.q[p.suivie] || { e: -1 }) ? p.suivie : this.q.findIndex((s, i) => etape(i, s)); this.q.forEach((s, i) => { if (etape(i, s)?.t === 'course') s.f = 0; });
-    this.ombres = this.L.ombre.map((_, i) => Math.min(this.G.elapsed(), Math.max(0, +m?.ombres?.[i] || 0))); this.on.clear(); this.vague = { n: 0, k: 0 }; this.course.t = 0; this.q.forEach((s, i) => { const e = etape(i, s); if (e?.t === 'ombre' && e.i !== undefined && this.ombres[e.i]) this.q[i] = { e: s.e + 1, f: 0, m: 0 }; }); this.chrono = this.q.map((s, i) => etape(i, s)?.T || 0); this.repos = {}; for (const u of this.L.urnes) { u.cassee = 0; u.m.userData.off = false; } for (const l of this.L.veille) { l.fait = 0; l.cristaux.forEach(c => { c.t = 0; }); } this.aspect(); this.G.player.ben = null;
+    this.ombres = this.L.ombre.map((_, i) => Math.min(this.G.elapsed(), Math.max(0, +m?.ombres?.[i] || 0))); this.on.clear(); this.vague = { n: 0, k: 0 }; this.course.t = 0; this.q.forEach((s, i) => { const e = etape(i, s); if (e?.t === 'ombre' && e.i !== undefined && this.ombres[e.i] || e?.t === 'batir' && (s.f = Math.max(s.f, Math.min(e.n, this.G.batis()))) >= e.n) this.q[i] = { e: s.e + 1, f: 0, m: 0 }; }); this.chrono = this.q.map((s, i) => etape(i, s)?.T || 0); this.repos = {}; for (const u of this.L.urnes) { u.cassee = 0; u.m.userData.off = false; } for (const l of this.L.veille) { l.fait = 0; l.cristaux.forEach(c => { c.t = 0; }); } this.aspect(); this.G.player.ben = null;
   }
   perso() { return { quetes: quetesJson(this.q), suivie: this.suivie, lieux: { s: this.lu.stele, t: this.lu.statue, v: this.lu.veille } }; }
   monde() { return { ombres: this.ombres.map(Math.round) }; }
@@ -34,14 +34,14 @@ export class Aventure {
   accepter(i) { const s = this.q[i]; if (!ouverte(this.q, i)) return; s.e = -1; this.suivie = i; this.suite(i); sfx('beacon', 0.5); this.G.ui.area(QUETES[i].titre); }
   suite(i) { // passe à l'étape suivante, ou termine
     const s = this.q[i], q = QUETES[i]; s.e++; s.f = s.m = 0; if (s.e >= q.e.length) { this.terminer(i); return; } const e = q.e[s.e]; this.chrono[i] = e.T || 0; if (e.t === 'defense' || e.t === 'chef') { this.vague = { n: 0, k: 0 }; this.att = 0; } if (e.t === 'course') this.course.t = 0;
-    if (e.t === 'ombre' && e.i !== undefined && this.ombres[e.i]) { this.G.ui.toast('Le camp est déjà détruit', 'Vous y aviez trouvé un marteau.'); this.suite(i); return; } this.signes(); this.G.save();
+    if (e.t === 'ombre' && e.i !== undefined && this.ombres[e.i]) { this.G.ui.toast('Le camp est déjà détruit', 'Vous y aviez trouvé un marteau.'); this.suite(i); return; } if (e.t === 'batir' && (s.f = Math.min(e.n, this.G.batis())) >= e.n) { this.G.ui.toast('Les chantiers sont déjà avancés', 'Tobias n’a plus qu’à le voir de ses yeux.'); this.suite(i); return; } this.signes(); this.G.save();
   }
   terminer(i) {
     const g = gainsQuete(i, this.G.cycle()), p = this.G.player.gear, q = QUETES[i]; this.q[i] = { e: FINIE, f: 0, m: 0 }; for (const k in g) p[k] += g[k]; if (this.suivie === i) this.suivie = this.q.findIndex((s, k) => etape(k, s)); sfx('unlock'); this.G.ui.area('Quête accomplie'); this.G.ui.toast(q.titre, `+${g.ess} essence, +${g.fer} fer noir, +${g.gem} gemme${g.gem > 1 ? 's' : ''}`); if (q.relique) this.G.relique('Récompense'); this.G.compter('quetes'); this.signes(); this.G.save();
   }
   // Un fait de jeu : k = genre d'étape, n = quantité, i = lieu ou habitant concerné
   noter(k, { n = 1, i, genre, q, loin } = {}) {
-    this.q.forEach((s, j) => { const e = etape(j, s); if (e?.t !== k || q !== undefined && q !== j || e.i !== undefined && e.i !== i || e.k && e.k !== genre || loin && e.i === undefined) return; if (['stele', 'veille', 'saluer', 'objets'].includes(k)) { if (a1(s.m, i)) return; s.m += 2 ** i; } s.f = Math.min(e.n, s.f + n); if (s.f >= e.n) { const suite = QUETES[j].e[s.e + 1]; if (suite) { this.G.ui.toast(QUETES[j].titre, suite.s); sfx('tick'); } this.suite(j); } else if (k !== 'melee' && k !== 'mine') this.G.ui.toast(QUETES[j].titre, compte(j, s)); });
+    this.q.forEach((s, j) => { const e = etape(j, s); if (e?.t !== k || q !== undefined && q !== j || e.i !== undefined && e.i !== i || e.k && e.k !== genre || loin && e.i === undefined) return; if (['stele', 'veille', 'saluer', 'objets'].includes(k)) { if (a1(s.m, i)) return; s.m += 2 ** i; } s.f = Math.min(e.n, s.f + n); if (s.f >= e.n) { const suite = QUETES[j].e[s.e + 1]; if (suite) { this.G.ui.toast(QUETES[j].titre, suite.s); sfx('tick'); } this.suite(j); } else if (k !== 'melee' && k !== 'mine' && k !== 'peche') this.G.ui.toast(QUETES[j].titre, compte(j, s)); });
   }
   // ---- Dialogues
   parler(i) {

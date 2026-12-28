@@ -54,4 +54,4 @@ export function proposer(p, E, l, chance = 0) {
 }
 export const sainPouvoirs = l => (Array.isArray(l) ? l : []).slice(0, 200).filter(o => Array.isArray(o) && POUVOIRS[o[0]] && RANG[o[1]]).map(o => [o[0], o[1]]);
 // Total des effets : arme en main et pouvoirs de la descente
-export function total(g, pouvoirs = []) { const E = {}, add = ([k, v]) => { E[k] = Math.min(EFFETS[k][2], (E[k] || 0) + v); }; portee(g, g.cur)?.e.forEach(add); for (const p of pouvoirs) effetsDe(p).forEach(add); return E; }
+export function total(g, pouvoirs = [], plus = []) { const E = {}, add = ([k, v]) => { E[k] = Math.min(EFFETS[k][2], (E[k] || 0) + v); }; portee(g, g.cur)?.e.forEach(add); for (const p of pouvoirs) effetsDe(p).forEach(add); plus.forEach(add); return E; }
