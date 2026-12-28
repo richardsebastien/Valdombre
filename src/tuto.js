@@ -1,4 +1,4 @@
-// Tutoriel : dix étapes, abandonnable à tout moment (T).
+// Tutoriel : onze étapes, abandonnable à tout moment (T).
 import { height } from './world.js';
 const K = t => `<kbd>${t}</kbd>`;
 export function createTuto(G) { // G : accès au jeu (player, combat, places, gear, toast, tick, fin)
@@ -8,6 +8,7 @@ export function createTuto(G) { // G : accès au jeu (player, combat, places, ge
     { t: 'Marchez', s: `${K('Z')}${K('Q')}${K('S')}${K('D')} (ou ${K('W')}${K('A')}${K('S')}${K('D')}) pour vous déplacer.`, init: () => { S = { d: 0, x: P.pos.x, z: P.pos.z }; }, k: () => { S.d += Math.min(1, Math.hypot(P.pos.x - S.x, P.pos.z - S.z)); S.x = P.pos.x; S.z = P.pos.z; return S.d / 8; } },
     { t: 'Courez et sautez', s: `Maintenez ${K('Maj')} en avançant, puis appuyez sur ${K('Espace')}.`, init: () => { S = { r: 0, j: 0 }; }, k: dt => { if (P.sprint) S.r += dt; if (P.jumped) S.j = 1; return Math.min(1, S.r / 1.2) * 0.5 + S.j * 0.5; } },
     { t: 'Esquivez', s: `${K('Ctrl')} ou ${K('C')} : une ruade qui évite les coups pendant un court instant. Faites-en deux.`, init: () => { S = { n: 0 }; }, on: { dash: () => S.n++ }, k: () => S.n / 2 },
+    { t: 'Donnez un coup de poing', s: `${K('V')} ou clic sur la molette : il interrompt et repousse un ennemi trop proche, quelle que soit votre arme.`, init: () => { S = { n: 0 }; }, on: { melee: () => S.n++ }, k: () => S.n / 2 },
     { t: 'Tirez à l’arc', s: 'Maintenez le clic gauche, visez les cibles près du camp, puis relâchez. Le clic droit rapproche la vue.', init: () => { G.weapon(0); G.places.targets.forEach(t => t.hit = false); }, k: () => G.places.targets.filter(t => t.hit).length / 3, mark: () => G.places.targets.find(t => !t.hit) },
     { t: 'Récoltez du fer noir', s: `Approchez d’un filon aux cristaux bleutés et frappez-le trois fois avec ${K('E')}.`, init: () => { S = { n: 0 }; const o = ore(); if (o) G.regrow(o); }, on: { mine: () => S.n++ }, k: () => S.n / 3, mark: ore },
     { t: 'Améliorez votre arc', s: `Ouvrez la forge à l’enclume du camp avec ${K('E')}, puis améliorez l’Arc de guet.`, init: () => { S = { n: 0 }; const g = G.gear(); g.fer = Math.max(g.fer, 3); g.ess = Math.max(g.ess, 4); }, on: { forge: () => S.n++ }, k: () => S.n, mark: () => G.places.anvils[0] },

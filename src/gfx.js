@@ -80,15 +80,16 @@ export class Pipeline {
     const pN = pass('varying vec2 vUv; uniform sampler2D n; void main(){ vec2 p=vUv*512.-.5,i=floor(p),f=p-i; vec2 a=f*f,b=a*f; vec2 w0=(1.-3.*f+3.*a-b)/6.,w1=(4.-6.*a+3.*b)/6.,w2=(1.+3.*f+3.*a-3.*b)/6.,w3=b/6.; vec2 o=vec2(0.); for(int y=0;y<4;y++) for(int x=0;x<4;x++){ float wx=x==0?w0.x:x==1?w1.x:x==2?w2.x:w3.x, wy=y==0?w0.y:y==1?w1.y:y==2?w2.y:w3.y; o+=texelFetch(n,ivec2(mod(i+vec2(x,y)-1.,512.)),0).ra*wx*wy; } gl_FragColor=vec4(o,0.,1.); }', { n: shared.noise }); renderer.setRenderTarget(nS); pN.render(renderer); renderer.setRenderTarget(null);
     this.pSh = pass('varying vec2 vUv; uniform sampler2D hm; uniform vec3 L; void main(){ vec2 d=normalize(L.xz); float tn=L.y/max(length(L.xz),.02); float m=-60.,t=14.; for(int i=0;i<44;i++){ m=max(m,texture2D(hm,vUv+d*t/4096.).r-tn*t); t*=1.105; t+=3.; } gl_FragColor=vec4(m,0.,0.,1.); }', { hm: shared.hm, L: shared.lightDir });
     const cu = this.cu = { nf: shared.nf, iP: U(new THREE.Matrix4()), P: U(new THREE.Matrix4()), camW: U(new THREE.Matrix4()), cam: U(new THREE.Vector3()) };
-    this.pAO = pass(`varying vec2 vUv; uniform highp sampler2D tD; uniform mat4 iP,P; uniform vec2 px; ${LIN}
+    // L'arme tenue en main (alpha nul) ne reçoit ni ne projette d'occlusion ; l'herbe toute proche est traitée comme le reste
+    this.pAO = pass(`varying vec2 vUv; uniform highp sampler2D tD; uniform sampler2D tC; uniform mat4 iP,P; uniform vec2 px; ${LIN}
       // Calé au centre des pixels : la demi-résolution tombe sinon entre quatre pixels, et l'arrondi trace des lignes à l'écran
       vec2 sn(vec2 u){ vec2 R=vec2(textureSize(tD,0)); return (floor(u*R+.01)+.5)/R; }
       vec3 vp(vec2 u){ u=sn(u); float z=lin(texture2D(tD,u).r); vec4 q=iP*vec4(u*2.-1.,1.,1.); return q.xyz/-q.z*z; }
-      void main(){ float d=texture2D(tD,vUv).r; vec3 p=vp(vUv); float z=-p.z; if(d>=1.||z>220.){ gl_FragColor=vec4(1.,z,0.,1.); return; }
+      void main(){ float d=texture2D(tD,vUv).r; vec3 p=vp(vUv); float z=-p.z; if(d>=1.||z>220.||(z<1.8&&texture2D(tC,vUv).a<.5)){ gl_FragColor=vec4(1.,z,0.,1.); return; }
         vec3 a=vp(vUv+vec2(px.x,0.))-p,b=p-vp(vUv-vec2(px.x,0.)),c=vp(vUv+vec2(0.,px.y))-p,e=p-vp(vUv-vec2(0.,px.y)); vec3 n=normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(e.z)?c:e));
-        float R=mix(.5,2.6,smoothstep(1.,40.,z)); if(z<1.2) R=.05; float ph=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832; float rs=min(R*P[1][1]*.5/z,.16),o=0.; float asp=P[0][0]/P[1][1];
-        for(int i=0;i<12;i++){ float f=(float(i)+.6)/12.,t=float(i)*2.3999632+ph; vec2 u=vUv+vec2(cos(t)*asp,sin(t))*rs*f; vec3 v=vp(u)-p; float l2=dot(v,v); o+=max(dot(v,n)-.012*z*.4-.004,0.)/(l2+.02*R)*(1.-smoothstep(R*R*.6,R*R*2.2,l2)); }
-        gl_FragColor=vec4(pow(clamp(1.-o*R*.21,0.,1.),1.25),z,0.,1.); }`, { tD: shared.tD, iP: cu.iP, P: cu.P, px: U(new THREE.Vector2()), uNF: shared.nf });
+        float R=mix(.5,2.6,smoothstep(1.,40.,z)); float ph=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832; float rs=min(R*P[1][1]*.5/z,.16),o=0.; float asp=P[0][0]/P[1][1];
+        for(int i=0;i<12;i++){ float f=(float(i)+.6)/12.,t=float(i)*2.3999632+ph; vec2 u=vUv+vec2(cos(t)*asp,sin(t))*rs*f; if(z<1.8&&texture2D(tC,u).a<.5) continue; vec3 v=vp(u)-p; float l2=dot(v,v); o+=max(dot(v,n)-.012*z*.4-.004,0.)/(l2+.02*R)*(1.-smoothstep(R*R*.6,R*R*2.2,l2)); }
+        gl_FragColor=vec4(pow(clamp(1.-o*R*.21,0.,1.),1.25),z,0.,1.); }`, { tD: shared.tD, tC: U(null), iP: cu.iP, P: cu.P, px: U(new THREE.Vector2()), uNF: shared.nf });
     const blur = d => pass(`varying vec2 vUv; uniform sampler2D t; uniform vec2 px; void main(){ vec2 c=texture2D(t,vUv).rg; float s=c.r,w=1.; for(int i=-3;i<=3;i++){ if(i==0) continue; vec2 q=texture2D(t,vUv+px*float(i)*vec2(${d})).rg; float k=exp(-abs(q.g-c.g)*6./(c.g*.12+.1)); s+=q.r*k; w+=k; } gl_FragColor=vec4(s/w,c.g,0.,1.); }`, { t: U(null), px: U(new THREE.Vector2()) });
     this.pB1 = blur('1.,0.'); this.pB2 = blur('0.,1.');
     this.pC = pass(`varying vec2 vUv; uniform sampler2D tC,tAO,hm; uniform highp sampler2D tD; uniform mat4 iP,P,camW; uniform vec3 cam; uniform float fd,li,mist,ssr,uRain; ${LIN} ${WORLD.replace('uniform highp sampler2DArray tA,tB;', '')}
@@ -133,7 +134,7 @@ export class Pipeline {
     this.f = (this.f || 0) + 1; if (this.f % 6 === 1) { r.setRenderTarget(this.shRT); this.pSh.render(r); }
     c.layers.set(0); r.setRenderTarget(this.A); r.render(scene, c); r.shadowMap.autoUpdate = false;
     const run = (P, t, un = {}) => { for (const k in un) P.material.uniforms[k].value = un[k]; r.setRenderTarget(t); P.render(r); };
-    if (q.ao) { this.pAO.material.uniforms.px.value.set(1 / this.rw, 1 / this.rh); run(this.pAO, this.ao1); for (const [P, a, b] of [[this.pB1, this.ao1, this.ao2], [this.pB2, this.ao2, this.ao1]]) { P.material.uniforms.px.value.set(2 / this.rw, 2 / this.rh); run(P, b, { t: a.texture }); } } else { r.setRenderTarget(this.ao1); r.setClearColor(0xffffff, 1); r.clear(); r.setClearColor(0, 1); }
+    if (q.ao) { this.pAO.material.uniforms.px.value.set(1 / this.rw, 1 / this.rh); run(this.pAO, this.ao1, { tC: this.A.texture }); for (const [P, a, b] of [[this.pB1, this.ao1, this.ao2], [this.pB2, this.ao2, this.ao1]]) { P.material.uniforms.px.value.set(2 / this.rw, 2 / this.rh); run(P, b, { t: a.texture }); } } else { r.setRenderTarget(this.ao1); r.setClearColor(0xffffff, 1); r.clear(); r.setClearColor(0, 1); }
     run(this.pC, this.B, { tC: this.A.texture, tAO: this.ao1.texture, ssr: q.ssr });
     r.autoClear = false; c.layers.set(1); r.setRenderTarget(this.B); r.render(scene, c); c.layers.set(0);
     const s = this.sv ??= new THREE.Vector3(); s.copy(shared.sunDir.value).multiplyScalar(1000).add(c.position).project(c); const f = this.fw ??= new THREE.Vector3(); c.getWorldDirection(f); const vis = Math.max(0, f.dot(shared.sunDir.value)) * Math.max(0, Math.min(1, shared.sunDir.value.y * 8 + 0.6)) * (1 - shared.rain.value * 0.8);

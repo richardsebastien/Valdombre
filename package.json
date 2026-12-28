@@ -1,7 +1,7 @@
 {
   "name": "valdombre",
   "productName": "Valdombre",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "private": true,
   "main": "app/main.js",
   "scripts": {
@@ -9,7 +9,8 @@
     "start": "npm run build && electron .",
     "dist": "npm run build && node tools/dist.js",
     "site": "node tools/site.js",
-    "models": "esbuild tools/models.js --bundle --platform=node --format=esm --outfile=node_modules/.cache/models.mjs && node node_modules/.cache/models.mjs"
+    "models": "esbuild tools/models.js --bundle --platform=node --format=esm --outfile=node_modules/.cache/models.mjs && node node_modules/.cache/models.mjs",
+    "carte": "esbuild tools/carte.js --bundle --platform=node --format=esm --outfile=node_modules/.cache/carte.mjs --log-level=warning && node node_modules/.cache/carte.mjs"
   },
   "devDependencies": {
     "electron": "^33.4.11",

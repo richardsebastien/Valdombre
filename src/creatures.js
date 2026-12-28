@@ -12,5 +12,5 @@ export function geometry(name) {
   if (h.skin) { B('skinIndex', Uint8Array, false); B('skinWeight', Uint8Array); } g.setIndex(new THREE.BufferAttribute(cut(n > 65535 ? Uint32Array : Uint16Array, o, h.i), 1)); return G[name] = g;
 }
 export const def = name => D[name] ??= DEF[name]();
-export function spawnModel(name, o = {}) { const d = def(name), mat = creatureMat({ emis: o.emis ?? d.emis, rim: o.rim ?? d.rim, scale: d.scale ?? 2.2, skin: true }), r = rig(geometry(name), d.bones, mat); r.mesh.userData.lod = [geometry(name), geometry(name + '.lo')]; return { ...r, mat, u: mat.userData.u, h: d.h }; }
+export function spawnModel(name, o = {}) { const d = def(name), mat = creatureMat({ emis: o.emis ?? d.emis, rim: o.rim ?? d.rim, scale: d.scale ?? 2.2, skin: true, teinte: o.teinte }), r = rig(geometry(name), d.bones, mat); r.mesh.userData.lod = [geometry(name), geometry(name + '.lo')]; return { ...r, mat, u: mat.userData.u, h: d.h }; }
 export function gearMesh(name, emis = 0) { const m = new THREE.Mesh(geometry(name), creatureMat({ emis, scale: name === 'main' ? 7 : 5 })); m.receiveShadow = true; m.frustumCulled = false; return m; }

@@ -33,13 +33,14 @@ export const texte = c => ({ traque: ['Traque : ' + CHEFS[c.m], 'Un chef d’él
 export const genre = k => GENRES[k];
 
 // ---------------------------------------------------------------- Succès et records du joueur, communs au solo et à la coopération
-const CLE = 'valdombre.profil', VIDE = { kills: 0, elites: 0, chefs: 0, contrats: 0, parades: 0, phares: 0, villages: 0, gardien: 0, cycle: 0, vague: 0, score: 0, scoreJour: 0, jour: 0, jours: 0, reliques: 0, armes: 1, forge: 0, eclats: 0, releves: 0, coop: 0, ok: {} };
+const CLE = 'valdombre.profil', VIDE = { kills: 0, elites: 0, chefs: 0, contrats: 0, parades: 0, phares: 0, villages: 0, gardien: 0, cycle: 0, vague: 0, score: 0, scoreJour: 0, jour: 0, jours: 0, reliques: 0, armes: 1, forge: 0, eclats: 0, quetes: 0, ombres: 0, steles: 0, poings: 0, releves: 0, coop: 0, ok: {} };
 export const profil = (() => { try { return { ...VIDE, ...JSON.parse(localStorage.getItem(CLE)) }; } catch { return { ...VIDE }; } })();
 export const SUCCES = [
   ['lueur', 'Première lueur', 'Rallumer un phare', 'phares', 1], ['aube', 'L’aube revient', 'Rallumer les cinq phares', 'phares', 5], ['libre', 'Libérateur', 'Libérer les trois villages', 'villages', 3], ['gardien', 'Tombeur de Gardien', 'Vaincre le Gardien', 'gardien', 1], ['cycle1', 'Encore une fois', 'Commencer une Nouvelle partie +', 'cycle', 1], ['cycle3', 'Sans fin', 'Atteindre le troisième cycle', 'cycle', 3],
   ['kills', 'Chasseur d’ombres', 'Vaincre 300 ennemis', 'kills', 300], ['elites', 'Hors du commun', 'Vaincre 20 élites', 'elites', 20], ['chef', 'Première prime', 'Vaincre un chef traqué', 'chefs', 1], ['chefs', 'Chasseur de primes', 'Vaincre 10 chefs traqués', 'chefs', 10], ['contrats', 'Parole tenue', 'Remplir 15 contrats', 'contrats', 15], ['parades', 'Mur d’acier', 'Parer 30 coups', 'parades', 30],
   ['v5', 'Entrée en piste', 'Terminer la vague 5 de l’arène', 'vague', 5], ['v10', 'Champion', 'Terminer la vague 10 de l’arène', 'vague', 10], ['v20', 'Légende de l’arène', 'Terminer la vague 20 de l’arène', 'vague', 20], ['score', 'Cinq chiffres', 'Marquer 20 000 points à l’arène', 'score', 20000], ['jours', 'Assidu', 'Réussir cinq défis du jour', 'jours', 5],
   ['reliques', 'Collectionneur', 'Posséder 6 reliques', 'reliques', 6], ['reliquaire', 'Reliquaire', 'Posséder les 12 reliques', 'reliques', 12], ['armes', 'Arsenal', 'Posséder les six armes', 'armes', 6], ['forge', 'Maître forgeron', 'Porter une arme au niveau 5', 'forge', 5], ['eclats', 'Pleine lumière', 'Trouver les 60 éclats', 'eclats', 60], ['amis', 'À plusieurs', 'Rallumer un phare en coopération', 'coop', 1], ['releve', 'Main tendue', 'Relever trois alliés', 'releves', 3],
+  ['quete5', 'Voisinage', 'Accomplir 5 quêtes', 'quetes', 5], ['quete15', 'Ami de l’île', 'Accomplir 15 quêtes', 'quetes', 15], ['ombres', 'Grand ménage', 'Détruire 10 camps d’ombres', 'ombres', 10], ['steles', 'Mémoire des pierres', 'Lire les 18 stèles', 'steles', 18], ['poings', 'Poings de fer', 'Toucher 100 ennemis au poing', 'poings', 100],
 ];
 let suivi = 0;
 // Ajoute à un compteur (ou retient le maximum), puis renvoie les succès débloqués

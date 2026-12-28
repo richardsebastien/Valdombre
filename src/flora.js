@@ -1,6 +1,6 @@
 // Végétation : arbres ramifiés à trois niveaux de détail (maillage, maillage simplifié, imposteur), rochers, sous-bois, herbe.
 import * as THREE from 'three';
-import { height, biomes, ground, nearSite, noise, rng, clamp, lerp, smooth, HALF } from './world.js';
+import { height, biomes, ground, nearSite, sentier, emprise, noise, rng, clamp, lerp, smooth, HALF } from './world.js';
 import { shared, fx, TRI } from './gfx.js';
 import { noise3, merge } from './geo.js';
 
@@ -78,7 +78,7 @@ export class Flora {
   mk(i, j) {
     const r = rng((i * 73856093) ^ (j * 19349663) ^ 991), ox = i * CELL, oz = j * CELL, lists = Array.from({ length: NT }, () => []), cols = [], S = 22, st = CELL / S;
     for (let a = 0; a < S; a++) for (let b = 0; b < S; b++) {
-      const x = ox + (a + r()) * st, z = oz + (b + r()) * st, q = r(), s0 = r(), rot = r() * 6.28, q2 = r(), tint = r(); if (Math.abs(x) > HALF - 20 || Math.abs(z) > HALF - 20) continue; const h = height(x, z); if (h < 1.3 || nearSite(x, z, 1.05)) continue;
+      const x = ox + (a + r()) * st, z = oz + (b + r()) * st, q = r(), s0 = r(), rot = r() * 6.28, q2 = r(), tint = r(); if (Math.abs(x) > HALF - 20 || Math.abs(z) > HALF - 20) continue; const h = height(x, z); if (h < 1.3 || nearSite(x, z, 1.05) || sentier(x, z) < 2.9 || emprise(x, z) < 1.15) continue;
       const sl = Math.hypot(height(x + 1.5, z) - h, height(x, z + 1.5) - h) / 1.5, w = biomes(x, z), B = [w[0], w[1], w[2], w[3], w[4]], d = noise(x * 0.011 + 200, z * 0.011) * 0.5 + 0.5, hi = 1 - smooth(130, 210, h); let t = -1, s = 0.8 + s0 * 0.6;
       const dens = (B[0] * 0.8 * smooth(0.22, 0.5, d) + B[1] * 0.07 + B[2] * 0.36 * smooth(0.4, 0.65, d) + B[3] * 0.6 * smooth(0.28, 0.6, d) + B[4] * 0.36 * smooth(0.5, 0.72, d)) * hi;
       if (h < 5.5 && (B[4] > 0.4 || B[1] > 0.4 || B[0] > 0.6)) { if (q < 0.1) t = T.PALM; }
@@ -123,8 +123,8 @@ export class Grass {
     const mkG = (p, n, c) => { const g = new THREE.BufferGeometry(); for (const [k, a] of [['position', p], ['normal', n], ['color', c]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, 3)); return g; }; this.geo = mkG(pos, nor, col);
     { const p = [], n = [], c = [], tri = (a, b, d, k) => { p.push(...a, ...b, ...d); for (let i = 0; i < 3; i++) { n.push(0, 1, 0); c.push(...k[i % k.length]); } }, gn = [0.05, 0.12, 0.03]; for (let f = 0; f < 3; f++) { const ox = [0, 0.16, -0.12][f], oz = [0, 0.1, 0.17][f], h = 0.5 - f * 0.09, lx = ox * 0.6; for (const q of [[0.007, 0], [0, 0.007]]) tri([ox - q[0], 0, oz - q[1]], [ox + q[0], 0, oz + q[1]], [ox + lx, h, oz], [gn]); const N = 8; for (let i = 0; i < N; i++) { const a = i / N * 6.283, w = 0.3, R = 0.075, P = (t, s, y) => [ox + lx + Math.cos(a + s) * R * t, h + y, oz + Math.sin(a + s) * R * t], W = [0.95, 0.95, 0.95], I = [0.55, 0.5, 0.45]; tri([ox + lx, h, oz], P(0.75, -w, 0.018), P(0.75, w, 0.018), [I, W, W]); tri(P(0.75, -w, 0.018), P(1.05, 0, 0.01), P(0.75, w, 0.018), [W]); } for (let i = 0; i < 5; i++) { const a = i * 1.257, b = a + 1.257, R = 0.02; tri([ox + lx, h + 0.022, oz], [ox + lx + Math.cos(b) * R, h + 0.01, oz + Math.sin(b) * R], [ox + lx + Math.cos(a) * R, h + 0.01, oz + Math.sin(a) * R], [[0.8, 0.45, 0.02]]); } } this.fgeo = mkG(p, n, c); }
     this.mat = fx(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 'grass', { def: { LEAF: 1 }, uni: { uR: this.uR },
-      vs: s => s.replace('#include <common>', '#include <common>\nuniform float uR; varying float vH;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 gi=instanceMatrix[3].xyz; float gd=distance(gi.xz,uPl.xz); transformed*=1.-smoothstep(uR*.6,uR,gd); transformed.xz*=1.+smoothstep(12.,uR,gd)*1.2; vH=position.y;')
-        .replace('#include <project_vertex>', `vec4 mv0=instanceMatrix*vec4(transformed,1.); float gh=position.y; float gu=texture2D(uNoise,gi.xz*.012-uTime*vec2(.05,.03)).r; mv0.xz+=vec2(.75,.45)*((gu-.35)*1.5+sin(uTime*3.+gi.x*2.+gi.z)*.08)*gh*gh*uWind; vec2 pd=mv0.xz-uPl.xz; float pl=length(pd); float pk=(1.-smoothstep(.2,1.1,pl))*gh*step(abs(gi.y-uPl.y),1.5); mv0.xz+=pd/max(pl,.05)*pk*.7; mv0.y-=pk*.45; vec4 mvPosition=viewMatrix*mv0; gl_Position=projectionMatrix*mvPosition;`)
+      vs: s => s.replace('#include <common>', '#include <common>\nuniform float uR; varying float vH;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 gi=instanceMatrix[3].xyz; float gd=distance(gi.xz,uPl.xz); transformed*=1.-smoothstep(uR*.6,uR,gd); transformed.xz*=1.+smoothstep(12.,uR,gd)*1.2; float gv=1.-smoothstep(1.9,3.4,abs(gi.y-uPl.y)); transformed.y*=mix(1.,mix(.22,1.,smoothstep(.25,1.5,gd)),gv); vH=position.y;')
+        .replace('#include <project_vertex>', `vec4 mv0=instanceMatrix*vec4(transformed,1.); float gh=position.y; float gu=texture2D(uNoise,gi.xz*.012-uTime*vec2(.05,.03)).r; mv0.xz+=vec2(.75,.45)*((gu-.35)*1.5+sin(uTime*3.+gi.x*2.+gi.z)*.08)*gh*gh*uWind; vec2 pd=mv0.xz-uPl.xz; float pl=length(pd); float pk=(1.-smoothstep(.2,1.1,pl))*gh*gv; mv0.xz+=pd/max(pl,.05)*pk*.7; mv0.y-=pk*.45; vec4 mvPosition=viewMatrix*mv0; gl_Position=projectionMatrix*mvPosition;`)
         .replace('#include <worldpos_vertex>', 'vec4 worldPosition=mv0;'),
       fs: s => s.replace('#include <common>', '#include <common>\nvarying float vH;').replace('#include <color_fragment>', '#include <color_fragment>\ngLeaf=smoothstep(.05,.3,vH); gAO=.55+.45*smoothstep(0.,.35,vH);').replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;') });
     this.d = new THREE.Object3D(); this.setQuality(72, 420);

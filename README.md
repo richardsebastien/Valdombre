@@ -12,6 +12,8 @@
 - **Une île à explorer** à pied et au planeur : prairies, forêt, désert, toundra et bois d’automne autour d’une montagne.
 - **Cinq phares à rallumer.** Chacun donne un pouvoir, comme le second saut ou la flèche explosive.
 - **Trois villages occupés.** Battez le capitaine et sa garnison pour gagner une épée, un marteau ou un bâton de foudre.
+- **Quinze quêtes secondaires** confiées par huit habitants : cueillette, chasse, courses contre le vent, défense d’une halte.
+- **Des sentiers et 159 petits lieux** entre les phares : camps d’ombres, ruines, stèles, autels, cercles de veilleurs.
 - **Une forge** à chaque camp, pour améliorer six armes et cinq pièces d’armure.
 - **L’Arène des Ombres** : des vagues sans fin, un score et un défi du jour aux règles changeantes.
 - **Des contrats et des reliques** : traquez des chefs d’élite et portez deux ou trois des douze reliques.
@@ -53,12 +55,13 @@ Dans le menu, choisissez **Jouer à plusieurs**. Un joueur héberge et donne son
 | <kbd>Ctrl</kbd> ou <kbd>C</kbd> | Esquiver |
 | Clic gauche | Attaquer ; à l’arc, maintenir puis relâcher |
 | Clic droit | Viser, parer ou lancer le pouvoir de l’arme |
+| <kbd>V</kbd> ou clic molette | Coup de poing : interrompt et repousse l’ennemi |
 | <kbd>1</kbd> à <kbd>6</kbd> ou molette | Changer d’arme |
 | <kbd>R</kbd> | Boire une potion |
-| <kbd>E</kbd> | Interagir, miner, ouvrir la forge |
+| <kbd>E</kbd> | Parler, interagir, miner, ouvrir la forge |
 | <kbd>F</kbd> | Lanterne |
 | <kbd>M</kbd> | Carte et voyage rapide |
-| <kbd>J</kbd> | Journal : contrats, reliques, succès |
+| <kbd>J</kbd> | Journal : quêtes, contrats, reliques, succès |
 | <kbd>F11</kbd> | Plein écran |
 | <kbd>Échap</kbd> | Pause |
 

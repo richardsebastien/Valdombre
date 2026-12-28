@@ -26,6 +26,8 @@ Les joueurs qui ont la version 2.1.0 ou plus récente voient la nouvelle version
 | `src/render.js`, `src/textures.js` | terrain, ciel, météo ; matières calculées au lancement |
 | `src/flora.js` | arbres, rochers, herbe |
 | `src/places.js` | constructions et collisions |
+| `src/lieux.js`, `src/carte.js`, `tools/carte.js` | petits lieux, sentiers, lanternes, habitants ; leur emplacement figé et son générateur (`npm run carte`) |
+| `src/quetes.js`, `src/aventure.js` | quêtes secondaires : textes et étapes ; déroulement, camps d'ombres, bénédictions, urnes |
 | `src/player.js` | déplacements, armes, esquive, parade, planeur |
 | `src/gear.js` | armes, armure, reliques, coûts, garnisons des villages |
 | `src/defis.js` | vagues et règles de l'arène, contrats, succès |

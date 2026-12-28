@@ -1,6 +1,8 @@
 // Définition mathématique du monde : relief, biomes, couleurs du sol, lieux.
 // Tout est déterministe : même graine => même île.
 import * as THREE from 'three';
+import { LIEUX, SENTIERS } from './carte.js';
+export { LIEUX, SENTIERS };
 
 export const SEED = 7341;
 export const HALF = 2048; // demi-taille du monde en mètres
@@ -161,11 +163,21 @@ export function nearSite(x, z, k = 1) {
   return false;
 }
 
+// ---------------------------------------------------------------- Sentiers et petits lieux : ils ne changent pas le relief, seulement le sol et la végétation
+const bouts = new Map(), clef = (x, z) => Math.floor(x / 32) * 1000 + Math.floor(z / 32);
+for (const l of SENTIERS) for (let i = 2; i < l.length; i += 2) { const [a, b, c, d] = [l[i - 2], l[i - 1], l[i], l[i + 1]]; for (let u = Math.floor((Math.min(a, c) - 5) / 32); u <= Math.floor((Math.max(a, c) + 5) / 32); u++) for (let v = Math.floor((Math.min(b, d) - 5) / 32); v <= Math.floor((Math.max(b, d) + 5) / 32); v++) { const k = u * 1000 + v; if (!bouts.has(k)) bouts.set(k, []); bouts.get(k).push(a, b, c - a, d - b, 1 / ((c - a) ** 2 + (d - b) ** 2 || 1)); } }
+// Distance au sentier le plus proche, exacte jusqu'à 5 m
+export function sentier(x, z) { const l = bouts.get(clef(x, z)); if (!l) return 99; let m = 9801; for (let i = 0; i < l.length; i += 5) { const px = x - l[i], pz = z - l[i + 1], t = clamp((px * l[i + 2] + pz * l[i + 3]) * l[i + 4], 0, 1), ex = px - l[i + 2] * t, ez = pz - l[i + 3] * t, q = ex * ex + ez * ez; if (q < m) m = q; } return Math.sqrt(m); }
+export const EMPRISE = { halte: 7, ombre: 8.5, ruine: 7, stele: 2.6, autel: 4, veille: 8, arche: 4.5, epave: 8, statue: 3, puits: 2.8, dolmen: 4, obelisque: 2.6 };
+const coins = new Map(); for (const t in LIEUX) for (const [x, z] of LIEUX[t]) for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) { const k = (Math.floor(x / 32) + u) * 1000 + Math.floor(z / 32) + v; if (!coins.has(k)) coins.set(k, []); coins.get(k).push(x, z, EMPRISE[t]); }
+// Emprise du petit lieu le plus proche : 0 en son centre, 1 à sa limite
+export function emprise(x, z) { const l = coins.get(clef(x, z)); let m = 9; if (l) for (let i = 0; i < l.length; i += 3) m = Math.min(m, Math.hypot(x - l[i], z - l[i + 1]) / l[i + 2]); return m; }
+
 // ---------------------------------------------------------------- Couleurs (espace linéaire)
 const lin = h => new THREE.Color(h).toArray();
 const GROUND = [lin(0x4c6836), lin(0xcf9c60), lin(0xb4bfcb), lin(0x857035), lin(0x76904a)];
 const GRASS = [lin(0x5b8040), lin(0xc0a45c), lin(0xa3b0b4), lin(0xb08a34), lin(0x8ea650)];
-const SAND = lin(0xd9c293), SNOW = lin(0xb9c4d0), ALP = lin(0x6f7a52);
+const TERRE = lin(0x7a6146), PISTE = lin(0xa06a3c), NEIGE2 = lin(0x76808e), SAND = lin(0xd9c293), SNOW = lin(0xb9c4d0), ALP = lin(0x6f7a52);
 // out: [r, v, b, herbe 0..1, désert, neige, r/v/b de l'herbe]
 export function ground(x, z, h, out) {
   const b = biomes(x, z);
@@ -186,6 +198,9 @@ export function ground(x, z, h, out) {
   }
   out[3] = (1 - beach) * (1 - cap) * (1 - b[1] * 0.93) * (1 - snow * 0.8) * (1 - alp * 0.4);
   out[9] = clamp(b[0] * 0.95 + b[3] - alp - cap - beach, 0, 1); out[4] = b[1]; out[5] = Math.max(snow, cap) * (1 - beach);
+  const q = sentier(x, z), e = emprise(x, z); if (q < 3.8 || e < 1) { // terre battue
+    const k = Math.max(1 - smooth(0.9, 3.1, q + n * 0.9), (1 - smooth(0.45, 1, e + n * 0.2)) * 0.6), v = 0.9 + n2 * 0.25; for (let c = 0; c < 3; c++) out[c] = lerp(out[c], lerp(lerp(TERRE[c], PISTE[c], b[1]), NEIGE2[c], b[2]) * v, k * 0.85); out[3] *= 1 - Math.min(1, k * 1.25); out[5] *= 1 - k * 0.55 * (1 - b[2]); out[9] *= 1 - k * 0.7;
+  }
   return out;
 }
 

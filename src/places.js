@@ -24,7 +24,7 @@ export const buildMat = () => fx(new THREE.MeshStandardMaterial({ vertexColors: 
     if(K==6.||K==2.){ vec4 r=tri4(tA,vWP*.13,wn,2.); c*=.7+.6*r.r; float ms=smoothstep(.55,.85,wn.y*.75+n1*.35+n2*.3+(1.-a.a)*.3-.1); float warm=vColor.r/max(vColor.b,.01); ms*=1.-smoothstep(1.25,1.7,warm); c=mix(c,vec3(.085,.13,.035)*(a.a+.6),ms*.8); gRo=mix(gRo,.95,ms); float st=smoothstep(.5,.8,texture2D(uNoise,vec2((vWP.x+vWP.z)*.21,vWP.y*.018)).r)*(1.-abs(wn.y)); c*=1.-st*.35; }
     diffuseColor.rgb=c*(1.-uWet*.35); gRo-=uWet*.4; gAO=b.w;`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(gRo,.05,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gMe;').replace('#include <normal_fragment_maps>', 'normal=normalize(normal+(viewMatrix*vec4(gN,0.)).xyz*(vK>8.5&&vK<9.5?.5:1.1));') });
 export const glowLit = (c, e, k) => fx(new THREE.MeshLambertMaterial({ color: c, emissive: e, emissiveIntensity: k }), 'glowlit');
-class Builder {
+export class Builder {
   constructor(x, y, z) { this.x = x; this.y = y; this.z = z; this.l = []; this.k = 6; }
   kind(k) { this.k = k; return this; }
   add(g, k) { this.l.push(attr(g, 'kind', 1, [k])); }
@@ -55,14 +55,14 @@ function ore(scene, x, y, z, ry) {
   const m = new THREE.Mesh(oreG, creatureMat({ emis: 0x5ab4ff })); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; scene.add(m); solidCyl(x, z, 0.95, y - 1, y + 1); return { x, y, z, mesh: m, left: 3, t: 0 };
 }
 // Matériau des créatures et objets sculptés : couleur/métal/rugosité/émission par sommet, détail par projection triple
-export function creatureMat({ emis = 0xffffff, rim = 0, scale = 2.2, skin = false } = {}) {
-  const u = { uHit: { value: 0 }, uDis: { value: 0 }, uEm: { value: new THREE.Color(emis) }, uRim: { value: new THREE.Color(rim) }, uPulse: { value: 1 }, uSc: { value: scale }, uFl: { value: 1 } }, m = new THREE.MeshStandardMaterial({ vertexColors: true, side: skin ? THREE.DoubleSide : THREE.FrontSide }); m.userData.u = u;
+export function creatureMat({ emis = 0xffffff, rim = 0, scale = 2.2, skin = false, teinte = 0xffffff } = {}) {
+  const u = { uHit: { value: 0 }, uDis: { value: 0 }, uEm: { value: new THREE.Color(emis) }, uRim: { value: new THREE.Color(rim) }, uPulse: { value: 1 }, uSc: { value: scale }, uFl: { value: 1 }, uVue: { value: 0 }, uTe: { value: new THREE.Color(teinte) } }, m = new THREE.MeshStandardMaterial({ vertexColors: true, side: skin ? THREE.DoubleSide : THREE.FrontSide }); m.userData.u = u;
   return fx(m, 'creature' + skin, { uni: u,
     vs: s => s.replace('#include <common>', '#include <common>\nattribute vec4 mr; attribute float fl; varying vec4 vMr; varying vec3 vRP,vRN; uniform float uFl;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMr=mr; vRP=position; vRN=normal; transformed+=fl*uFl*vec3(sin(uTime*4.1+position.y*5.+position.z*6.)*.07,sin(uTime*3.3+position.x*7.)*.025,cos(uTime*3.7+position.y*4.+position.x*6.)*.08-.05);'),
-    fs: s => s.replace('#include <common>', `#include <common>\n${TRI} varying vec4 vMr; varying vec3 vRP,vRN; uniform float uHit,uDis,uSc,uPulse; uniform vec3 uEm,uRim; vec3 gN; float gRo; vec3 gE;`)
-      .replace('#include <color_fragment>', `float K=floor(vMr.w+.5); vec3 rn=normalize(vRN); vec3 rp=vRP*uSc; float dz=texture2D(uNoise,vRP.xy*.9+vRP.z*.7).r; if(uDis>0.&&dz<uDis*1.05) discard; vec4 a=tri4(tA,rp,rn,K),b=triN(rp,rn,K,gN); diffuseColor.rgb=vColor.rgb*a.rgb*2.; gRo=clamp(vMr.y*(.55+b.z*.6)-uWet*.25,.06,1.); gAO=b.w; float cr=vMr.z*mix(1.,smoothstep(.62,.3,a.a),step(K,2.5)*step(1.5,K)); gE=uEm*cr*5.*uPulse; gE+=uEm*4.*smoothstep(.07,.0,dz-uDis*1.05)*step(.001,uDis);`)
+    fs: s => s.replace('#include <common>', `#include <common>\n${TRI} varying vec4 vMr; varying vec3 vRP,vRN; uniform float uHit,uDis,uSc,uPulse,uVue; uniform vec3 uEm,uRim,uTe; vec3 gN; float gRo; vec3 gE;`)
+      .replace('#include <color_fragment>', `float K=floor(vMr.w+.5); vec3 rn=normalize(vRN); vec3 rp=vRP*uSc; float dz=texture2D(uNoise,vRP.xy*.9+vRP.z*.7).r; if(uDis>0.&&dz<uDis*1.05) discard; vec4 a=tri4(tA,rp,rn,K),b=triN(rp,rn,K,gN); diffuseColor.rgb=vColor.rgb*uTe*a.rgb*2.; gRo=clamp(vMr.y*(.55+b.z*.6)-uWet*.25,.06,1.); gAO=b.w; float cr=vMr.z*mix(1.,smoothstep(.62,.3,a.a),step(K,2.5)*step(1.5,K)); gE=uEm*cr*5.*uPulse; gE+=uEm*4.*smoothstep(.07,.0,dz-uDis*1.05)*step(.001,uDis);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gRo;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vMr.x;').replace('#include <normal_fragment_maps>', 'normal=normalize(normal+(viewMatrix*vec4(gN,0.)).xyz*.85);')
-      .replace('#include <opaque_fragment>', 'outgoingLight+=gE+uRim*(1.+uMood*2.2)*pow(1.-abs(dot(normal,normalize(vViewPosition))),3.)+vec3(1.2,.95,.8)*uHit*(.07+.75*pow(1.-abs(dot(normal,normalize(vViewPosition))),2.));\n#include <opaque_fragment>') });
+      .replace('#include <opaque_fragment>', 'outgoingLight+=gE+uRim*(1.+uMood*2.2)*pow(1.-abs(dot(normal,normalize(vViewPosition))),3.)+vec3(1.2,.95,.8)*uHit*(.07+.75*pow(1.-abs(dot(normal,normalize(vViewPosition))),2.));\n#include <opaque_fragment>\ngl_FragColor.a=1.-uVue;') });
 }
 
 export function buildPlaces(scene) {
@@ -102,6 +102,7 @@ export function buildPlaces(scene) {
   const flameMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { ...softU(), time: shared.time, nz: shared.noise },
     vertexShader: 'varying vec2 u; varying float vz; void main(){ u=uv; vec4 c=modelMatrix*vec4(0.,0.,0.,1.); vec3 r=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]); gl_Position=projectionMatrix*viewMatrix*vec4(c.xyz+r*position.x+vec3(0.,position.y,0.),1.); vz=gl_Position.w; }',
     fragmentShader: SOFT + 'varying float vz; varying vec2 u; uniform float time; uniform sampler2D nz; void main(){ float n=texture2D(nz,vec2(u.x*.5,u.y*.35-time*.5)).r; float w=abs(u.x-.5+(n-.5)*.4*u.y)*2.; float f=smoothstep(.75*(1.-u.y)+.08,.0,w)*smoothstep(1.,.3,u.y+n*.4)*smoothstep(0.,.08,u.y); gl_FragColor=vec4(mix(vec3(3.2,.7,.1),vec3(4.,2.4,.8),f)*f,f*softVis(vz,.3)); }' });
+  out.flamme = flameMat;
   CAMPS.forEach((s, n) => {
     const b = new Builder(s.x, s.h, s.z), f = n * 1.7; const wood = 0x5a4029;
     for (let i = 0; i < 9; i++) { const t = i / 9 * 6.283; b.geo(paint(new THREE.IcosahedronGeometry(0.27, 2), 0x6a675f, 0x8f8b80, 0.1).translate(Math.cos(t) * 0.95, 0.1, Math.sin(t) * 0.95), 2); }
