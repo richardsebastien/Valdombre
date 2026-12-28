@@ -13,6 +13,7 @@ export class Fauna {
   }
   update(dt, p, night, hor, threat) {
     if (Math.hypot(this.bc.x - p.x, this.bc.z - p.z) > 260) { this.bc.set(p.x, Math.max(0, height(p.x, p.z)), p.z); this.birds.position.copy(this.bc); } this.birds.visible = night < 0.5; this.birds.material.uniforms.c.value.copy(hor).multiplyScalar(0.14);
+    if (p.z < -4000) { for (const d of this.deer) { d.g.visible = false; d.x = 1e6; } return; } // pas de cerfs sur Nocterive
     for (const d of this.deer) {
       let dx = d.x - p.x, dz = d.z - p.z, D = Math.hypot(dx, dz);
       if (D > 200) { const a = Math.random() * 6.28, r = 90 + Math.random() * 80, x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r, h = height(x, z), B = biomes(x, z); if (h > 2.5 && h < 110 && B[1] < 0.4 && !nearSite(x, z, 1.4) && Math.abs(height(x + 2, z) - h) < 1) { d.x = x; d.z = z; d.a = a; d.g.visible = true; } else d.g.visible = false; continue; }

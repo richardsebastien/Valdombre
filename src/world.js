@@ -2,7 +2,8 @@
 // Tout est déterministe : même graine => même île.
 import * as THREE from 'three';
 import { LIEUX, SENTIERS } from './carte.js';
-export { LIEUX, SENTIERS };
+import { SENTIERS2 } from './carte2.js';
+export { LIEUX, SENTIERS, SENTIERS2 };
 
 export const SEED = 7341;
 export const HALF = 2048; // demi-taille du monde en mètres
@@ -59,9 +60,21 @@ export const BIOMES = [
   { id: 'neige', name: 'Toundra du Long Silence', x: 60, z: -1180 },
   { id: 'automne', name: "Bois d'Automne", x: -800, z: 1000 },
   { id: 'plaine', name: 'Prairies du Levant', x: 450, z: 1050 },
+  { id: 'mont', name: 'Mont Valdombre' }, // 5 : rang réservé au sommet de la première île
+  { id: 'marais', name: 'Marais des Lanternes', x: 0, z: 700 }, { id: 'cendre', name: 'Terres de Cendre', x: -700, z: -330 }, { id: 'sylve', name: 'Sylve luminescente', x: 700, z: -330 }, { id: 'lagon', name: 'Lagon de la Citadelle' },
 ];
-const bw = new Float64Array(5);
+// ---------------------------------------------------------------- Nocterive, la seconde île : même repère, loin au nord. Tout ce qui a z < MER lui appartient
+export const NOC = { x: 0, z: -7000, R: 1220, half: 1400 }, MER = -4000, surNoc = z => z < MER;
+export const VOLCAN = { x: -790, z: -7480, R: 40, h: 172 }; // cratère et niveau de sa lave
+// Poids des régions, aux rangs 5 (marais), 6 (cendre) et 7 (sylve) du tableau partagé
+function regions(x, z) {
+  const lx = x - NOC.x, lz = z - NOC.z, wx = lx + noise(x * 0.004, z * 0.004) * 130, wz = lz + noise(x * 0.004 + 40, z * 0.004 + 80) * 130; let sum = 0;
+  for (let i = 0; i < 3; i++) { const b = BIOMES[6 + i], w = Math.exp(-((wx - b.x) ** 2 + (wz - b.z) ** 2) / 62000) + 1e-12; bw[5 + i] = w; sum += w; }
+  for (let i = 0; i < 5; i++) bw[i] = 0; for (let i = 5; i < 8; i++) bw[i] /= sum; return bw;
+}
+const bw = new Float64Array(8);
 export function biomes(x, z) {
+  if (z < MER) return regions(x, z); bw[5] = bw[6] = bw[7] = 0;
   const wx = x + noise(x * 0.0031, z * 0.0031) * 190, wz = z + noise(x * 0.0031 + 40, z * 0.0031 + 80) * 190;
   let sum = 0;
   for (let i = 0; i < 5; i++) {
@@ -73,6 +86,7 @@ export function biomes(x, z) {
   return bw; // tableau partagé : à lire immédiatement
 }
 export function biomeAt(x, z) {
+  if (z < MER) { if (Math.hypot(x - NOC.x, z - NOC.z) < 300) return 9; const b = regions(x, z); return b[5] > b[6] ? b[5] > b[7] ? 6 : 8 : b[6] > b[7] ? 7 : 8; }
   if (Math.hypot(x, z) < 430) return 5;
   const b = biomes(x, z); let k = 0;
   for (let i = 1; i < 5; i++) if (b[i] > b[k]) k = i;
@@ -81,7 +95,23 @@ export function biomeAt(x, z) {
 export const PEAK_NAME = 'Mont Valdombre';
 
 // ---------------------------------------------------------------- Relief
+function rawNoc(x, z) {
+  const b = regions(x, z), M = b[5], C = b[6], S = b[7], lx = x - NOC.x, lz = z - NOC.z, r = Math.hypot(lx, lz);
+  let h = M * (1.5 + fbm(x * 0.008, z * 0.008, 4) * 9 + noise(x * 0.03, z * 0.03) * 0.9); // marais : à fleur d'eau
+  if (C > 0.01) { // cendre : crêtes noires et cône du volcan
+    let v = 20 + ridged(x * 0.0052 + 3, z * 0.0052 + 9, 5) * 58 + fbm(x * 0.012, z * 0.012, 3) * 10; const d = Math.hypot(x - VOLCAN.x, z - VOLCAN.z) + noise(x * 0.02, z * 0.02) * 9;
+    v += 215 * Math.exp(-((d / 175) ** 1.5)); if (d < 90) v = lerp(VOLCAN.h - 9, v, smooth(VOLCAN.R - 4, VOLCAN.R + 26, d)); h += C * v;
+  }
+  if (S > 0.01) { // sylve : terrasses moussues, l'une au-dessus de l'autre
+    const t = Math.max(6 + fbm(x * 0.01, z * 0.01, 2) * 6, 40 + fbm(x * 0.0046 + 30, z * 0.0046 + 11, 4) * 88), q = t / 15, k = Math.floor(q), f = q - k; h += S * ((k + smooth(0.62, 0.98, f)) * 15 + fbm(x * 0.02, z * 0.02, 2) * 3.2);
+  }
+  h += noise(x * 0.055, z * 0.055) * 0.45; const lag = r + noise(x * 0.011, z * 0.011) * 34; h = lerp(-8.5, h, smooth(232, 330, lag)); if (r < 110) h = lerp(9, h, smooth(62, 100, r + noise(x * 0.05, z * 0.05) * 7)); // lagon, puis l'îlot de la Citadelle
+  const e = r / NOC.R + noise(x * 0.0032 + 90, z * 0.0032) * 0.13 + noise(x * 0.011, z * 0.011 + 50) * 0.035; h = lerp(h, -32, smooth(0.84, 1.03, e));
+  if (lz > 960 && lz < 1160) { const w = 13 + Math.max(0, lz - 990) * 0.45; h = lerp(h, Math.min(h, -3), smooth(w + 9, w, Math.abs(lx + 16) + noise(x * 0.06, z * 0.06) * 4) * smooth(966, 984, lz)); } // chenal du port, jusqu'à la haute mer
+  return h;
+}
 function rawHeight(x, z) {
+  if (z < MER) return rawNoc(x, z);
   const b = biomes(x, z), B0 = b[0], B1 = b[1], B2 = b[2], B3 = b[3], B4 = b[4];
   const r = Math.hypot(x, z);
   let h = 20 + fbm(x * 0.0013 + 5, z * 0.0013 + 5, 3) * 52;
@@ -133,6 +163,11 @@ export const FAILLE = { x: 26, z: 1332 }, gouffre = { x: 6000, z: 0, y: 600, sol
 export const ANTRES = [{ x: 488, z: 829 }, { x: -810, z: 1225 }, { x: -689, z: -18 }, { x: 1192, z: 576 }, { x: 686, z: -1096 }];
 // Terrains à bâtir des trois villages : auberge, bâtiment propre au village, tour. Choisis entre les maisons, hors des sentiers ; rien n'y pousse
 export const CHANTIERS = [[[-119.4, 929.1], [-167.6, 912.7], [-174, 962]], [[783.6, 448.1], [832.3, 423.9], [777.5, 398.7]], [[-733.2, -701.6], [-757.2, -752.4], [-780.2, -696.5]]];
+// Nocterive : port, neuf brasiers (trois par région), trois sanctuaires, citadelle
+const noc = (name, x, z, o = {}) => ({ name, x: NOC.x + x, z: NOC.z + z, ...o });
+export const QUAI = { name: 'Quai des Veilleurs', x: 120, z: 1692 }, PORT = noc('Port-Brume', -20, 905), CITADELLE = noc('Citadelle noyée', 0, 0, { R: 31 });
+export const BRASIERS = [noc('Brasier des Roseaux', -330, 610, { g: 0 }), noc('Brasier des Lucioles', 330, 860, { g: 0 }), noc('Brasier du Lagon', 40, 440, { g: 0 }), noc('Brasier des Scories', -600, 90, { g: 1 }), noc('Brasier du Cratère', -470, -470, { g: 1 }), noc('Brasier des Orgues', -300, -880, { g: 1 }), noc('Brasier des Spores', 440, -110, { g: 2 }), noc('Brasier des Terrasses', 830, -480, { g: 2 }), noc('Brasier de la Canopée', 390, -760, { g: 2 })];
+export const SANCTUAIRES = [noc('La Nef engloutie', 500, 600, { R: 22 }), noc('Le Haut-Fourneau', -740, -170, { R: 22 }), noc('Le Berceau des Spores', 690, -230, { R: 22 })];
 const sites = [], siteGrid = new Map();
 function addSite(o, r, minH) {
   o.h = Math.max(rawHeight(o.x, o.z), minH); o.r = r; sites.push(o);
@@ -149,6 +184,7 @@ TOWERS.forEach(s => addSite(s, 9, 9));
 VILLAGES.forEach(s => addSite(s, 30, 7));
 UPDRAFTS.forEach(s => addSite(s, 6, 5));
 addSite(ARENE, 27, 9);
+addSite(PORT, 24, 2.3); BRASIERS.forEach(s => addSite(s, 8, 2.6)); SANCTUAIRES.forEach(s => addSite(s, 25, 3)); addSite(CITADELLE, 46, 9);
 
 export function height(x, z) {
   if (x > 4000) return gouffre.sol ? gouffre.sol(x, z) : gouffre.y - 90;
@@ -172,7 +208,7 @@ export function nearSite(x, z, k = 1) {
 
 // ---------------------------------------------------------------- Sentiers et petits lieux : ils ne changent pas le relief, seulement le sol et la végétation
 const bouts = new Map(), clef = (x, z) => Math.floor(x / 32) * 1000 + Math.floor(z / 32);
-for (const l of SENTIERS) for (let i = 2; i < l.length; i += 2) { const [a, b, c, d] = [l[i - 2], l[i - 1], l[i], l[i + 1]]; for (let u = Math.floor((Math.min(a, c) - 5) / 32); u <= Math.floor((Math.max(a, c) + 5) / 32); u++) for (let v = Math.floor((Math.min(b, d) - 5) / 32); v <= Math.floor((Math.max(b, d) + 5) / 32); v++) { const k = u * 1000 + v; if (!bouts.has(k)) bouts.set(k, []); bouts.get(k).push(a, b, c - a, d - b, 1 / ((c - a) ** 2 + (d - b) ** 2 || 1)); } }
+for (const l of [...SENTIERS, ...SENTIERS2]) for (let i = 2; i < l.length; i += 2) { const [a, b, c, d] = [l[i - 2], l[i - 1], l[i], l[i + 1]]; for (let u = Math.floor((Math.min(a, c) - 5) / 32); u <= Math.floor((Math.max(a, c) + 5) / 32); u++) for (let v = Math.floor((Math.min(b, d) - 5) / 32); v <= Math.floor((Math.max(b, d) + 5) / 32); v++) { const k = u * 1000 + v; if (!bouts.has(k)) bouts.set(k, []); bouts.get(k).push(a, b, c - a, d - b, 1 / ((c - a) ** 2 + (d - b) ** 2 || 1)); } }
 // Distance au sentier le plus proche, exacte jusqu'à 5 m
 export function sentier(x, z) { const l = bouts.get(clef(x, z)); if (!l) return 99; let m = 9801; for (let i = 0; i < l.length; i += 5) { const px = x - l[i], pz = z - l[i + 1], t = clamp((px * l[i + 2] + pz * l[i + 3]) * l[i + 4], 0, 1), ex = px - l[i + 2] * t, ez = pz - l[i + 3] * t, q = ex * ex + ez * ez; if (q < m) m = q; } return Math.sqrt(m); }
 export const EMPRISE = { halte: 7, ombre: 8.5, ruine: 7, stele: 2.6, autel: 4, veille: 8, arche: 4.5, epave: 8, statue: 3, puits: 2.8, dolmen: 4, obelisque: 2.6 };
@@ -188,8 +224,18 @@ const lin = h => new THREE.Color(h).toArray();
 const GROUND = [lin(0x4c6836), lin(0xcf9c60), lin(0xb4bfcb), lin(0x857035), lin(0x76904a)];
 const GRASS = [lin(0x5b8040), lin(0xc0a45c), lin(0xa3b0b4), lin(0xb08a34), lin(0x8ea650)];
 const TERRE = lin(0x7a6146), PISTE = lin(0xa06a3c), NEIGE2 = lin(0x76808e), SAND = lin(0xd9c293), SNOW = lin(0xb9c4d0), ALP = lin(0x6f7a52);
+// Sols de Nocterive : tourbe, cendre, mousse bleue. Le désert et la neige, négatifs, y désignent la cendre et la mousse qui luit (lus par le shader du terrain)
+const SOLN = [lin(0x5a5438), lin(0x454246), lin(0x3a6266)], HERBN = [lin(0x8a8a44), lin(0x4a4644), lin(0x3aa49a)], VASE = lin(0x665c46), GALET = lin(0x54545c);
+function groundNoc(x, z, h, out) {
+  const b = regions(x, z), W = [b[5], b[6], b[7]], n = noise(x * 0.02, z * 0.02), n2 = noise(x * 0.0065 + 9, z * 0.0065), t = 1 + n * 0.2 + n2 * 0.26, bord = 1 - smooth(0.35, 1.7, h + n * 0.8);
+  for (let c = 0; c < 3; c++) { let g = 0, k = 0; for (let i = 0; i < 3; i++) { g += SOLN[i][c] * W[i]; k += HERBN[i][c] * W[i]; } out[c] = lerp(g * t, lerp(GALET[c], VASE[c], W[0]), bord * 0.85); out[6 + c] = k * t; }
+  const q = sentier(x, z), e = emprise(x, z), k = q < 3.8 || e < 1 ? Math.max(1 - smooth(0.9, 3.1, q + n * 0.9), (1 - smooth(0.45, 1, e + n * 0.2)) * 0.6) : 0, lag = smooth(300, 380, Math.hypot(x - NOC.x, z - NOC.z));
+  out[3] = (1 - bord) * (W[0] * (0.55 + 0.45 * smooth(-0.3, 0.3, n)) + W[2] * 0.95 + W[1] * 0.02) * (0.35 + 0.65 * lag); out[4] = -W[1]; out[5] = -W[2] * smooth(-0.1, 0.35, n + n2 * 0.5); out[9] = 0; out[3] = out[3] * (1 - Math.min(1, k * 1.25)) - k * 0.8;
+  return out;
+}
 // out: [r, v, b, herbe 0..1, désert, neige, r/v/b de l'herbe]
 export function ground(x, z, h, out) {
+  if (z < MER) return groundNoc(x, z, h, out);
   const b = biomes(x, z);
   const n = noise(x * 0.02, z * 0.02), n2 = noise(x * 0.0065 + 9, z * 0.0065);
   for (let c = 0; c < 3; c++) {
@@ -217,21 +263,23 @@ export function ground(x, z, h, out) {
 // Nature du sol sous les pas, telle que le terrain l'affiche. ny : verticale de la pente ; dur : posé sur une construction
 const SOL = new Float64Array(10);
 export function surface(x, y, z, ny, dur) {
-  if (dur) return 'stone'; if (x > 4000) return gouffre.sorte; if (y < 0.05) return 'gue'; const g = ground(x, z, y, SOL); if (ny - g[5] * 0.06 < 0.74) return 'stone'; if (g[5] > 0.45) return 'snow';
+  if (dur) return 'stone'; if (x > 4000) return gouffre.sorte; if (y < 0.05) return 'gue'; const g = ground(x, z, y, SOL); if (z < MER) return ny < 0.74 ? 'stone' : g[3] < -0.15 ? 'terre' : g[4] < -0.5 ? 'sable' : g[3] > 0.25 ? 'herbe' : 'terre'; if (ny - g[5] * 0.06 < 0.74) return 'stone'; if (g[5] > 0.45) return 'snow';
   if (g[3] < -0.15) return 'terre'; if (g[4] > 0.5 || y < 3) return 'sable'; return g[9] > 0.5 ? 'feuilles' : g[3] > 0.25 ? 'herbe' : 'terre';
 }
 
 // ---------------------------------------------------------------- Pré-calcul 512² (carte + profondeur de l'eau)
 export const MAPN = 1024;
-export const baked = { h: new Float32Array(MAPN * MAPN), canvas: null, tex: null };
-export async function bake(progress) {
-  const N = MAPN, s = (HALF * 2) / N, H = baked.h, o = new Float64Array(10);
+// Une carte par île : image pour l'écran, hauteurs pour les ombres du relief
+export const cartes = [{ x: 0, z: 0, half: HALF, N: MAPN, canvas: null, tex: null }, { x: NOC.x, z: NOC.z, half: NOC.half, N: 768, canvas: null, tex: null }], baked = cartes[0], carteDe = z => cartes[z < MER ? 1 : 0];
+export async function bake(progress) { let f = 0; const total = cartes.reduce((a, c) => a + c.N * c.N, 0); for (const c of cartes) { await cuire(c, k => progress((f + k * c.N * c.N) / total)); f += c.N * c.N; } }
+async function cuire(M, progress) {
+  const N = M.N, X0 = M.x - M.half, Z0 = M.z - M.half, noc = M !== baked, s = (M.half * 2) / N, H = new Float32Array(N * N), o = new Float64Array(10);
   const cv = document.createElement('canvas'); cv.width = cv.height = N;
   const cx = cv.getContext('2d'), img = cx.createImageData(N, N), half = new Uint16Array(N * N);
   let t = performance.now();
   for (let j = 0; j < N; j++) {
     for (let i = 0; i < N; i++) {
-      const k = j * N + i; H[k] = height((i + 0.5) * s - HALF, (j + 0.5) * s - HALF);
+      const k = j * N + i; H[k] = height((i + 0.5) * s + X0, (j + 0.5) * s + Z0);
       half[k] = THREE.DataUtils.toHalfFloat(H[k]);
     }
     if (performance.now() - t > 40) { progress(j / N * 0.7); await new Promise(r => setTimeout(r)); t = performance.now(); }
@@ -243,16 +291,17 @@ export async function bake(progress) {
     let r, v, b;
     if (h < 0) { const q = Math.exp(h * 0.13); r = 34 + 60 * q; v = 66 + 82 * q; b = 86 + 72 * q; }
     else {
-      ground((i + 0.5) * s - HALF, (j + 0.5) * s - HALF, h, o);
+      ground((i + 0.5) * s + X0, (j + 0.5) * s + Z0, h, o);
       const sl = Math.hypot(dx, dz) / (2 * s), rock = smooth(0.55, 0.9, sl), li = clamp(1 + (dx + dz) / (2 * s) * 0.55, 0.45, 1.5);
-      r = lerp(g(o[0]), o[4] > 0.5 ? 165 : 118, rock) * li; v = lerp(g(o[1]), o[4] > 0.5 ? 100 : 114, rock) * li; b = lerp(g(o[2]), o[4] > 0.5 ? 70 : 108, rock) * li;
+      if (noc) { r = lerp(g(o[0]) * 1.12, 66, rock) * li; v = lerp(g(o[1]) * 1.12, 66, rock) * li; b = lerp(g(o[2]) * 1.12, 74, rock) * li; } else {
+      r = lerp(g(o[0]), o[4] > 0.5 ? 165 : 118, rock) * li; v = lerp(g(o[1]), o[4] > 0.5 ? 100 : 114, rock) * li; b = lerp(g(o[2]), o[4] > 0.5 ? 70 : 108, rock) * li; }
     }
     img.data[k * 4] = r; img.data[k * 4 + 1] = v; img.data[k * 4 + 2] = b; img.data[k * 4 + 3] = 255;
   }
   cx.putImageData(img, 0, 0);
-  baked.canvas = cv;
+  M.canvas = cv;
   const tx = new THREE.DataTexture(half, N, N, THREE.RedFormat, THREE.HalfFloatType);
-  tx.minFilter = tx.magFilter = THREE.LinearFilter; tx.needsUpdate = true; baked.tex = tx;
+  tx.minFilter = tx.magFilter = THREE.LinearFilter; tx.needsUpdate = true; M.tex = tx;
 }
 
 // Texture de bruit répétable : R = valeur, GB = gradient, A = autre bruit

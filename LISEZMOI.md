@@ -32,6 +32,7 @@ Les joueurs qui ont la version 2.1.0 ou plus récente voient la nouvelle version
 | `src/faille.js` | la Faille : plan des étages tiré d'une graine, décors, salles, butin ; l'espace souterrain est au large, à x > 4000 |
 | `src/donjons.js`, `src/miroirs.js` | les cinq donjons : plans, énigmes, pièges, mobilier, entrées sur l'île ; tracé des rayons de miroirs. Les murs, herses et combats viennent de `faille.js` |
 | `src/colosses.js` | Ormak, Sahr et Ilvane : trajets, actions, points faibles, retour après leur chute |
+| `src/acte2.js`, `src/carte2.js` | Nocterive : bateau et traversée, Port-Brume, brasiers, sanctuaires, Citadelle, combats de l'acte II ; tracé figé de ses sentiers. L'île occupe z < `MER` dans les mêmes coordonnées que la première ; son relief et ses biomes sont dans `src/world.js` |
 | `src/recoltes.js`, `src/peche.js` | plantes, bois et pierre à ramasser, plats et élixirs ; pêche et espèces de poissons |
 | `src/villages.js` | villages à rebâtir : chantiers, bâtiments, habitants. Leurs terrains sont fixés dans `CHANTIERS` (`src/world.js`) |
 | `src/imprevus.js` | événements imprévus : tirage par l'hôte, déroulement, récompenses |
@@ -42,7 +43,7 @@ Les joueurs qui ont la version 2.1.0 ou plus récente voient la nouvelle version
 | `src/gear.js` | armes, armure, reliques, vestiges, coûts, garnisons des villages |
 | `src/defis.js` | vagues et règles de l'arène, contrats, succès |
 | `src/foes.js`, `src/entities.js` | ennemis et Gardien ; projectiles, dégâts, butin |
-| `src/sculpt.js`, `src/sculpt2.js`, `src/creatures.js`, `src/vfx.js` | sculpture des modèles, squelettes, effets |
+| `src/sculpt.js`, `src/sculpt2.js`, `src/sculpt3.js`, `src/creatures.js`, `src/vfx.js` | sculpture des modèles, squelettes, effets |
 | `src/tuto.js` | tutoriel |
 | `src/fauna.js`, `src/audio.js`, `src/ui.js` | animaux, son (bruitages enregistrés, musique générée), interface |
 | `assets/sons.bin`, `tools/sons.js` | banque de bruitages et son générateur (`npm run sons -- <dossier>`) ; provenance dans `assets/SONS.md` |

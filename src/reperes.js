@@ -1,6 +1,6 @@
 // Mini-carte tournante et repères : un point posé sur la carte ou visé dans le monde, suivi par un faisceau, la boussole et une balise à l'écran.
 import * as THREE from 'three';
-import { baked, HALF, SENTIERS, VILLAGES, height, clamp } from './world.js';
+import { carteDe, HALF, NOC, MER, SENTIERS, SENTIERS2, VILLAGES, height, clamp } from './world.js';
 import { solidsNear, insideSolid, beamMat } from './places.js';
 import { soft } from './gfx.js';
 import { ICON, $ } from './ui.js';
@@ -9,7 +9,7 @@ const { sin, cos, PI, hypot, min, max, round } = Math, PORTEE = [130, 280, 0], c
 export class Reperes {
   constructor(G) {
     this.G = G; this.l = new Map(); this.t = 0; this.tb = 0; this.c = $('mini'); this.x = this.c.getContext('2d'); this.box = $('reperes'); this.v = new THREE.Vector3(); this.geo = new THREE.CylinderGeometry(1, 0.7, 1, 18, 1, true).translate(0, 0.5, 0);
-    this.voile = document.createElement('canvas'); this.voile.width = this.voile.height = 64; const p = this.trace = new Path2D(); for (const l of SENTIERS) for (let i = 0; i < l.length; i += 2) p[i ? 'lineTo' : 'moveTo'](l[i], l[i + 1]);
+    this.voile = document.createElement('canvas'); this.voile.width = this.voile.height = 64; const p = this.trace = new Path2D(); for (const l of [...SENTIERS, ...SENTIERS2]) for (let i = 0; i < l.length; i += 2) p[i ? 'lineTo' : 'moveTo'](l[i], l[i + 1]);
   }
   get mode() { return clamp(+this.G.opt.mini || 0, 0, 2); }
   basculer() { this.G.opt.mini = (this.mode + 1) % 3; this.G.garder(); sfx('ui'); this.tb = 0; this.c.hidden = !PORTEE[this.mode]; return ['Mini-carte : vue proche', 'Mini-carte : vue large', 'Mini-carte masquée'][this.mode]; }
@@ -47,7 +47,7 @@ export class Reperes {
     const c = this.x, N = this.c.width, R = N / 2, m = bas ? 46 + this.mode * 34 : PORTEE[this.mode], k = R / m, G = this.G; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, N, N); c.save(); c.beginPath(); c.arc(R, R, R - 3, 0, 7); c.clip(); c.fillStyle = bas ? '#12141a' : '#1d3a46'; c.fillRect(0, 0, N, N); c.translate(R, R); c.rotate(yaw); c.scale(k, k); c.translate(-p.x, -p.z);
     if (bas) this.plan(c, G.faille);
     else { // fond peint de l'île, sentiers, puis brume sur les terres inconnues
-      const S = baked.canvas.width / (HALF * 2), r = m * 1.45, a = clamp(p.x - r, -HALF, HALF), b = clamp(p.z - r, -HALF, HALF), w = clamp(p.x + r, -HALF, HALF) - a, h = clamp(p.z + r, -HALF, HALF) - b; if (w > 1 && h > 1) c.drawImage(baked.canvas, (a + HALF) * S, (b + HALF) * S, w * S, h * S, a, b, w, h); c.lineWidth = 3.2; c.lineJoin = 'round'; c.strokeStyle = 'rgba(226,190,132,.75)'; c.stroke(this.trace); this.brume(); const g = 64 / (HALF * 2); if (w > 1 && h > 1) c.drawImage(this.voile, (a + HALF) * g, (b + HALF) * g, w * g, h * g, a, b, w, h); for (const v of VILLAGES) { c.beginPath(); c.arc(v.x, v.z, 28, 0, 7); c.lineWidth = 1.5; c.strokeStyle = '#ffffff40'; c.stroke(); }
+      const M = carteDe(p.z), H = M.half, X0 = M.x - H, Z0 = M.z - H, S = M.canvas.width / (H * 2), r = m * 1.45, a = clamp(p.x - r, X0, X0 + H * 2), b = clamp(p.z - r, Z0, Z0 + H * 2), w = clamp(p.x + r, X0, X0 + H * 2) - a, h = clamp(p.z + r, Z0, Z0 + H * 2) - b; if (w > 1 && h > 1) c.drawImage(M.canvas, (a - X0) * S, (b - Z0) * S, w * S, h * S, a, b, w, h); c.lineWidth = 3.2; c.lineJoin = 'round'; c.strokeStyle = 'rgba(226,190,132,.75)'; c.stroke(this.trace); this.brume(); const g = 64 / (H * 2); if (w > 1 && h > 1) c.drawImage(this.voile, (a - X0) * g, (b - Z0) * g, w * g, h * g, a, b, w, h); for (const v of VILLAGES) { c.beginPath(); c.arc(v.x, v.z, 28, 0, 7); c.lineWidth = 1.5; c.strokeStyle = '#ffffff40'; c.stroke(); }
     }
     c.restore(); const A = cos(yaw), B = sin(yaw), pt = o => { const x = (o.x - p.x) * k, z = (o.z - p.z) * k; return [x * A - z * B, x * B + z * A]; }; for (const o of G.marques()) { let [x, z] = pt(o), d = hypot(x, z); const l = R - 15; if (d > l) { if (!o.bord && o.t !== 'repere') continue; x *= l / d; z *= l / d; } ICON(c, o.t, R + x, R + z, o.t === 'dot' ? 8 : o.t === 'repere' ? 13 : 11, o.c, o.t === 'repere'); }
     c.beginPath(); c.moveTo(R, R - 12); c.lineTo(R + 8, R + 9); c.lineTo(R, R + 4); c.lineTo(R - 8, R + 9); c.closePath(); c.lineWidth = 4; c.strokeStyle = '#10181c'; c.stroke(); c.fillStyle = '#fff'; c.fill(); c.beginPath(); c.arc(R, R, R - 3, 0, 7); c.lineWidth = 5; c.strokeStyle = 'rgba(16,24,28,.85)'; c.stroke(); c.lineWidth = 1.5; c.strokeStyle = '#f3ead799'; c.stroke();
@@ -56,4 +56,4 @@ export class Reperes {
   brume() { if ((this.tv = (this.tv ?? 0) - 0.045) > 0) return; this.tv = 0.8; const s = this.G.vu(), x = this.voile.getContext('2d'), im = x.createImageData(64, 64); for (let i = 0; i < 4096; i++) im.data.set([22, 30, 34, s[i] ? 0 : 225], i * 4); x.putImageData(im, 0, 0); }
   plan(c, F) { if (!F.E) return; const { S, C } = F.E.L; c.lineWidth = 5.2; c.strokeStyle = '#4a525a'; for (const q of C) if (S[q.a].vu || S[q.b].vu) { c.beginPath(); c.moveTo(q.x0, q.z0); c.lineTo(q.x1, q.z1); c.stroke(); } for (const s of S) { if (!s.vu && !C.some(q => q.a === s.k && S[q.b].vu || q.b === s.k && S[q.a].vu)) continue; const { hx, hz, ch } = s; c.beginPath(); [[hx, -hz + ch], [hx, hz - ch], [hx - ch, hz], [-hx + ch, hz], [-hx, hz - ch], [-hx, -hz + ch], [-hx + ch, -hz], [hx - ch, -hz]].forEach(([u, v], i) => c[i ? 'lineTo' : 'moveTo'](s.x + u, s.z + v)); c.closePath(); c.fillStyle = !s.vu ? '#2a3036' : s.etat === 1 ? '#7a2e2e' : s.etat === 0 ? '#5a4040' : '#5a646e'; c.fill(); c.lineWidth = 0.5; c.strokeStyle = '#aab4bb'; c.stroke(); if (s.vu) for (const [x, z, r] of s.pil || []) { c.beginPath(); c.arc(x, z, r, 0, 7); c.fillStyle = '#22272c'; c.fill(); } } }
 }
-const abs2 = (x, z) => x * x + z * z > (HALF * 1.1) ** 2;
+const abs2 = (x, z) => z < MER ? (x - NOC.x) ** 2 + (z - NOC.z) ** 2 > (NOC.half * 1.2) ** 2 : x * x + z * z > (HALF * 1.1) ** 2;

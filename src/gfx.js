@@ -6,13 +6,13 @@ import { baked } from './world.js';
 import { texA, texB } from './textures.js';
 
 const U = v => ({ value: v }), C = () => new THREE.Color();
-export const shared = { time: U(0), noise: U(null), noiseS: U(null), player: U(new THREE.Vector3()), wind: U(1), shH: U(null), tA: U(null), tB: U(null), top: U(C()), hor: U(C()), sunC: U(C()), sunDir: U(new THREE.Vector3(0, 1, 0)), lightDir: U(new THREE.Vector3(0, 1, 0)), li: U(1), night: U(0), rain: U(0), wet: U(0), mood: U(0), storm: U(0), cloud: U(0.5), flash: U(0), hm: U(null), tD: U(null), res: U(new THREE.Vector2(1, 1)), nf: U(new THREE.Vector2(0.1, 5200)) };
+export const shared = { time: U(0), noise: U(null), noiseS: U(null), player: U(new THREE.Vector3()), wind: U(1), shH: U(null), tA: U(null), tB: U(null), top: U(C()), hor: U(C()), sunC: U(C()), sunDir: U(new THREE.Vector3(0, 1, 0)), lightDir: U(new THREE.Vector3(0, 1, 0)), li: U(1), night: U(0), rain: U(0), wet: U(0), mood: U(0), storm: U(0), cloud: U(0.5), flash: U(0), hm: U(null), carte: U(new THREE.Vector3(-2048, -2048, 4096)), aurore: U(0), tD: U(null), res: U(new THREE.Vector2(1, 1)), nf: U(new THREE.Vector2(0.1, 5200)) };
 export const WORLD = `
-uniform sampler2D uNoise,uShH; uniform highp sampler2DArray tA,tB; uniform float uTime,uCloud,uWet,uMood,uNight; uniform vec3 uTop,uHor,uSunC,uLightDir;
+uniform sampler2D uNoise,uShH; uniform highp sampler2DArray tA,tB; uniform float uTime,uCloud,uWet,uMood,uNight; uniform vec3 uTop,uHor,uSunC,uLightDir,uCarte;
 float gAO=1.; float gLeaf=0.;
 float ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }
 float cloudSh(vec2 p){ float n=texture2D(uNoise,p*.00085+uTime*.0011).r*.65+texture2D(uNoise,p*.0031+uTime*.0014).a*.35; return mix(1.,.38,smoothstep(.62-uCloud*.25,.8-uCloud*.22,n)); }
-float sunVis(vec3 w){ float hs=texture2D(uShH,(w.xz+2048.)/4096.).r; return smoothstep(hs-2.2,hs+2.2,w.y)*cloudSh(w.xz); }
+float sunVis(vec3 w){ float hs=texture2D(uShH,(w.xz-uCarte.xy)/uCarte.z).r; return smoothstep(hs-2.2,hs+2.2,w.y)*cloudSh(w.xz); }
 vec3 skyGrad(vec3 r){ return mix(uHor,uTop,1.-exp(-max(r.y,0.)*4.2)); }
 vec3 envSky(vec3 r,float ro){ vec3 g=uHor*vec3(.22,.21,.17); return mix(g,skyGrad(r),smoothstep(-.25-ro*.5,.12+ro*.5,r.y)); }
 `;
@@ -55,7 +55,7 @@ vec4 triN(vec3 p,vec3 n,float l,out vec3 b){ vec3 a=pow(abs(n),vec3(5.)); a/=a.x
 export function fx(m, key, { vs = s => s, fs = s => s, uni = {}, def = {} } = {}) {
   m.defines = { ...(m.defines || {}), FXLIT: 1, ...def };
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uNoise: shared.noise, uShH: shared.shH, tA: shared.tA, tB: shared.tB, uTime: shared.time, uCloud: shared.cloud, uWet: shared.wet, uMood: shared.mood, uNight: shared.night, uTop: shared.top, uHor: shared.hor, uSunC: shared.sunC, uLightDir: shared.lightDir, uWind: shared.wind, uPl: shared.player }, uni);
+    Object.assign(s.uniforms, { uNoise: shared.noise, uShH: shared.shH, tA: shared.tA, tB: shared.tB, uTime: shared.time, uCloud: shared.cloud, uWet: shared.wet, uMood: shared.mood, uNight: shared.night, uTop: shared.top, uHor: shared.hor, uSunC: shared.sunC, uLightDir: shared.lightDir, uCarte: shared.carte, uWind: shared.wind, uPl: shared.player }, uni);
     s.vertexShader = vs(s.vertexShader).replace('#include <common>', '#include <common>\nuniform float uTime,uWind; uniform vec3 uPl; uniform sampler2D uNoise;'); s.fragmentShader = fs(s.fragmentShader).replace('#include <common>', '#include <common>\n' + WORLD);
   }; m.customProgramCacheKey = () => key; return m;
 }
@@ -78,7 +78,7 @@ export class Pipeline {
     // Bruit des nuages agrandi en bicubique : étiré sur le ciel, le bruit d'origine laissait voir sa grille
     const nS = RT(2048, 2048, { format: THREE.RGFormat, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); shared.noiseS.value = nS.texture;
     const pN = pass('varying vec2 vUv; uniform sampler2D n; void main(){ vec2 p=vUv*512.-.5,i=floor(p),f=p-i; vec2 a=f*f,b=a*f; vec2 w0=(1.-3.*f+3.*a-b)/6.,w1=(4.-6.*a+3.*b)/6.,w2=(1.+3.*f+3.*a-3.*b)/6.,w3=b/6.; vec2 o=vec2(0.); for(int y=0;y<4;y++) for(int x=0;x<4;x++){ float wx=x==0?w0.x:x==1?w1.x:x==2?w2.x:w3.x, wy=y==0?w0.y:y==1?w1.y:y==2?w2.y:w3.y; o+=texelFetch(n,ivec2(mod(i+vec2(x,y)-1.,512.)),0).ra*wx*wy; } gl_FragColor=vec4(o,0.,1.); }', { n: shared.noise }); renderer.setRenderTarget(nS); pN.render(renderer); renderer.setRenderTarget(null);
-    this.pSh = pass('varying vec2 vUv; uniform sampler2D hm; uniform vec3 L; void main(){ vec2 d=normalize(L.xz); float tn=L.y/max(length(L.xz),.02); float m=-60.,t=14.; for(int i=0;i<44;i++){ m=max(m,texture2D(hm,vUv+d*t/4096.).r-tn*t); t*=1.105; t+=3.; } gl_FragColor=vec4(m,0.,0.,1.); }', { hm: shared.hm, L: shared.lightDir });
+    this.pSh = pass('varying vec2 vUv; uniform sampler2D hm; uniform vec3 L,uCarte; void main(){ vec2 d=normalize(L.xz); float tn=L.y/max(length(L.xz),.02); float m=-60.,t=14.; for(int i=0;i<44;i++){ m=max(m,texture2D(hm,vUv+d*t/uCarte.z).r-tn*t); t*=1.105; t+=3.; } gl_FragColor=vec4(m,0.,0.,1.); }', { hm: shared.hm, L: shared.lightDir, uCarte: shared.carte });
     const cu = this.cu = { nf: shared.nf, iP: U(new THREE.Matrix4()), P: U(new THREE.Matrix4()), camW: U(new THREE.Matrix4()), cam: U(new THREE.Vector3()) };
     // L'arme tenue en main (alpha nul) ne reçoit ni ne projette d'occlusion ; l'herbe toute proche est traitée comme le reste
     this.pAO = pass(`varying vec2 vUv; uniform highp sampler2D tD; uniform sampler2D tC; uniform mat4 iP,P; uniform vec2 px; ${LIN}
@@ -108,9 +108,9 @@ export class Pipeline {
           vec3 R=reflect(V,n); R.y=abs(R.y)+.01; vec3 rf=skyGrad(R);
           if(ssr>.5&&wd<900.){ vec3 o=toV(w),dv=normalize(transpose(iV3)*R); float st=.12+wd*.035,tt=st*ign(gl_FragCoord.xy)+.05; for(int i=0;i<18;i++){ vec3 s=o+dv*tt; if(s.z>-.1) break; vec4 cp=P*vec4(s,1.); vec2 u=cp.xy/cp.w*.5+.5; if(u.x<0.||u.x>1.||u.y<0.||u.y>1.) break; float sd=texture2D(tD,u).r,sz=lin(sd); if(sd<1.&&sz<-s.z&&-s.z-sz<st*3.+tt*.25){ vec2 ed=smoothstep(vec2(0.),vec2(.12),u)*smoothstep(vec2(1.),vec2(.88),u); rf=mix(rf,texture2D(tC,u).rgb,ed.x*ed.y); break; } tt+=st; st*=1.28; } }
           float F=.02+.98*pow(1.-max(dot(n,-V),0.),5.); c=mix(body,rf,F); vec3 hv=normalize(uLightDir-V); float nh=max(dot(n,hv),0.); c+=uSunC*li*sv*(pow(nh,900.)*7.+pow(nh,120.)*.12)*(1.-uRain*.9);
-          float fn=texture2D(uNoise,w.xz*.06+uTime*.012).r*.6+texture2D(uNoise,w.xz*.21-uTime*.017).a*.55; float vb=vert+(fn-.5)*.5+sin(uTime*.8+w.x*.06+w.z*.05)*.16; float fo=smoothstep(.85,.0,vb)*smoothstep(.42,.72,fn+.22*smoothstep(.5,.0,vb)); float cr=smoothstep(.62,.9,length(g)*1.4)*smoothstep(.5,.75,fn)*.5; fo=max(fo,cr*fw); c=mix(c,vec3(.82,.88,.92)*(day+.02),fo*.85);
+          float fn=texture2D(uNoise,w.xz*.06+uTime*.012).r*.6+texture2D(uNoise,w.xz*.21-uTime*.017).a*.55; float vb=vert+(fn-.5)*.5+sin(uTime*.8+w.x*.06+w.z*.05)*.16; float fo=smoothstep(.85,.0,vb)*smoothstep(.42,.72,fn+.22*smoothstep(.5,.0,vb)); float cr=smoothstep(.62,.9,length(g)*1.4)*smoothstep(.5,.75,fn)*.5; fo=max(fo,cr*fw)*(w.z<-4000.?.12:1.); c=mix(c,vec3(.82,.88,.92)*(day+.02),fo*.85);
           Pw=w; dist=wd; sky=false; }
-        if(!sky) c=fogA(c,Pw,dist,V); gl_FragColor=vec4(min(c,vec3(60.)),1.); }`, { tC: U(null), tAO: U(null), tD: shared.tD, hm: shared.hm, ...cu, uNF: shared.nf, uNoise: shared.noise, uShH: shared.shH, uTime: shared.time, uCloud: shared.cloud, uWet: shared.wet, uMood: shared.mood, uNight: shared.night, uTop: shared.top, uHor: shared.hor, uSunC: shared.sunC, uLightDir: shared.lightDir, uSun: shared.sunDir, uRain: shared.rain, li: shared.li, fd: U(0.0004), mist: U(0.3), ssr: U(1) });
+        if(!sky) c=fogA(c,Pw,dist,V); gl_FragColor=vec4(min(c,vec3(60.)),1.); }`, { tC: U(null), tAO: U(null), tD: shared.tD, hm: shared.hm, ...cu, uNF: shared.nf, uNoise: shared.noise, uShH: shared.shH, uTime: shared.time, uCloud: shared.cloud, uWet: shared.wet, uMood: shared.mood, uNight: shared.night, uTop: shared.top, uHor: shared.hor, uSunC: shared.sunC, uLightDir: shared.lightDir, uCarte: shared.carte, uSun: shared.sunDir, uRain: shared.rain, li: shared.li, fd: U(0.0004), mist: U(0.3), ssr: U(1) });
     this.pR = pass(`varying vec2 vUv; uniform highp sampler2D tD; uniform sampler2D tC; uniform vec2 s; uniform float a; void main(){ vec2 d=(s-vUv)/26.; vec2 u=vUv+d*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00583)))); float w=1.; vec3 o=vec3(0.); for(int i=0;i<26;i++){ if(texture2D(tD,u).r>=1.) o+=min(texture2D(tC,u).rgb,vec3(3.))*w; u+=d; w*=.94; } float r=length((s-vUv)*vec2(1.7,1.)); gl_FragColor=vec4(o/26.*a*smoothstep(1.3,.0,r),1.); }`, { tD: shared.tD, tC: U(null), s: U(new THREE.Vector2()), a: U(1) });
     this.pF = pass(`varying vec2 vUv; uniform sampler2D t,tR; uniform vec2 px; uniform float mood,storm,hurt,slow,sh,time,ex,flash,night;
       vec3 aces(vec3 c){ c*=ex/.6; c=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777)*c; vec3 a=c*(c+.0245786)-.000090537,b=c*(.983729*c+.4329510)+.238081; c=a/b; return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.); }

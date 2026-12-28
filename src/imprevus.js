@@ -1,6 +1,6 @@
 // Événements imprévus : l'hôte en tire un de temps en temps, tout le monde le vit au même endroit et au même moment.
 import * as THREE from 'three';
-import { height, nearSite, emprise, rng, clamp, smooth, HALF } from './world.js';
+import { height, nearSite, emprise, rng, clamp, smooth, HALF, MER, NOC } from './world.js';
 import { solidsNear, groupe, oter } from './places.js';
 import { Pnj } from './lieux.js';
 import { spawnModel } from './creatures.js';
@@ -39,11 +39,11 @@ export class Imprevus {
   pres(r = 130) { const p = this.G.player.pos; return !!this.e && hypot(p.x - this.e.x, p.z - this.e.z) < r; }
   occupe(p) { return !!this.e && ['etoile', 'breche', 'marchand', 'assaut'].includes(this.e.k) && hypot(p.x - this.e.x, p.z - this.e.z) < 150; }
   // Terrain dégagé autour d'un joueur
-  terrain(p, a, b, plat = 1.5) { for (let i = 0; i < 90; i++) { const A = random() * 6.283, d = a + random() * (b - a), x = p.x + sin(A) * d, z = p.z + cos(A) * d, h = height(x, z); if (h < 3 || h > 170 || hypot(x, z) > HALF * 0.88 || nearSite(x, z, 1.5) || emprise(x, z) < 1.6 || abs(h - p.y) > 32 || hypot(height(x + 4, z) - h, height(x, z + 4) - h) > plat || solidsNear(x, z).some(o => hypot(o.x - x, o.z - z) < 7)) continue; return { x, z }; } return null; }
+  terrain(p, a, b, plat = 1.5) { const noc = p.z < MER, cz = noc ? NOC.z : 0, lim = noc ? NOC.R * 0.95 : HALF * 0.88, bas = noc ? 1.2 : 3; for (let i = 0; i < 90; i++) { const A = random() * 6.283, d = a + random() * (b - a), x = p.x + sin(A) * d, z = p.z + cos(A) * d, h = height(x, z); if (h < bas || h > 170 || hypot(x, z - cz) > lim || nearSite(x, z, 1.5) || emprise(x, z) < 1.6 || abs(h - p.y) > 32 || hypot(height(x + 4, z) - h, height(x, z + 4) - h) > plat || solidsNear(x, z).some(o => hypot(o.x - x, o.z - z) < 7)) continue; return { x, z }; } return null; }
   eau(p) { for (let i = 0; i < 120; i++) { const A = random() * 6.283, d = 15 + random() * 170, x = p.x + sin(A) * d, z = p.z + cos(A) * d; if (height(x, z) > -0.8 || height(x, z) < -5) continue; for (let k = 0; k < 8; k++) if (height(x + sin(k * 0.785) * 13, z + cos(k * 0.785) * 13) > 0.6) return { x, z }; } return null; }
   // L'hôte choisit quoi, où et quand
   tirer() {
-    const G = this.G, H = G.vivants(); if (!H.length) return null; const h = H[random() * H.length | 0], p = h.pos, nuit = G.heure() > 20 || G.heure() < 2, l = [['etoile', 1.2], ['marchand', 1], ['breche', G.lit() ? 1.1 : 0.4], ['cerf', 0.9], ...(nuit ? [['lune', 1.6]] : [])], v = G.villages.l.findIndex((o, i) => G.villages.libre[i] && G.villages.n(i) >= 2 && hypot(o.x - p.x, o.z - p.z) < 420); if (v >= 0) l.push(['assaut', 1.5]); const eau = this.eau(p); if (eau) l.push(['banc', 0.9]);
+    const G = this.G, H = G.vivants(); if (!H.length) return null; const h = H[random() * H.length | 0], p = h.pos, nuit = G.heure() > 20 || G.heure() < 2, noc = p.z < -4000, l = noc ? [['etoile', 1.2], ['marchand', 1], ['breche', 1.2]] : [['etoile', 1.2], ['marchand', 1], ['breche', G.lit() ? 1.1 : 0.4], ['cerf', 0.9], ...(nuit ? [['lune', 1.6]] : [])], v = G.villages.l.findIndex((o, i) => G.villages.libre[i] && G.villages.n(i) >= 2 && hypot(o.x - p.x, o.z - p.z) < 420); if (v >= 0) l.push(['assaut', 1.5]); const eau = !noc && this.eau(p); if (eau) l.push(['banc', 0.9]);
     const L = l.filter(q => q[0] !== this.dernier); let q = random() * L.reduce((a, o) => a + o[1], 0); const k = (L.find(o => (q -= o[1]) <= 0) || L[0])[0], o = k === 'lune' ? { x: p.x, z: p.z } : k === 'assaut' ? { x: G.villages.l[v].x, z: G.villages.l[v].z, v } : k === 'banc' ? eau : this.terrain(p, k === 'cerf' ? 40 : 75, k === 'cerf' ? 80 : 150, k === 'marchand' ? 0.8 : 1.6); return o && { k, x: Math.round(o.x * 10) / 10, z: Math.round(o.z * 10) / 10, v: o.v ?? 0, s: 1 + random() * 1e5 | 0, n: H.length };
   }
   // ---- Déroulement commun

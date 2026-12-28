@@ -1,6 +1,6 @@
 // Constructions : phares, camps, tours, villages, courants ascendants, éclats. Et collisions statiques.
 import * as THREE from 'three';
-import { SHRINES, CAMPS, TOWERS, VILLAGES, UPDRAFTS, SUMMIT, ARENE, height, nearSite, rng, HALF } from './world.js';
+import { SHRINES, CAMPS, TOWERS, VILLAGES, UPDRAFTS, SUMMIT, ARENE, height, nearSite, rng, HALF, NOC } from './world.js';
 import { paint, merge, attr, sculpt, ell, cap, noise3 } from './geo.js';
 import { shared, fx, TRI, SOFT, softU, soft } from './gfx.js';
 
@@ -152,6 +152,8 @@ export function buildPlaces(scene) {
   { const r = rng(314); let g = 0; const ok = (x, z, sl) => { const h = height(x, z); return h > 3 && h < 260 && !nearSite(x, z, 1.4) && Math.hypot(height(x + 2, z) - h, height(x, z + 2) - h) < sl; }; while (out.ores.length < 46 && g++ < 9000) { const x = (r() * 2 - 1) * HALF * 0.8, z = (r() * 2 - 1) * HALF * 0.8; if (!ok(x, z, 1.7) || out.ores.some(o => Math.hypot(o.x - x, o.z - z) < 150)) continue; out.ores.push(ore(scene, x, height(x, z), z, r() * 6)); }
     for (const [dx, dz] of [[14, -13], [-15, -9]]) { const c = CAMPS[0], x = c.x + dx, z = c.z + dz; out.ores.push(ore(scene, x, height(x, z), z, dx)); }
     while (out.chests.length < 26 && g++ < 19000) { const x = (r() * 2 - 1) * HALF * 0.8, z = (r() * 2 - 1) * HALF * 0.8; if (!ok(x, z, 0.8) || out.chests.some(o => Math.hypot(o.x - x, o.z - z) < 260)) continue; out.chests.push(chest(scene, mat, x, height(x, z) - 0.03, z, r() * 6, {})); } }
+  // Nocterive : filons et coffres, à la suite des autres
+  { const r = rng(3014), ok = (x, z, sl) => { const h = height(x, z); return h > 1 && h < 200 && !nearSite(x, z, 1.5) && Math.hypot(height(x + 2, z) - h, height(x, z + 2) - h) < sl; }; for (const [n, d, sl, f] of [[16, 170, 1.7, (x, z, a) => out.ores.push(ore(scene, x, height(x, z), z, a))], [12, 230, 0.8, (x, z, a) => out.chests.push(chest(scene, mat, x, height(x, z) - 0.03, z, a, {}))]]) { const deja = []; for (let g = 0; g < 12000 && deja.length < n; g++) { const x = NOC.x + (r() * 2 - 1) * 1120, z = NOC.z + (r() * 2 - 1) * 1120; if (!ok(x, z, sl) || deja.some(o => Math.hypot(o[0] - x, o[1] - z) < d)) continue; deja.push([x, z]); f(x, z, r() * 6); } } }
   // Cibles d'entraînement du premier camp
   { const c = CAMPS[0]; for (const [dx, dz] of [[-4, -19], [3, -23], [10, -20]]) { const x = c.x + dx, z = c.z + dz, h = height(x, z), g = [], ry = Math.atan2(-dx, -dz), R = (q, k) => attr(q, 'kind', 1, [k]); g.push(R(paint(new THREE.CylinderGeometry(0.06, 0.07, 2, 8).translate(0, 0.9, -0.14), 0x5a4029), 8)); [[0.62, 0xe8dcc0, 0.12], [0.44, 0xa8382c, 0.135], [0.27, 0xe8dcc0, 0.15], [0.11, 0xd8a030, 0.165]].forEach(([q, k, d]) => g.push(R(paint(new THREE.CylinderGeometry(q, q, d, 32).rotateX(Math.PI / 2).translate(0, 1.55, 0), k), 9))); const m = new THREE.Mesh(merge(g), mat); m.position.set(x, h, z); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; scene.add(m); out.targets.push({ x, y: h + 1.55, z, mesh: m, hit: false, t: 0 }); } }
   // Éclats : positions déterministes

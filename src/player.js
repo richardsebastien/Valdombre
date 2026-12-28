@@ -1,6 +1,6 @@
 // Contrôleur à la première personne : déplacements, esquive, armes, garde, potions.
 import * as THREE from 'three';
-import { height, normalAt, clamp, lerp, biomeAt, surface, HALF } from './world.js';
+import { height, normalAt, clamp, lerp, biomeAt, surface, HALF, NOC, MER } from './world.js';
 import { solidsNear, insideSolid } from './places.js';
 import { paint, merge } from './flora.js';
 import { fx as lit, soft, softU, SOFT, shared } from './gfx.js';
@@ -27,7 +27,7 @@ export class Player {
     Object.assign(this, { camera, scene, flora }); this.pos = V(); this.vel = V(); this.yaw = 0; this.pitch = 0; this.keys = {}; this.maxHp = 100; this.hp = 100; this.maxSt = 100; this.st = 100; this.ab = {}; this.n = V(0, 1, 0); this.baseFov = 75; this.sens = 1;
     this.bob = 0; this.charge = 0; this.zoom = 0; this.updrafts = []; this.hurtT = 99; this.dmg = 1; this.recoil = 0; this.gear = fresh(); this.E = {}; this.pouvoirs = []; this.ripT = this.rafT = this.rafN = this.entrave = 0; this.inv = 0; this.dashT = 0; this.dashCd = 0; this.sw = null; this.combo = 0; this.comboT = 0; this.cds = [0, 0, 0, 0, 0, 0]; this.phenixT = 0; this.verre = 1; this.ben = null; this.guard = false; this.guardT = 9; this.drink = 0; this.swapT = 1; this.guardK = 0; this.mel = null; this.melCd = 0; this.buildView(); this.reset();
   }
-  reset() { this.vel.set(0, 0, 0); this.ground = false; this.glide = false; this.dead = false; this.tired = false; this.airT = 0; this.jumped = false; this.landDip = 0; this.steepT = 0; this.lacher(); this.fallV = 0; this.grap = this.liane = this.frole = null; this.grapCd = 0; this.fige = false; this.ressort = this.dashAir = false; this.sw = null; this.mel = null; this.guard = false; this.drink = 0; this.dashT = 0; this.inv = 0; this.entrave = this.ripT = this.rafT = this.rafN = 0; }
+  reset() { this.vel.set(0, 0, 0); this.ground = false; this.glide = false; this.dead = false; this.bord = false; this.nappe = this.souple = false; this.tired = false; this.airT = 0; this.jumped = false; this.landDip = 0; this.steepT = 0; this.lacher(); this.fallV = 0; this.grap = this.liane = this.frole = null; this.grapCd = 0; this.fige = false; this.ressort = this.dashAir = false; this.sw = null; this.mel = null; this.guard = false; this.drink = 0; this.dashT = 0; this.inv = 0; this.entrave = this.ripT = this.rafT = this.rafN = 0; }
   effets() { const x = this.flux ? ELIXIRS[this.flux.k] : null; this.E = total(this.gear, this.pouvoirs, [...effetsPlat(this.gear), ...(x ? Object.entries(x.e) : [])]); this.onEffets?.(); }
   // Élixir emporté : même geste que la potion, puis une minute d'effets
   elixir() { if (this.dead || this.mel || this.drink > 0 || !this.gear.eli[1] || this.sec || this.sw || this.swim || this.glide || this.fige) return; this.drink = 0.001; this.verse = true; sfx('boire'); this.drunk = false; this.lacher(); }
@@ -40,10 +40,10 @@ export class Player {
   force(e, o) {
     let k = this.verre; const E = this.E, f = e.hp / e.max; let b = E.dmg || 0; if (E.elite && (e.boss || e.cap || e.af || e.lourd)) b += E.elite; if (E.exec && f < 0.35) b += E.exec; if (E.neuf && f > 0.985) b += E.neuf; if (E.riposte && this.ripT > 0) b += E.riposte; if (this.rafT > 0) b += (E.rafale || 0) * this.rafN; if (E.fureur) b += E.fureur * (1 - this.hp / this.maxHp); if (E.choc && e.frost > 0 && this.combat.brule(e)) b += E.choc;
     if (E.dos && !e.boss) { const x = e.pos.x - this.pos.x, z = e.pos.z - this.pos.z; if (x * Math.sin(e.yaw) + z * Math.cos(e.yaw) > Math.hypot(x, z) * 0.35) b += E.dos; } k *= 1 + b / 100; if (E.crit && !o.crit && Math.random() < E.crit / 100) { k *= 1.7; o.crit = true; } if (o.crit && E.critd) k *= 1 + E.critd / 100;
-    if (this.a('rage') && this.hp < this.maxHp * 0.4) k *= 1.3; if (this.a('chasse') && (e.boss || e.cap || e.af)) k *= 1.25; if (this.ben?.k === 0) k *= 1.2; if (this.a('oeil') && !o.crit && Math.random() < 0.1) { k *= 1.7; o.crit = true; } return k; }
+    if (this.a('rage') && this.hp < this.maxHp * 0.4) k *= 1.3; if (this.a('chasse') && (e.boss || e.cap || e.af)) k *= 1.25; if (this.ben?.k === 0) k *= 1.2; if (!o.crit && Math.random() < (this.a('oeil') ? 0.1 : 0) + (this.a('couronne') ? 0.08 : 0)) { k *= 1.7; o.crit = true; } return k; }
   // Après un coup porté : effets de l'arme et des pouvoirs (jamais déclenchés par eux-mêmes)
   touche(e, d, o) { e.moiT = performance.now();
-    const E = this.E, C = this.combat; if (!(d > 0)) return; if (E.vol && !this.dead) this.heal(Math.min(d * E.vol / 100, this.maxHp * 0.07)); if (E.festin && o.crit && !this.dead) this.heal(E.festin); if (e.dead) return;
+    const E = this.E, C = this.combat; if (!(d > 0)) return; if (o.crit && this.a('couronne') && !this.dead) this.heal(5); if (E.vol && !this.dead) this.heal(Math.min(d * E.vol / 100, this.maxHp * 0.07)); if (E.festin && o.crit && !this.dead) this.heal(E.festin); if (e.dead) return;
     if (E.feu) C.enflammer(e, d * E.feu / 100); if (E.gel && Math.random() < E.gel / 100) e.freeze(e.grand ? 0.8 : 1.8); if (E.foudre && Math.random() < E.foudre / 100) C.arc(e, d * 0.45, E.arcfeu ? d * 0.3 : 0);
   }
   tue(e) { const E = this.E; if (E.soin && !this.dead) this.heal(E.soin); if (E.rafale) { this.rafN = Math.min(6, this.rafT > 0 ? this.rafN + 1 : 1); this.rafT = 6; } if (E.explo && e.pos.distanceTo(this.pos) < 26) this.combat.eclate(e, E.explo * (1 + 0.12 * (this.combat.level() || 0)) * power(this.gear.lv[this.w])); }
@@ -118,7 +118,7 @@ export class Player {
   lacher() { this.drawing = false; this.charge = 0; this.corde?.stop(0.05); this.corde = null; }
   jump() {
     if (this.dead || this.fige) return; if (this.swim) { this.vel.y = 5; return; } if ((this.ground || this.airT < 0.12) && !this.jumped) { this.vel.y = 8.3; this.ground = false; this.jumped = true; this.dbl = false; sfx('jump'); return; }
-    if (this.glide) return; if (this.ab.saut && !this.dbl && this.airT > 0.1 && this.vel.y > -14) { this.dbl = true; this.vel.y = 9; sfx('wing'); this.fx?.emit(this.pos.x, this.pos.y, this.pos.z, { n: 16, color: 0xffb060, speed: 3, grav: 3 }); }
+    if (this.glide) return; if (this.ab.saut && (!this.dbl || this.ves[7] && this.dbl < 2) && this.airT > 0.1 && this.vel.y > -14) { this.dbl = (this.dbl || 0) + 1; this.airT = 0.05; this.vel.y = 9; sfx('wing'); this.fx?.emit(this.pos.x, this.pos.y, this.pos.z, { n: 16, color: 0xffb060, speed: 3, grav: 3 }); }
   }
   update(dt, active) {
     this.mets(dt); const K = active && !this.dead && !this.fige ? this.keys : {}, P = this.pos, v = this.vel; let f = (K.KeyW || K.ArrowUp ? 1 : 0) - (K.KeyS || K.ArrowDown ? 1 : 0), r = (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.ArrowLeft ? 1 : 0); const l = Math.hypot(f, r) || 1; f /= l; r /= l;
@@ -141,11 +141,11 @@ export class Player {
       if (this.glide) { if (inUp) v.y = lerp(v.y, inUp.great ? 20 : 12, 1 - Math.exp(-dt * 2.2)); else { if (v.y > 0) v.y -= 21 * dt; /* l'élan d'un courant se perd peu à peu, voile ouverte */ else v.y = lerp(v.y, -2.1, 1 - Math.exp(-dt * 4)); use = this.a('voile') ? 0 : 3.2 * this.legere; } } else v.y -= 21 * dt; v.y = Math.max(v.y, -55); this.fallV = v.y;
     } else { this.glide = false; if (inUp && K.Space) { v.y = 9; this.ground = false; this.airT = 0.3; } }
     if (vent) use *= 0.65; use *= 1 - (this.E.end || 0) / 100; if (use) this.st = Math.max(0, this.st - use * dt); else if (this.ground || this.swim) this.st = Math.min(this.maxSt, this.st + 24 * dt); if (this.st <= 0) this.tired = true; if (this.st > 28) this.tired = false;
-    this.phenixT -= dt; { const p = this.a('perle'); if (this.hurtT > (p ? 4.5 : 9) && !this.dead) this.hp = Math.min(this.maxHp, this.hp + (p ? 7 : 3.5) * dt); }
+    this.phenixT -= dt; { const p = this.a('perle'); if (this.hurtT > (p ? 4.5 : 9) && !this.dead && !this.nappe) this.hp = Math.min(this.maxHp, this.hp + (p ? 7 : 3.5) * dt); }
     // Déplacement par petits pas et collisions
     const n = Math.max(1, Math.ceil(Math.hypot(v.x, v.z) * dt / 0.25)), s = dt / n; const was = this.ground;
     for (let i = 0; i < n; i++) {
-      P.x += v.x * s; P.z += v.z * s; const e = HALF * 0.985, d = Math.hypot(P.x, P.z); if (d > e && !this.cave) { P.x *= e / d; P.z *= e / d; }
+      P.x += v.x * s; P.z += v.z * s; const noc = P.z < MER, e = noc ? NOC.half * 1.35 : HALF * 0.985, oz = noc ? NOC.z : 0, d = Math.hypot(P.x, P.z - oz); if (d > e && !this.cave && !this.bord) { P.x *= e / d; P.z = oz + (P.z - oz) * e / d; }
       const push = o => { if (o.y1 <= P.y + 0.55 || o.y0 >= P.y + H + 0.1) return; const dx = P.x - o.x, dz = P.z - o.z; if (!o.box) { const q = Math.hypot(dx, dz), m = o.r + R; if (q < m && q > 1e-4) { const nx = dx / q, nz = dz / q; P.x = o.x + nx * m; P.z = o.z + nz * m; const vn = v.x * nx + v.z * nz; if (vn < 0) { v.x -= nx * vn; v.z -= nz * vn; } } }
         else { const lx = dx * o.c - dz * o.s, lz = dx * o.s + dz * o.c, ax = o.hx + R - Math.abs(lx), az = o.hz + R - Math.abs(lz); if (ax > 0 && az > 0) { let nx = 0, nz = 0, m; if (ax < az) { nx = Math.sign(lx) || 1; m = ax; } else { nz = Math.sign(lz) || 1; m = az; } const gx = nx * o.c + nz * o.s, gz = -nx * o.s + nz * o.c; P.x += gx * m; P.z += gz * m; const vn = v.x * gx + v.z * gz; if (vn < 0) { v.x -= gx * vn; v.z -= gz * vn; } } } };
       solidsNear(P.x, P.z).forEach(push); this.flora.near4(P.x, P.z, push);
@@ -153,7 +153,7 @@ export class Player {
     P.y += v.y * dt; if (v.y > 0) for (const o of solidsNear(P.x, P.z)) if (o.y0 > P.y + 1 && o.y0 < P.y + H + 0.15 && insideSolid(o, P.x, o.y0, P.z, 0.1)) { P.y = o.y0 - H - 0.15; v.y = 0; }
     if (this.cave) { const m = this.voute(P.x, P.z) - H - 0.1; if (P.y > m && m > -1e6) { P.y = m; if (v.y > 0) v.y = 0; if (this.grap) this.grap.b = 1; } }
     const fl = this.floor(P.x, P.z, Math.max(P.y, P.y - v.y * dt)); this.floorSolid = this.onSolid;
-    if (P.y <= fl) { if (!was && this.fallV < -6) { sfx('land', clamp(-this.fallV / 16, 0.5, 1.4)); sfx(this.sol(), 1.4); this.landDip = clamp(-this.fallV * 0.012, 0, 0.35); if (this.fallV < -21 && fl > -1) this.hurt((-this.fallV - 21) * 4.5); } P.y = fl; if (v.y < 0) v.y = 0; this.ground = true; this.jumped = false; this.ressort = this.dashAir = false; this.dbl = false; this.airT = 0; this.fallV = 0; }
+    if (P.y <= fl) { if (!was && this.fallV < -6) { sfx('land', clamp(-this.fallV / 16, 0.5, 1.4)); sfx(this.sol(), 1.4); this.landDip = clamp(-this.fallV * 0.012, 0, 0.35); if (this.fallV < -21 && fl > -1 && !this.souple && !this.mou?.(P.x, P.z)) this.hurt((-this.fallV - 21) * 4.5); } P.y = fl; if (v.y < 0) v.y = 0; this.ground = true; this.jumped = this.souple = false; this.ressort = this.dashAir = false; this.dbl = false; this.airT = 0; this.fallV = 0; }
     else if (was && v.y <= 0 && P.y - fl < 0.55 + Math.hypot(v.x, v.z) * dt * 1.3) { P.y = fl; v.y = 0; this.ground = true; this.airT = 0; } else { this.ground = false; this.airT += dt; }
     if (this.swim && !this.wasSwim) sfx('splash'); this.wasSwim = this.swim;
     // Pas

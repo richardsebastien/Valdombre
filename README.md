@@ -10,21 +10,22 @@
 ## Le jeu
 
 - **Une île à explorer** à pied et au planeur : prairies, forêt, désert, toundra et bois d’automne autour d’une montagne.
+- **Une seconde île, Nocterive**, après le Gardien : une passeuse, un crépuscule sans fin, neuf brasiers à rallumer, trois gardiens et la Reine Éteinte dans sa citadelle noyée.
 - **Cinq phares à rallumer.** Chacun donne un pouvoir, comme le second saut ou la flèche explosive.
 - **Trois villages occupés.** Battez le capitaine et sa garnison pour gagner une épée, un marteau ou un bâton de foudre. Puis rebâtissez-les : auberge, marché, herboristerie, grande forge, et des habitants qui reviennent.
 - **Récolte, pêche et cuisine** : cinq plantes, treize poissons, neuf plats et six élixirs à préparer à la marmite des camps ; les trois plats les plus riches demandent une auberge rebâtie.
 - **Des événements imprévus** : une étoile qui tombe, une colporteuse à secourir, un cerf d’or, une lune rouge.
-- **Dix-neuf quêtes secondaires** confiées par huit habitants : cueillette, pêche, chasse, courses contre le vent, défense d’une halte.
+- **Vingt-cinq quêtes secondaires** confiées par onze habitants : cueillette, pêche, chasse, courses contre le vent, défense d’une halte.
 - **Des sentiers et 159 petits lieux** entre les phares : camps d’ombres, ruines, stèles, autels, cercles de veilleurs.
 - **Une forge** à chaque camp, pour améliorer six armes et cinq pièces d’armure.
 - **La Faille**, un donjon qui change à chaque descente : quatre décors, quatre gardiens, un pouvoir à choisir après chaque salle. Remontez avec le butin ou risquez-le plus bas.
 - **Cinq donjons**, un par région : leviers, cloches, cristaux, miroirs et flammes à porter, des gouffres à franchir, et un gardien au bout. Chacun donne un vestige, un pouvoir gardé pour toujours, comme le grappin.
 - **Trois colosses** qui parcourent l’île : une montagne qui marche, un ver des dunes et une raie géante. Ils n’attaquent que si on les provoque.
 - **Des armes enchantées** aux effets tirés au sort, à porter, à relancer ou à briser à la forge.
-- **Dix sortes d’ennemis**, de l’archer d’ombre au golem.
+- **Treize sortes d’ennemis**, de l’archer d’ombre au golem, et des bêtes propres à Nocterive.
 - **Une mini-carte et des repères** : marquez un point sur la carte (M) ou celui que vous visez (G), et suivez son faisceau de loin.
 - **L’Arène des Ombres** : des vagues sans fin, un score et un défi du jour aux règles changeantes.
-- **Des contrats et des reliques** : traquez des chefs d’élite et portez deux ou trois des quinze reliques.
+- **Des contrats et des reliques** : traquez des chefs d’élite et portez deux ou trois des seize reliques.
 - **La Nouvelle partie +** : gardez votre équipement et affrontez une ombre plus forte à chaque cycle.
 - **Des combats qui changent l’ambiance** : le ciel s’assombrit, des cendres tombent et la musique monte.
 - **Un Gardien** en trois phases, au sommet.

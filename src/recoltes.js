@@ -1,6 +1,6 @@
 // Ce que l'île donne : plantes, bois et pierre à ramasser, puis plats et élixirs à préparer.
 import * as THREE from 'three';
-import { height, biomes, nearSite, emprise, sentier, rng, HALF } from './world.js';
+import { height, biomes, nearSite, emprise, sentier, rng, HALF, NOC } from './world.js';
 import { paint, merge, attr } from './geo.js';
 import { fx as lit } from './gfx.js';
 const { sin, cos, PI, hypot, max, min, floor } = Math, K = (g, k) => attr(g, 'kind', 1, [k]);
@@ -30,7 +30,9 @@ export const effetsPlat = g => g?.mets?.[1] > 0 && PLATS[g.mets[0]] ? Object.ent
 // ---------------------------------------------------------------- Où cela pousse : toujours aux mêmes endroits
 const GENRE = [['solis', 4, 34], ['mousse', 0, 34], ['sel', 1, 30], ['lichen', 2, 30], ['cepe', 3, 30], ['bois', -1, 78], ['pierre', -2, 46]], REPOUSSE = 600;
 function semis() {
-  const r = rng(28028), l = []; for (const [k, b, n] of GENRE) { let c = 0; for (let g = 0; c < n && g < 30000; g++) { const x = (r() * 2 - 1) * HALF * 0.86, z = (r() * 2 - 1) * HALF * 0.86, h = height(x, z); if (h < 2.6 || h > (b === -2 ? 210 : 130) || nearSite(x, z, 1.25) || emprise(x, z) < 1.4 || sentier(x, z) < 2.6) continue; const B = biomes(x, z); if (b >= 0 ? B[b] < 0.72 : b === -1 ? B[1] > 0.3 : false) continue; if (hypot(height(x + 1.5, z) - h, height(x, z + 1.5) - h) > 0.9 || l.some(o => hypot(o.x - x, o.z - z) < (o.k === k ? 62 : 14))) continue; l.push({ k, x, z, y: h, a: r() * 6.28, s: 0.85 + r() * 0.4 }); c++; } } return l;
+  const r = rng(28028), l = []; for (const [k, b, n] of GENRE) { let c = 0; for (let g = 0; c < n && g < 30000; g++) { const x = (r() * 2 - 1) * HALF * 0.86, z = (r() * 2 - 1) * HALF * 0.86, h = height(x, z); if (h < 2.6 || h > (b === -2 ? 210 : 130) || nearSite(x, z, 1.25) || emprise(x, z) < 1.4 || sentier(x, z) < 2.6) continue; const B = biomes(x, z); if (b >= 0 ? B[b] < 0.72 : b === -1 ? B[1] > 0.3 : false) continue; if (hypot(height(x + 1.5, z) - h, height(x, z + 1.5) - h) > 0.9 || l.some(o => hypot(o.x - x, o.z - z) < (o.k === k ? 62 : 14))) continue; l.push({ k, x, z, y: h, a: r() * 6.28, s: 0.85 + r() * 0.4 }); c++; } }
+  // Nocterive, ajoutée à la suite : les sauvegardes désignent chaque plant par son rang
+  const q = rng(30030); for (const [k, b, n] of [['mousse', 7, 16], ['cepe', 6, 12], ['lichen', 6, 8], ['sel', 5, 12], ['solis', 5, 8], ['bois', -1, 26], ['pierre', -2, 18]]) { let c = 0; for (let g = 0; c < n && g < 20000; g++) { const x = NOC.x + (q() * 2 - 1) * 1150, z = NOC.z + (q() * 2 - 1) * 1150, h = height(x, z); if (h < 0.7 || h > 140 || nearSite(x, z, 1.25) || emprise(x, z) < 1.4 || sentier(x, z) < 2.6) continue; const B = biomes(x, z); if (b >= 0 && B[b] < 0.7 || hypot(height(x + 1.5, z) - h, height(x, z + 1.5) - h) > 0.9 || l.some(o => hypot(o.x - x, o.z - z) < (o.k === k ? 70 : 14))) continue; l.push({ k, x, z, y: h, a: q() * 6.28, s: 0.9 + q() * 0.5 }); c++; } } return l;
 }
 const V2 = l => l.map(([x, y]) => new THREE.Vector2(x, y));
 function formes() {
