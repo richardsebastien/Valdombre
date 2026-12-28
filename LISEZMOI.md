@@ -8,7 +8,7 @@ Jeu d'exploration et de combat à la première personne, dans une île ouverte d
 - `npm install` puis `npm start` : compile et lance
 - `npm run dist` : recrée le dossier `Valdombre/` (supprimer l'ancien avant)
 - `npm run site` : recrée le ZIP et met à jour la page de téléchargement dans `site/` (après `npm run dist`)
-- `npm run models` : recalcule les créatures et les armes (`assets/models.bin`) après une modification de `src/sculpt.js`
+- `npm run models` : recalcule les créatures et les armes (`assets/models.bin`) après une modification de `src/sculpt.js` ou `src/sculpt2.js` ; ajouter leurs noms après `--` pour ne refaire que ceux-là
 
 ## Publier une version
 1. Augmenter `version` dans `package.json`.
@@ -30,12 +30,14 @@ Les joueurs qui ont la version 2.1.0 ou plus récente voient la nouvelle version
 | `src/quetes.js`, `src/aventure.js` | quêtes secondaires : textes et étapes ; déroulement, camps d'ombres, bénédictions, urnes |
 | `src/player.js` | déplacements, armes, esquive, parade, planeur |
 | `src/faille.js` | la Faille : plan des étages tiré d'une graine, décors, salles, butin ; l'espace souterrain est au large, à x > 4000 |
+| `src/donjons.js`, `src/miroirs.js` | les cinq donjons : plans, énigmes, pièges, mobilier, entrées sur l'île ; tracé des rayons de miroirs. Les murs, herses et combats viennent de `faille.js` |
+| `src/colosses.js` | Ormak, Sahr et Ilvane : trajets, actions, points faibles, retour après leur chute |
 | `src/effets.js` | effets des armes enchantées et des pouvoirs, tirages, raretés |
 | `src/reperes.js` | mini-carte, repères et leur suivi |
-| `src/gear.js` | armes, armure, reliques, coûts, garnisons des villages |
+| `src/gear.js` | armes, armure, reliques, vestiges, coûts, garnisons des villages |
 | `src/defis.js` | vagues et règles de l'arène, contrats, succès |
 | `src/foes.js`, `src/entities.js` | ennemis et Gardien ; projectiles, dégâts, butin |
-| `src/sculpt.js`, `src/creatures.js`, `src/vfx.js` | sculpture des modèles, squelettes, effets |
+| `src/sculpt.js`, `src/sculpt2.js`, `src/creatures.js`, `src/vfx.js` | sculpture des modèles, squelettes, effets |
 | `src/tuto.js` | tutoriel |
 | `src/fauna.js`, `src/audio.js`, `src/ui.js` | animaux, son (bruitages enregistrés, musique générée), interface |
 | `assets/sons.bin`, `tools/sons.js` | banque de bruitages et son générateur (`npm run sons -- <dossier>`) ; provenance dans `assets/SONS.md` |

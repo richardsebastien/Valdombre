@@ -30,15 +30,25 @@ export const RELIQUES = [
   { id: 'sceau', name: 'Sceau du Gardien', t: '12 % de dégâts subis en moins.', c: '#c0c8d8' },
   { id: 'chasse', name: 'Trophée de chasse', t: '+25 % de dégâts contre les élites, les capitaines et le Gardien.', c: '#e8a86a' },
 ];
+// Butin propre aux colosses : jamais tiré au hasard
+RELIQUES.push({ id: 'montagne', name: 'Cœur de la montagne', t: '+20 % de vie maximale, et les coups ordinaires ne vous font plus reculer.', c: '#c8b48a', col: 1 }, { id: 'mue', name: 'Mue du ver', t: 'Chaque esquive soulève un nuage de sable qui ralentit les ennemis proches.', c: '#e8b06a', col: 1 }, { id: 'voile', name: 'Voile d’Ilvane', t: 'Planer ne coûte plus d’endurance et va un quart plus vite.', c: '#a8e0ff', col: 1 });
+// Vestiges des cinq donjons : acquis pour toujours, sans emplacement à occuper
+export const VESTIGES = [
+  { name: 'Ressort du beffroi', t: 'En planant, Ctrl vous relance vers le ciel, une fois par envol.', c: '#ffc070' },
+  { name: 'Pas des feuilles mortes', t: 'Vous pouvez esquiver une fois en plein saut.', c: '#ff9448' },
+  { name: 'Grappin de ronce', t: 'X lance une liane : elle vous tire vers une paroi, ou attire un ennemi léger.', c: '#9cf07a' },
+  { name: 'Braise du roi', t: 'Vos esquives enflamment les ennemis que vous frôlez.', c: '#ffb454' },
+  { name: 'Cœur de givre', t: 'Une parade ou une esquive au dernier instant gèle tout autour de vous.', c: '#a0d8ff' },
+];
 export const places = cycle => cycle > 0 ? 3 : 2;
 export const cost = lv => ({ fer: 2 + 2 * lv, ess: 3 + 4 * lv, gem: lv < 2 ? 0 : lv < 5 ? lv - 1 : 4 });
 export const RES = { fer: ['Fer noir', '#8fc4ff'], ess: ['Essence', '#b48aff'], gem: ['Gemmes', '#ff6ad0'] };
 export const power = lv => 1 + 0.2 * lv;
-export const fresh = () => ({ own: [1, 0, 0, 0, 0, 0], lv: [0, 0, 0, 0, 0, 0], ar: [0, 0, 0, 0, 0], rel: [], eq: [], but: [], fer: 0, ess: 0, gem: 0, pot: 3, cur: 0 });
+export const fresh = () => ({ own: [1, 0, 0, 0, 0, 0], lv: [0, 0, 0, 0, 0, 0], ar: [0, 0, 0, 0, 0], rel: [], eq: [], but: [], ves: [0, 0, 0, 0, 0], fer: 0, ess: 0, gem: 0, pot: 3, cur: 0 });
 // Remet un équipement en ordre : anciennes sauvegardes, ou données reçues d'un autre PC (uniquement des nombres dans les bornes du jeu)
 export function sain(g, cycle = 0) {
   const n = (v, b, d = 0) => Number.isFinite(+v) ? Math.max(0, Math.min(b, Math.floor(+v))) : d, l = (a, k, b) => Array.from({ length: k }, (_, i) => n(a?.[i], b)), ids = a => [...new Set((Array.isArray(a) ? a : []).filter(i => Number.isInteger(i) && i >= 0 && i < RELIQUES.length))], own = l(g?.own, 6, 1), rel = ids(g?.rel); own[0] = 1; const cur = n(g?.cur, 5);
-  return { but: sainButin(g?.but), own, lv: l(g?.lv, 6, ABSLV), ar: l(g?.ar, 5, ABSLV), rel, eq: ids(g?.eq).filter(i => rel.includes(i)).slice(0, places(cycle)), fer: n(g?.fer, 9999), ess: n(g?.ess, 9999), gem: n(g?.gem, 9999), pot: n(g?.pot, 3, 3), cur: own[cur] ? cur : 0 };
+  return { but: sainButin(g?.but), own, lv: l(g?.lv, 6, ABSLV), ves: l(g?.ves, 5, 1), ar: l(g?.ar, 5, ABSLV), rel, eq: ids(g?.eq).filter(i => rel.includes(i)).slice(0, places(cycle)), fer: n(g?.fer, 9999), ess: n(g?.ess, 9999), gem: n(g?.gem, 9999), pot: n(g?.pot, 3, 3), cur: own[cur] ? cur : 0 };
 }
 export const can = (g, lv, max = MAXLV) => { const c = cost(lv); return lv < max && g.fer >= c.fer && g.ess >= c.ess && g.gem >= c.gem; };
 export function upgrade(g, kind, i, max = MAXLV) { const a = kind === 'w' ? g.lv : g.ar; if (!can(g, a[i], max)) return false; const c = cost(a[i]); g.fer -= c.fer; g.ess -= c.ess; g.gem -= c.gem; a[i]++; return true; }

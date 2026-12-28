@@ -52,6 +52,16 @@ const N = { // nom : [niveau dB, variantes, stéréo]
   toile: [-23, [2, 4, 6].map((k, i) => [[`${EAU}slime_0${k}`, 0, 9, { r: 0.9 }], [`${R2}cloth.wav`, 0, 9, { g: -5, r: 1.3 }], [`${C2}sfx100v2_air_03`, 0, 9, { g: -7, r: 1 + i * 0.1 }]])],
   portail: [-17, [[[`${C2}sfx100v2_air_01`, 0, 9, { r: 0.5, f: 1.2 }], [`${R2}magic1.wav`, 0, 9, { r: 0.42, g: -2 }], [`${C1}gong_02`, 0, 9, { r: 0.42, g: -4 }], ['Spirit Shout.wav', 0, 9, { r: 0.4, g: -12, t: 0.2, lp: 1200 }]]]],
   porte: [-17, [[[`${B}bfh1_rock_breaking_02`, 0, 9, { r: 0.55, lp: 2400 }], [`${BG}cannon_04`, 0, 9, { r: 0.6, lp: 700, t: 0.35 }], [`${MW}hammer_03`, 0, 9, { r: 0.45, t: 0.36, g: -4 }]], [[`${B}bfh1_rock_breaking_01`, 0, 9, { r: 0.5, lp: 2600 }], [`${BG}cannon_01`, 0, 9, { r: 0.55, lp: 700, t: 0.3 }], [`${MW}hammer_01`, 0, 9, { r: 0.45, t: 0.3, g: -4 }]]]],
+  // donjons et colosses
+  ...Object.fromEntries([293.7, 349.2, 392, 440, 523.3].map((f, i) => ['cloche' + i, [-19, [[['cloche', [f], { d: 2.6 }], ['cloche', [f / 2], { d: 3, g: -7 }], [`${C1}bell_03`, 0, 9, { g: -15, r: f / 440 }]]]]])),
+  rouage: [-20, [1, 0.88, 1.12].map((r, i) => [[`${MW}hammer_0${1 + i}`, 0, 9, { r: 0.7 * r }], ['machine_0' + (1 + i), 0, 1.1, { g: -5, r: 0.8 * r, f: 0.5 }], [`${RPG}metalClick`, 0, 9, { t: 0.08, r: 0.7 }]])],
+  grappin: [-20, [1, 1.12].map(r => [['Crossbow Shoot', 0, 0.6, { r: 1.2 * r, f: 0.2 }], [`${R2}cloth-heavy.wav`, 0, 9, { r: 1.3 * r, t: 0.03 }], [`${C2}sfx100v2_air_03`, 0, 9, { r: 1.2 * r, g: -4, t: 0.04 }]])],
+  flamme: [-20, [0.8, 1].map(r => [[`${C2}sfx100v2_air_02`, 0, 9, { r: 0.7 * r, lp: 3000 }], ['fire-crackling__fire-1', 1, 2.2, { g: -3, f: 0.6 }], [`${R2}magic1.wav`, 0, 9, { r: 0.6 * r, g: -9 }]])],
+  pas_colosse: [-13, [1, 0.9, 1.08].map((r, i) => [[`${BG}cannon_0${[4, 1, 2][i]}`, 0, 9, { r: 0.42 * r, lp: 420 }], coup([35, 30, 22][i], { r: 0.45, g: -4 }), [`${B}bfh1_rock_falling_0${[3, 1, 9][i]}`, 0, 9, { g: -10, t: 0.12, r: 0.7 }]])],
+  ormak: [-13, [[['howl', 0, 9, { r: 0.42, f: 0.8 }], [`${R2}giant5.wav`, 0, 9, { r: 0.42, g: -2 }], [`${B}bfh1_rock_breaking_01`, 0, 9, { r: 0.4, g: -7, t: 0.2 }]], [['howl', 0, 9, { r: 0.36, f: 0.8 }], ['Beast Growl 3.wav', 0, 9, { r: 0.45, g: -2 }]]]],
+  sahr: [-13, [[['roar_01', 0, 9, { r: 0.55, f: 0.6 }], ['Yucky Beast 4.wav', 0, 9, { r: 0.55, g: -2 }], [`${C2}sfx100v2_air_01`, 0, 9, { r: 0.5, g: -6 }]], [['roar_03', 0, 9, { r: 0.5, f: 0.6 }], ['Yucky Beast 5.wav', 0, 9, { r: 0.5, g: -2 }]]]],
+  ilvane: [-14, [[['Pixie.wav', 0, 3, { r: 0.3, f: 1 }], ['howl', 0, 9, { r: 0.8, g: -3, f: 0.6 }], [`${C2}sfx100v2_air_01`, 0, 9, { r: 0.6, g: -5 }]], [['Spirit Shout.wav', 0, 9, { r: 0.55, f: 0.6 }], ['howl', 0, 9, { r: 0.72, g: -3, f: 0.6 }]]]],
+  sable_jet: [-17, [1, 0.88].map((r, i) => [[`${C1}explosion`, 0, 9, { r: 0.6 * r, lp: 1400 }], ['gravel_and_ice_14', 0, 9, { r: 0.5, g: -2 }], [`${C2}sfx100v2_air_02`, 0, 9, { r: 0.5 * r, g: -4 }]])],
   charge: [-23, [6, 10].map((k, i) => [[`${R2}magic1.wav`, 0, 9, { r: 0.75 + i * 0.12 }], [`${R2}shade${k}.wav`, 0, 9, { g: -7, r: 1.1 }]])],
   // magie et éléments
   orb: [-23, [0.8, 0.95, 1.1].map(r => [[`${R2}magic1.wav`, 0, 9, { r, g: -4 }], [`${C2}sfx100v2_air_02`, 0, 9, { r: r * 0.8, lp: 3000 }]])],

@@ -12,6 +12,8 @@ export function oter(l) { lot = null; if (!l) return; const S = new Set(l); for 
 function put(o, R) { if (lot) lot.push(o); for (let i = Math.floor((o.x - R) / GS); i <= Math.floor((o.x + R) / GS); i++) for (let j = Math.floor((o.z - R) / GS); j <= Math.floor((o.z + R) / GS); j++) { const k = i * 10000 + j; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(o); } return o; }
 export const solidCyl = (x, z, r, y0, y1) => put({ x, z, r, y0, y1 }, r + 2);
 export const solidBox = (x, z, hx, hz, rot, y0, y1) => put({ x, z, hx, hz, c: Math.cos(rot), s: Math.sin(rot), y0, y1, box: true }, Math.hypot(hx, hz) + 2);
+// Boîte qui bouge : rangée d'avance dans toutes les cases qu'elle peut traverser
+export const solidMobile = (x, z, hx, hz, rot, y0, y1, R) => put({ x, z, hx, hz, c: Math.cos(rot), s: Math.sin(rot), y0, y1, box: true }, Math.hypot(hx, hz) + R);
 export const solidsNear = (x, z) => grid.get(Math.floor(x / GS) * 10000 + Math.floor(z / GS)) || [];
 export function insideSolid(o, x, y, z, pad = 0) {
   if (y < o.y0 || y > o.y1) return false; const dx = x - o.x, dz = z - o.z;

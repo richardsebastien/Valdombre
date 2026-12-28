@@ -16,11 +16,13 @@
 - **Des sentiers et 159 petits lieux** entre les phares : camps d’ombres, ruines, stèles, autels, cercles de veilleurs.
 - **Une forge** à chaque camp, pour améliorer six armes et cinq pièces d’armure.
 - **La Faille**, un donjon qui change à chaque descente : quatre décors, quatre gardiens, un pouvoir à choisir après chaque salle. Remontez avec le butin ou risquez-le plus bas.
+- **Cinq donjons**, un par région : leviers, cloches, cristaux, miroirs et flammes à porter, des gouffres à franchir, et un gardien au bout. Chacun donne un vestige, un pouvoir gardé pour toujours, comme le grappin.
+- **Trois colosses** qui parcourent l’île : une montagne qui marche, un ver des dunes et une raie géante. Ils n’attaquent que si on les provoque.
 - **Des armes enchantées** aux effets tirés au sort, à porter, à relancer ou à briser à la forge.
-- **Dix sortes d’ennemis**, de l’archer d’ombre au golem, et le Gardien.
+- **Dix sortes d’ennemis**, de l’archer d’ombre au golem.
 - **Une mini-carte et des repères** : marquez un point sur la carte (M) ou celui que vous visez (G), et suivez son faisceau de loin.
 - **L’Arène des Ombres** : des vagues sans fin, un score et un défi du jour aux règles changeantes.
-- **Des contrats et des reliques** : traquez des chefs d’élite et portez deux ou trois des douze reliques.
+- **Des contrats et des reliques** : traquez des chefs d’élite et portez deux ou trois des quinze reliques.
 - **La Nouvelle partie +** : gardez votre équipement et affrontez une ombre plus forte à chaque cycle.
 - **Des combats qui changent l’ambiance** : le ciel s’assombrit, des cendres tombent et la musique monte.
 - **Un Gardien** en trois phases, au sommet.
@@ -62,10 +64,11 @@ Dans le menu, choisissez **Jouer à plusieurs**. Un joueur héberge et donne son
 | <kbd>V</kbd> ou clic molette | Coup de poing : interrompt et repousse l’ennemi |
 | <kbd>1</kbd> à <kbd>6</kbd> ou molette | Changer d’arme |
 | <kbd>R</kbd> | Boire une potion |
+| <kbd>X</kbd> | Lancer le grappin, une fois trouvé |
 | <kbd>E</kbd> | Parler, interagir, miner, ouvrir la forge |
 | <kbd>F</kbd> | Lanterne |
 | <kbd>M</kbd> | Carte et voyage rapide |
-| <kbd>J</kbd> | Journal : quêtes, contrats, reliques, succès |
+| <kbd>J</kbd> | Journal : quêtes, contrats, donjons, reliques, succès |
 | <kbd>F11</kbd> | Plein écran |
 | <kbd>Échap</kbd> | Pause |
 

@@ -18,6 +18,8 @@ export class Reperes {
     this.oter(id); const m = new THREE.Mesh(this.geo, beamMat(new THREE.Color(coul).multiplyScalar(1.7), 1)); m.position.set(x, y - 1, z); m.frustumCulled = false; m.userData.toujours = true; soft(m, 4); this.G.scene.add(m); const e = document.createElement('div'); e.className = 'rep'; e.style.setProperty('--c', css(coul)); const i = document.createElement('i'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = nom || ''; e.append(i, b, s); this.box.append(e); this.l.set(id, { id, x, y, z, nom, coul, m, e, s, i });
   }
   oter(id) { const r = this.l.get(id); if (!r) return false; this.G.scene.remove(r.m); r.m.material.dispose(); r.e.remove(); this.l.delete(id); return true; }
+  // Les repères posés sous terre ne valent plus rien une fois l'étage quitté
+  oublier(tous) { const id = this.G.moi(); for (const [k, r] of [...this.l]) if (r.x > 4000 && (tous || k === id)) { this.oter(k); if (k === id) this.G.diffuser(null); } }
   vider() { for (const id of [...this.l.keys()]) this.oter(id); }
   // Le joueur marque un point : accroché à l'élément nommé le plus proche, ou effacé s'il y est déjà
   marquer(x, z, rayon, y) {
