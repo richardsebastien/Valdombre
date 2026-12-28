@@ -8,7 +8,7 @@ export class Particles {
   constructor(scene) {
     const n = this.n = 3000; this.i = 0; for (const [k, s] of [['p', 3], ['c', 4], ['s', 1], ['v', 3], ['life', 1], ['max', 1], ['g', 1], ['s0', 1]]) this[k] = new Float32Array(n * s); this.max.fill(1);
     const g = this.geo = new THREE.BufferGeometry(), A = (nm, a, s) => { const b = new THREE.BufferAttribute(a, s); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(nm, b); }; A('position', this.p, 3); A('col', this.c, 4); A('size', this.s, 1);
-    const m = new THREE.Points(g, mat('attribute vec4 col; attribute float size; uniform vec2 uRes; varying vec4 c; void main(){ c=col; vec4 p=modelViewMatrix*vec4(position,1.); vz=-p.z; gl_PointSize=clamp(size*uRes.y*.85/-p.z,0.,uRes.y*.22); gl_Position=projectionMatrix*p; }', 'varying vec4 c; void main(){ float d=length(gl_PointCoord-.5); float a=smoothstep(.5,.0,d); gl_FragColor=vec4(c.rgb*(1.1+1.9*a*a),c.a*a*softVis(vz,.3)*smoothstep(.35,2.2,vz)); }')); m.frustumCulled = false; soft(m, 6); scene.add(m); this.C = new THREE.Color();
+    const m = new THREE.Points(g, mat('attribute vec4 col; attribute float size; uniform vec2 uRes; varying vec4 c; void main(){ c=col; vec4 p=modelViewMatrix*vec4(position,1.); vz=-p.z; gl_PointSize=clamp(size*uRes.y*.85/-p.z,0.,uRes.y*.22); gl_Position=projectionMatrix*p; }', 'varying vec4 c; void main(){ float d=length(gl_PointCoord-.5); float a=smoothstep(.5,.0,d); gl_FragColor=vec4(c.rgb*(1.1+1.9*a*a),c.a*a*softVis(vz,.3)*smoothstep(.35,2.2,vz)); }')); m.frustumCulled = false; soft(m, 6); scene.add(m); this.objets = [m]; this.C = new THREE.Color();
   }
   emit(x, y, z, o = {}) {
     const C = this.C.set(o.color ?? 0x9fe8ff), sp = o.speed ?? 3, s = o.spread ?? 0;

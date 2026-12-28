@@ -29,6 +29,9 @@ Les joueurs qui ont la version 2.1.0 ou plus récente voient la nouvelle version
 | `src/lieux.js`, `src/carte.js`, `tools/carte.js` | petits lieux, sentiers, lanternes, habitants ; leur emplacement figé et son générateur (`npm run carte`) |
 | `src/quetes.js`, `src/aventure.js` | quêtes secondaires : textes et étapes ; déroulement, camps d'ombres, bénédictions, urnes |
 | `src/player.js` | déplacements, armes, esquive, parade, planeur |
+| `src/faille.js` | la Faille : plan des étages tiré d'une graine, décors, salles, butin ; l'espace souterrain est au large, à x > 4000 |
+| `src/effets.js` | effets des armes enchantées et des pouvoirs, tirages, raretés |
+| `src/reperes.js` | mini-carte, repères et leur suivi |
 | `src/gear.js` | armes, armure, reliques, coûts, garnisons des villages |
 | `src/defis.js` | vagues et règles de l'arène, contrats, succès |
 | `src/foes.js`, `src/entities.js` | ennemis et Gardien ; projectiles, dégâts, butin |

@@ -127,6 +127,8 @@ export const SUMMIT = { x: 0, z: 0 };
 // Emplacement choisi pour ne déplacer aucun filon, coffre ni éclat : les sauvegardes les désignent par leur rang
 export const ARENE = { name: 'Arène des Ombres', x: 220, z: 1215, R: 23 };
 
+// La Faille : son entrée sur l'île, et l'espace souterrain, loin au large, dont le sol change à chaque étage (faille.js)
+export const FAILLE = { x: 26, z: 1332 }, gouffre = { x: 6000, z: 0, y: 600, sol: null, sorte: 'stone' };
 const sites = [], siteGrid = new Map();
 function addSite(o, r, minH) {
   o.h = Math.max(rawHeight(o.x, o.z), minH); o.r = r; sites.push(o);
@@ -145,6 +147,7 @@ UPDRAFTS.forEach(s => addSite(s, 6, 5));
 addSite(ARENE, 27, 9);
 
 export function height(x, z) {
+  if (x > 4000) return gouffre.sol ? gouffre.sol(x, z) : gouffre.y - 90;
   let h = rawHeight(x, z);
   const l = siteGrid.get(Math.floor(x / 128) * 1000 + Math.floor(z / 128));
   if (l) for (const s of l) {
@@ -170,6 +173,7 @@ for (const l of SENTIERS) for (let i = 2; i < l.length; i += 2) { const [a, b, c
 export function sentier(x, z) { const l = bouts.get(clef(x, z)); if (!l) return 99; let m = 9801; for (let i = 0; i < l.length; i += 5) { const px = x - l[i], pz = z - l[i + 1], t = clamp((px * l[i + 2] + pz * l[i + 3]) * l[i + 4], 0, 1), ex = px - l[i + 2] * t, ez = pz - l[i + 3] * t, q = ex * ex + ez * ez; if (q < m) m = q; } return Math.sqrt(m); }
 export const EMPRISE = { halte: 7, ombre: 8.5, ruine: 7, stele: 2.6, autel: 4, veille: 8, arche: 4.5, epave: 8, statue: 3, puits: 2.8, dolmen: 4, obelisque: 2.6 };
 const coins = new Map(); for (const t in LIEUX) for (const [x, z] of LIEUX[t]) for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) { const k = (Math.floor(x / 32) + u) * 1000 + Math.floor(z / 32) + v; if (!coins.has(k)) coins.set(k, []); coins.get(k).push(x, z, EMPRISE[t]); }
+for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) { const k = (Math.floor(FAILLE.x / 32) + u) * 1000 + Math.floor(FAILLE.z / 32) + v; if (!coins.has(k)) coins.set(k, []); coins.get(k).push(FAILLE.x, FAILLE.z, 6.5); }
 // Emprise du petit lieu le plus proche : 0 en son centre, 1 à sa limite
 export function emprise(x, z) { const l = coins.get(clef(x, z)); let m = 9; if (l) for (let i = 0; i < l.length; i += 3) m = Math.min(m, Math.hypot(x - l[i], z - l[i + 1]) / l[i + 2]); return m; }
 
@@ -207,7 +211,7 @@ export function ground(x, z, h, out) {
 // Nature du sol sous les pas, telle que le terrain l'affiche. ny : verticale de la pente ; dur : posé sur une construction
 const SOL = new Float64Array(10);
 export function surface(x, y, z, ny, dur) {
-  if (dur) return 'stone'; if (y < 0.05) return 'gue'; const g = ground(x, z, y, SOL); if (ny - g[5] * 0.06 < 0.74) return 'stone'; if (g[5] > 0.45) return 'snow';
+  if (dur) return 'stone'; if (x > 4000) return gouffre.sorte; if (y < 0.05) return 'gue'; const g = ground(x, z, y, SOL); if (ny - g[5] * 0.06 < 0.74) return 'stone'; if (g[5] > 0.45) return 'snow';
   if (g[3] < -0.15) return 'terre'; if (g[4] > 0.5 || y < 3) return 'sable'; return g[9] > 0.5 ? 'feuilles' : g[3] > 0.25 ? 'herbe' : 'terre';
 }
 

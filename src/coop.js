@@ -1,12 +1,12 @@
 // Coopération : un joueur héberge et fait foi pour les ennemis et le monde ; chaque PC gère son propre joueur.
 // Les coups portés partent chez l'hôte ; les coups reçus sont jugés sur le PC du joueur visé, pour une esquive sans délai.
-import { V, Foe, Guardian } from './foes.js';
+import { V, Foe, Guardian, GENRES } from './foes.js';
 import { Reseau } from './net.js';
 import { Allie, F, COULEURS } from './allies.js';
 import { clamp } from './world.js';
 import { sfx } from './audio.js';
 import { version } from '../package.json';
-const MAX = 4, CADENCE = 0.05, CLE = 'valdombre.coop', ARMES = ['s0', 's1', 's2', 'm0', 'm1', 'b0', 'b1', 'arc', 'd0', 'd1', 'd9', 'l0', 'l1', 'mp'], GENRES = ['rodeur', 'sorcier', 'loup', 'brute'];
+const MAX = 4, CADENCE = 0.05, CLE = 'valdombre.coop', ARMES = ['s0', 's1', 's2', 'm0', 'm1', 'b0', 'b1', 'arc', 'd0', 'd1', 'd9', 'l0', 'l1', 'mp'];
 const r2 = v => Math.round(v * 100) / 100, num = (v, a = -1e5, b = 1e5, d = 0) => Number.isFinite(v) ? clamp(v, a, b) : d, vec = a => V(num(a?.[0]), num(a?.[1]), num(a?.[2])), t3 = v => [r2(v.x), r2(v.y), r2(v.z)];
 export const nomPropre = t => String(t ?? '').replace(/[\u0000-\u001f<>&]/g, '').trim().slice(0, 16) || 'Voyageur';
 export { COULEURS };
@@ -43,7 +43,7 @@ export class Coop {
   fiche(e, o = e.fiche || {}) { return { i: e.id, k: e.kind, s: e.src, p: t3(e.pos), m: Math.round(e.max), d: r2(e.dmg || 0), n: o.name, c: o.scale, e: o.emis, r: o.rim, f: e.af }; }
   oubli(l) { if (this.on && this.hote && l.length) this.tous({ t: 'e-', l: l.map(e => e.id) }); }
   mort(e, dir) { if (this.on && this.hote) this.tous({ t: 'e!', i: e.id, d: dir ? t3(dir) : null }); }
-  coup(e, d, dir, o) { this.versHote({ t: 'h', i: e.id, d: r2(d), v: t3(dir), k: o.kb, p: o.poise, c: o.crit ? 1 : 0 }); }
+  coup(e, d, dir, o) { this.versHote({ t: 'h', i: e.id, d: r2(d), v: dir ? t3(dir) : [0, 0, 0], k: o.kb, p: o.poise, c: o.crit ? 1 : 0, b: o.brut ? 1 : o.perce ? 2 : 0 }); }
   sonne(e, d) { this.versHote({ t: 's', i: e.id, d }); }
   gel(e, d) { this.versHote({ t: 'g', i: e.id, d }); }
   geste(n) { this.effets({ t: 'x', k: 'cp', n: ARMES.indexOf(n) }); }
@@ -53,11 +53,12 @@ export class Coop {
   // Événement du monde : l'hôte l'applique et le diffuse, un invité le demande
   ev(k, a) { if (this.hote) { this.G.fait(k, a, this.id); this.tous({ t: 'ev', k, a, de: this.id }); } else this.versHote({ t: 'dem', k, a }); }
   relever(p) { const m = { t: 'rel', id: p.id, par: this.nom }; if (this.hote) this.tous(m); else this.versHote(m); }
+  repere(r) { this.effets({ t: 'x', k: 'pi', r: r && [r2(r.x), r2(r.y), r2(r.z), String(r.nom).slice(0, 40)] }); }
   // ---- Réception
   message(l, m) { try { (this.hote ? this.chezHote : this.chezInvite).call(this, l, m); } catch (e) { console.warn('message ignoré', m.t, e); } }
   chezHote(l, m) {
     if (m.t === 'salut') { this.accueillir(l, m); return; } const p = l.joueur; if (!p) return; const C = this.G.combat, foe = () => C.enemies.find(e => e.id === m.i && !e.dead);
-    if (m.t === 'moi') p.etat(this.verifier(m.s)); else if (m.t === 'h') { const e = foe(); if (e) { e.tgt = p; e.tgtT = 2.5; e.hurt(num(m.d, 0, 1200), vec(m.v), { kb: num(m.k, 0, 12, 3), poise: num(m.p, 0, 4, 1), crit: !!m.c, par: p.id }); } }
+    if (m.t === 'moi') p.etat(this.verifier(m.s)); else if (m.t === 'h') { const e = foe(); if (e) { e.tgt = p; e.tgtT = 2.5; e.hurt(num(m.d, 0, 1e5), vec(m.v), { kb: num(m.k, 0, 12, 3), poise: num(m.p, 0, 4, 1), crit: !!m.c, brut: m.b === 1, perce: m.b === 2, par: p.id }); } }
     else if (m.t === 's') foe()?.stagger(num(m.d, 0, 3)); else if (m.t === 'g') foe()?.freeze?.(num(m.d, 0, 6)); else if (m.t === 'x') { m.de = p.id; this.voir(m); this.tous(m, l); }
     else if (m.t === 'dem') { if (this.G.permis(m.k, m.a)) this.ev(m.k, m.a); } else if (m.t === 'sv') this.garder(p, m.d);
     else if (m.t === 'rel') { if (m.id === this.id) this.G.releve(nomPropre(m.par)); else this.tous({ t: 'rel', id: num(m.id), par: p.nom }); } else if (m.t === 'adieu') { l.adieu = true; this.res.couper(l, ''); }
@@ -79,11 +80,11 @@ export class Coop {
   }
   naitre(f) {
     const C = this.G.combat, p = vec(f.p); if (C.enemies.some(e => e.id === f.i)) return; let e; if (f.k === 'gardien') { e = new Guardian(C, { loin: true }); e.id = f.i; e.max = e.hp = num(f.m, 1, 1e6, 6200); C.enemies.push(e); C.onBoss?.(e); return; }
-    if (!GENRES.includes(f.k)) return; e = new Foe(C, p.x, p.z, f.k, String(f.s ?? ''), { loin: true, max: num(f.m, 1, 1e6, 60), dm: num(f.d, 0, 200, 10), name: f.n ? String(f.n).slice(0, 60) : undefined, scale: f.c ? num(f.c, 0.5, 2, 1) : undefined, emis: f.e, rim: f.r, af: f.f }); e.id = f.i; C.enemies.push(e);
+    if (!GENRES.includes(f.k)) return; e = new Foe(C, p.x, p.z, f.k, String(f.s ?? ''), { loin: true, max: num(f.m, 1, 1e6, 60), dm: num(f.d, 0, 200, 10), name: f.n ? String(f.n).slice(0, 60) : undefined, scale: f.c ? num(f.c, 0.4, 3, 1) : undefined, emis: f.e, rim: f.r, af: f.f }); e.id = f.i; C.enemies.push(e);
   }
   // Gestes et pouvoirs des autres joueurs
   voir(m) {
-    const p = this.pals.find(q => q.id === m.de), C = this.G.combat; if (!p) return; if (m.k === 'cp') { p.geste(ARMES[m.n]); return; } if (m.k === 'ec') { const l = (m.l || []).slice(0, 8).map(vec); if (l.length > 1) C.eclairVu(l); return; }
+    const p = this.pals.find(q => q.id === m.de), C = this.G.combat; if (!p) return; if (m.k === 'pi') { this.G.repere(p, m.r ? { ...vec(m.r), x: num(m.r[0]), y: num(m.r[1]), z: num(m.r[2]), nom: String(m.r[3] ?? '').slice(0, 40) } : null); return; } if (m.k === 'cp') { p.geste(ARMES[m.n]); return; } if (m.k === 'ec') { const l = (m.l || []).slice(0, 8).map(vec); if (l.length > 1) C.eclairVu(l); return; }
     const q = vec(m.p); if (m.k === 'fl') C.shoot(q, vec(m.d).normalize(), num(m.a, 0, 1), 0, !!(m.b & 1), { vu: true, lance: !!(m.b & 2) }); else if (m.k === 'on') { C.waveFx(q, num(m.a, 1, 20), num(m.b, 0, 0xffffff)); sfx('boom', clamp(1.1 - q.distanceTo(C.player.pos) / 60, 0, 1), q); } else if (m.k === 'no') C.novaVue(q, num(m.a, 1, 20));
   }
   // ---- À chaque image

@@ -6,7 +6,10 @@ import { shared, fx, TRI, SOFT, softU, soft } from './gfx.js';
 
 // ---------------- Collisions : cylindres et boîtes orientées, rangés dans une grille
 const grid = new Map(), GS = 16;
-function put(o, R) { for (let i = Math.floor((o.x - R) / GS); i <= Math.floor((o.x + R) / GS); i++) for (let j = Math.floor((o.z - R) / GS); j <= Math.floor((o.z + R) / GS); j++) { const k = i * 10000 + j; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(o); } }
+let lot = null; // groupe en cours : des solides que l'on pourra retirer ensemble
+export const groupe = () => lot = [];
+export function oter(l) { lot = null; if (!l) return; const S = new Set(l); for (const [k, c] of grid) { const n = c.filter(o => !S.has(o)); if (n.length === c.length) continue; if (n.length) grid.set(k, n); else grid.delete(k); } }
+function put(o, R) { if (lot) lot.push(o); for (let i = Math.floor((o.x - R) / GS); i <= Math.floor((o.x + R) / GS); i++) for (let j = Math.floor((o.z - R) / GS); j <= Math.floor((o.z + R) / GS); j++) { const k = i * 10000 + j; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(o); } return o; }
 export const solidCyl = (x, z, r, y0, y1) => put({ x, z, r, y0, y1 }, r + 2);
 export const solidBox = (x, z, hx, hz, rot, y0, y1) => put({ x, z, hx, hz, c: Math.cos(rot), s: Math.sin(rot), y0, y1, box: true }, Math.hypot(hx, hz) + 2);
 export const solidsNear = (x, z) => grid.get(Math.floor(x / GS) * 10000 + Math.floor(z / GS)) || [];
@@ -39,7 +42,7 @@ export class Builder {
   geo(g, k = this.k) { this.add(g, k); return this; }
   done(scene, mat) { const m = new THREE.Mesh(merge(this.l), mat); m.position.set(this.x, this.y, this.z); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); scene.add(m); return m; }
 }
-const beamMat = (c, op) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { ...softU(), c: { value: new THREE.Color(c) }, a: { value: op }, time: shared.time, nz: shared.noise },
+export const beamMat = (c, op) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { ...softU(), c: { value: new THREE.Color(c) }, a: { value: op }, time: shared.time, nz: shared.noise },
   vertexShader: 'varying vec2 u; varying vec3 n,v; void main(){ u=uv; vec4 p=modelViewMatrix*vec4(position,1.); n=normalMatrix*normal; v=-p.xyz; gl_Position=projectionMatrix*p; }',
   fragmentShader: SOFT + 'varying vec2 u; varying vec3 n,v; uniform vec3 c; uniform float a,time; uniform sampler2D nz; void main(){ float f=abs(dot(normalize(n),normalize(v))); float k=texture2D(nz,vec2(u.x*2.,u.y*1.5-time*.12)).r; gl_FragColor=vec4(c,a*f*f*(1.-u.y)*(.35+k)*smoothstep(0.,.02,u.y)*softVis(v.z,1.5)); }' });
 
@@ -152,6 +155,7 @@ export function buildPlaces(scene) {
   { const r = rng(77); let g = 0; while (out.shards.length < 60 && g++ < 5000) { const x = (r() * 2 - 1) * HALF * 0.85, z = (r() * 2 - 1) * HALF * 0.85, h = height(x, z); if (h < 2.5 || nearSite(x, z, 1.5) || Math.hypot(height(x + 2, z) - h, height(x, z + 2) - h) > 1.3 || out.shards.some(s => Math.hypot(s[0] - x, s[2] - z) < 170)) continue; out.shards.push([x, h + 1.1, z]); }
     const m = glowLit(0x3a2a10, 0xffb63c, 1.7), gm = new THREE.OctahedronGeometry(0.3, 0).scale(0.7, 1.4, 0.7);
     out.shards = out.shards.map(([x, y, z]) => { const o = new THREE.Mesh(gm, m); o.position.set(x, y, z); scene.add(o); return { x, y, z, mesh: o, got: false }; }); }
+  out.coffreG = chestG;
   // Repaires des chefs traqués
   { const r = rng(909); let g = 0; out.repaires = []; while (out.repaires.length < 16 && g++ < 9000) { const x = (r() * 2 - 1) * HALF * 0.78, z = (r() * 2 - 1) * HALF * 0.78, h = height(x, z); if (h < 4 || h > 190 || Math.hypot(x, z) < 300 || nearSite(x, z, 3) || Math.hypot(height(x + 5, z) - h, height(x, z + 5) - h) > 2 || [...VILLAGES, ...SHRINES, ARENE].some(o => Math.hypot(o.x - x, o.z - z) < 210) || out.repaires.some(o => Math.hypot(o.x - x, o.z - z) < 330)) continue; out.repaires.push({ x, z, h }); } }
   return out;
