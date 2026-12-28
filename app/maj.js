@@ -28,8 +28,10 @@ const lire = async (url, o = {}) => { const r = await net.fetch(url, { cache: 'n
 const valide = (v, taille, sha) => { if (!/^\d+\.\d+\.\d+$/.test(v) || !Number.isInteger(taille) || taille < 1e6 || taille > 2e9 || !/^[0-9a-f]{64}$/.test(sha)) throw new Error('réponse inattendue'); return { v, taille, sha, url: `${SOURCE}v${v}/Valdombre-${v}-windows.zip` }; }; // l'adresse n'est jamais lue dans la réponse
 const surSite = async () => { const d = await lire(SITE); return valide(d.version, d.taille, d.sha256); };
 const surGitHub = async () => { const d = await lire(API, { headers: { Accept: 'application/vnd.github+json' } }), v = String(d.tag_name).replace(/^v/, ''), a = (d.assets || []).find(a => a.name === `Valdombre-${v}-windows.zip`); return valide(v, a?.size, String(a?.digest).replace(/^sha256:/, '')); };
-async function chercher() {
+let vu = 0; // une recherche toutes les deux minutes au plus : à chaque ouverture du menu, sans fermer le jeu
+async function chercher() { if (Date.now() - vu < 15000) return; vu = Date.now();
   let c; for (const f of [surSite, surGitHub]) try { c = await f(); break; } catch { } if (!c) return dire({ verif: false }); dire({ verif: true });
+  if (!['rien', 'dispo', 'faite'].includes(etat.phase)) return; // un téléchargement a commencé entre-temps
   if (plusRecente(c.v, app.getVersion())) { cible = c; dire({ phase: 'dispo', nouvelle: c.v, taille: c.taille }); }
 }
 
@@ -77,7 +79,7 @@ async function appliquer(but) {
 }
 
 function preparer() { // au démarrage normal du jeu
-  ipcMain.handle('maj:etat', () => etat); ipcMain.handle('maj:telecharger', telecharger); ipcMain.handle('maj:installer', installer); ipcMain.handle('maj:annuler', () => { if (etat.phase === 'telechargement') { annule = true; stop?.abort(); } });
+  ipcMain.handle('maj:etat', () => etat); ipcMain.handle('maj:chercher', () => { if (!app.isPackaged || Date.now() - vu < 120000 || !['rien', 'dispo', 'faite'].includes(etat.phase)) return; chercher().catch(() => {}); }); ipcMain.handle('maj:telecharger', telecharger); ipcMain.handle('maj:installer', installer); ipcMain.handle('maj:annuler', () => { if (etat.phase === 'telechargement') { annule = true; stop?.abort(); } });
   if (!app.isPackaged) return; if (arg('maj-faite') !== undefined) dire({ phase: 'faite' }); if (arg('maj-echec') !== undefined) dire({ phase: 'erreur', message: 'L’installation a échoué. Votre version actuelle est intacte.' });
   const apres = arg('maj-faite') !== undefined || arg('maj-echec') !== undefined;
   setTimeout(async () => { if (etat.phase === 'telechargement') return; await effacer(dossier()).catch(() => {}); if (fs.existsSync(path.join(jeu, EXE))) await effacer(path.join(jeu, COTE)).catch(() => {}); if (!apres) chercher().catch(() => {}); }, apres ? 3500 : 0);

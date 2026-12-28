@@ -7,22 +7,24 @@ import { Allie, F, COULEURS } from './allies.js';
 import { clamp } from './world.js';
 import { sfx } from './audio.js';
 import { version } from '../package.json';
+import { Emplacements } from './parties.js';
 const MAX = 4, CADENCE = 0.05, CLE = 'valdombre.coop', ARMES = ['s0', 's1', 's2', 'm0', 'm1', 'b0', 'b1', 'arc', 'd0', 'd1', 'd9', 'l0', 'l1', 'mp'];
 const r2 = v => Math.round(v * 100) / 100, num = (v, a = -1e5, b = 1e5, d = 0) => Number.isFinite(v) ? clamp(v, a, b) : d, vec = a => V(num(a?.[0]), num(a?.[1]), num(a?.[2])), t3 = v => [r2(v.x), r2(v.y), r2(v.z)];
 export const nomPropre = t => String(t ?? '').replace(/[\u0000-\u001f<>&]/g, '').trim().slice(0, 16) || 'Voyageur';
 export { COULEURS };
-const lire = () => { try { const d = JSON.parse(localStorage.getItem(CLE)); return d?.v === 1 ? d : null; } catch { return null; } };
+export const HOTE = new Emplacements(CLE, d => d.v === 1);
 const moi = () => { let i = localStorage.getItem('valdombre.id'); if (!/^[a-z0-9-]{16,40}$/.test(i || '')) localStorage.setItem('valdombre.id', i = crypto.randomUUID()); return i; };
 
 export class Coop {
   constructor(G) { this.G = G; this.on = false; this.hote = false; this.pals = []; this.code = ''; this.id = 0; }
   // ---- Ouverture et fermeture
-  get sauvegarde() { return lire(); }
+  get sauvegarde() { return HOTE.dernier >= 0; }
   heros(id) { const l = [this.G.player, ...this.pals]; return id === undefined ? l : l.find(h => h.id === id); }
   pres(p, d) { return this.heros().filter(h => Math.hypot(h.pos.x - p.x, h.pos.z - p.z) < d).length; }
-  async heberger(nom, reprendre) {
+  // place : emplacement de sauvegarde ; une partie s'y trouve déjà, ou elle y commence
+  async heberger(nom, place) {
     this.preparer(nom); this.hote = true; try { this.code = await this.res.heberger(); } catch (e) { this.lacher(); throw e; }
-    this.donnees = (reprendre && lire()) || { v: 1, monde: null, joueurs: {} }; this.on = true; this.lancer(0, this.donnees.monde, this.donnees.joueurs[moi()]?.perso); this.sauver();
+    HOTE.choisir(place); this.donnees = HOTE.lire() || { v: 1, monde: null, joueurs: {} }; this.on = true; this.lancer(0, this.donnees.monde, this.donnees.joueurs[moi()]?.perso); this.sauver();
   }
   async rejoindre(code, nom) {
     this.preparer(nom); this.hote = false; try { const l = await this.res.rejoindre(code); this.chez = l; this.code = code; await new Promise((ok, ko) => { this.accueil = { ok, ko }; setTimeout(() => ko(new Error('L’hôte ne répond pas.')), 12000); this.res.envoyer(l, { t: 'salut', v: version, nom: this.nom, pid: moi() }); }); } catch (e) { this.lacher(); throw e; } finally { this.accueil = null; }
@@ -86,16 +88,16 @@ export class Coop {
   // Gestes et pouvoirs des autres joueurs
   voir(m) {
     const p = this.pals.find(q => q.id === m.de), C = this.G.combat; if (!p) return; if (m.k === 'pi') { this.G.repere(p, m.r ? { ...vec(m.r), x: num(m.r[0]), y: num(m.r[1]), z: num(m.r[2]), nom: String(m.r[3] ?? '').slice(0, 40) } : null); return; } if (m.k === 'cp') { p.geste(ARMES[m.n]); return; } if (m.k === 'ec') { const l = (m.l || []).slice(0, 8).map(vec); if (l.length > 1) C.eclairVu(l); return; }
-    const q = vec(m.p); if (m.k === 'fl') C.shoot(q, vec(m.d).normalize(), num(m.a, 0, 1), 0, !!(m.b & 1), { vu: true, lance: !!(m.b & 2) }); else if (m.k === 'on') { C.waveFx(q, num(m.a, 1, 20), num(m.b, 0, 0xffffff)); sfx('boom', clamp(1.1 - q.distanceTo(C.player.pos) / 60, 0, 1), q); } else if (m.k === 'no') C.novaVue(q, num(m.a, 1, 20));
+    const q = vec(m.p); if (m.k === 'fl') C.shoot(q, vec(m.d).normalize(), num(m.a, 0, 1), 0, !!(m.b & 1), { vu: true, lance: !!(m.b & 2) }); else if (m.k === 'on') { C.waveFx(q, num(m.a, 1, 20), num(m.b, 0, 0xffffff)); sfx('boom', clamp(1.1 - q.distanceTo(C.player.pos) / 60, 0, 1), q); } else if (m.k === 'no') C.novaVue(q, num(m.a, 1, 20)); else if (m.k === 'gr') { p.liane = { p: q, t: m.a ? 0.25 : 1.7, bref: !!m.a }; p.say('grappin', 1); }
   }
   // ---- À chaque image
-  tick(dt, cam) { if (!this.on) return; const M = this.G.player; for (const p of this.pals) { p.update(dt, cam); const x = M.pos.x - p.pos.x, z = M.pos.z - p.pos.z, d = Math.hypot(x, z); if (d < 0.85 && Math.abs(M.pos.y - p.pos.y) < 1.5) { if (!p.dead && !M.dead) { const a = d > 0.05 ? Math.atan2(x, z) : this.id * 1.7, q = Math.min(0.85 - d, dt * 4); M.pos.x += Math.sin(a) * q; M.pos.z += Math.cos(a) * q; } if (d < 0.6) p.m.visible = false; } } /* on s'écarte au lieu de se superposer */ if ((this.te += dt) < CADENCE) return; this.te = Math.min(this.te - CADENCE, CADENCE); const G = this.G, s = this.monEtat();
+  tick(dt, cam) { if (!this.on) return; const M = this.G.player; for (const p of this.pals) { p.update(dt, cam); if (p.liane) this.G.combat.bolts.add(p.main(), p.liane.p, 0x7ad04a, 0.05, 0.08, 0.005); const x = M.pos.x - p.pos.x, z = M.pos.z - p.pos.z, d = Math.hypot(x, z); if (d < 0.85 && Math.abs(M.pos.y - p.pos.y) < 1.5) { if (!p.dead && !M.dead) { const a = d > 0.05 ? Math.atan2(x, z) : this.id * 1.7, q = Math.min(0.85 - d, dt * 4); M.pos.x += Math.sin(a) * q; M.pos.z += Math.cos(a) * q; } if (d < 0.6) p.m.visible = false; } } /* on s'écarte au lieu de se superposer */ if ((this.te += dt) < CADENCE) return; this.te = Math.min(this.te - CADENCE, CADENCE); const G = this.G, s = this.monEtat();
     if (!this.hote) { this.res.vite(this.chez, { t: 'moi', s }); return; } if (!this.pals.length) return;
     const m = JSON.stringify({ t: 's', q: ++this.seq, h: Math.round(G.heure() * 1000) / 1000, r: G.pluie(), T: r2(G.duree() % 5040), j: [[this.id, ...s], ...this.pals.map(p => [p.id, r2(p.vers.x), r2(p.vers.y), r2(p.vers.z), r2(p.yawV || 0), r2(p.pitch), p.f, p.w, r2(p.charge), Math.round(p.hp), Math.round(p.maxHp), p.lv])], e: G.combat.enemies.filter(e => !e.dead).map(e => e.etat()) }); for (const l of this.res.liens) if (l.joueur) this.res.vite(l, m); }
-  monEtat() { const p = this.G.player, f = (p.ground ? F.sol : 0) | (p.swim ? F.nage : 0) | (p.glide ? F.plane : 0) | (p.sprint ? F.court : 0) | (p.guard ? F.garde : 0) | (p.drawing ? F.bande : 0) | (p.drink > 0 ? F.boit : 0) | (p.dead ? F.mort : 0) | (p.dashT > 0 ? F.ruade : 0); return [r2(p.pos.x), r2(p.pos.y), r2(p.pos.z), r2(p.yaw), r2(p.pitch), f, p.w, r2(p.charge), Math.ceil(p.hp), Math.round(p.maxHp), p.gear.lv[p.w]]; }
+  monEtat() { const p = this.G.player, f = (p.ground ? F.sol : 0) | (p.swim ? F.nage : 0) | (p.glide ? F.plane : 0) | (p.sprint ? F.court : 0) | (p.guard ? F.garde : 0) | (p.drawing ? F.bande : 0) | (p.drink > 0 ? F.boit : 0) | (p.dead ? F.mort : 0) | (p.dashT > 0 ? F.ruade : 0) | (p.fige ? F.peche : 0); return [r2(p.pos.x), r2(p.pos.y), r2(p.pos.z), r2(p.yaw), r2(p.pitch), f, p.w, r2(p.charge), Math.ceil(p.hp), Math.round(p.maxHp), p.gear.lv[p.w]]; }
   // ---- Sauvegarde : une partie à plusieurs, distincte du solo, tenue par l'hôte
   sauver() { if (!this.on) return; const d = this.G.player.dead ? null : this.G.perso(); if (!this.hote) { if (d) this.versHote({ t: 'sv', d }); return; } this.donnees.monde = this.G.monde(); if (d) this.donnees.joueurs[moi()] = { nom: this.nom, perso: d }; this.ecrire(); }
   garder(p, d) { if (!d || typeof d !== 'object' || JSON.stringify(d).length > 15000) return; const J = this.donnees.joueurs; J[p.pid] = { nom: p.nom, perso: d }; const k = Object.keys(J); if (k.length > 24) delete J[k.find(q => q !== moi() && q !== p.pid)]; this.ecrire(); }
-  ecrire() { try { localStorage.setItem(CLE, JSON.stringify(this.donnees)); } catch (e) { console.warn('sauvegarde', e); } }
+  ecrire() { try { HOTE.ecrire(this.donnees); } catch (e) { console.warn('sauvegarde', e); } }
 }
 const nomPropre2 = t => String(t ?? '').slice(0, 200) || 'L’hôte a refusé la connexion.';

@@ -35,6 +35,8 @@ Les joueurs qui ont la version 2.1.0 ou plus récente voient la nouvelle version
 | `src/recoltes.js`, `src/peche.js` | plantes, bois et pierre à ramasser, plats et élixirs ; pêche et espèces de poissons |
 | `src/villages.js` | villages à rebâtir : chantiers, bâtiments, habitants. Leurs terrains sont fixés dans `CHANTIERS` (`src/world.js`) |
 | `src/imprevus.js` | événements imprévus : tirage par l'hôte, déroulement, récompenses |
+| `src/parties.js` | emplacements de sauvegarde, en solo et pour les parties hébergées : clés, liste, résumé |
+| `src/nouveautes.js` | notes de version du menu : ajouter une entrée en tête à chaque version |
 | `src/effets.js` | effets des armes enchantées et des pouvoirs, tirages, raretés |
 | `src/reperes.js` | mini-carte, repères et leur suivi |
 | `src/gear.js` | armes, armure, reliques, vestiges, coûts, garnisons des villages |

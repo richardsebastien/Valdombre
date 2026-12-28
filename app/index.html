@@ -21,16 +21,17 @@
 <div id="dial" class="screen"><div class="dl"><h2 id="dln"></h2><small id="dlr"></small><p id="dlt"></p><div id="dlb" class="lig"></div></div></div>
 <div id="defi" class="screen"><div class="dp"><h2 id="dtitre"></h2><div id="dbox"></div></div></div>
 <div id="choix" class="screen"><div class="dp large2"><h2 id="cht"></h2><div id="chb"></div></div></div>
-<div id="intro" class="screen"><h2>Première aventure ?</h2><p>Le tutoriel dure environ trois minutes : déplacements, tir, minerai, forge et combat. Vous pourrez l’arrêter à tout moment avec <kbd>T</kbd>.</p><div><button id="tyes">Commencer par le tutoriel</button><button id="tno">Passer le tutoriel</button></div></div>
+<div id="intro" class="screen"><h2>Première aventure ?</h2><p>Le tutoriel dure environ trois minutes : déplacements, tir, minerai, forge et combat. Vous pourrez l’arrêter à tout moment avec <kbd>T</kbd>.</p><div><button id="tyes">Commencer par le tutoriel</button><button id="tno">Passer le tutoriel</button><button id="tretour">Retour</button></div></div>
 <div id="menu" class="screen on"><div class="col">
  <h1>Valdombre</h1><p id="tag">Cinq phares éteints, une île sans aube.</p>
  <div id="load"><div id="loadf"></div></div>
- <nav id="nav" hidden><button id="cont">Continuer</button><button id="plus2" hidden>Nouvelle partie +</button><button id="jour" hidden>Journal</button><button id="new">Nouvelle partie</button><button id="multi">Jouer à plusieurs</button><button id="opt">Options</button><button id="help">Commandes</button><button id="quit">Quitter</button></nav>
+ <nav id="nav" hidden><button id="cont">Continuer</button><button id="plus2" hidden>Nouvelle partie +</button><button id="jour" hidden>Journal</button><button id="new">Nouvelle partie</button><button id="parties">Mes parties</button><button id="multi">Jouer à plusieurs</button><button id="opt">Options</button><button id="help">Commandes</button><button id="notes">Nouveautés</button><button id="accueil" hidden>Menu principal</button><button id="quit">Quitter</button></nav>
  <div id="maj" hidden><b id="majt"></b><span id="majs"></span><div id="majb" hidden><i id="majf"></i></div><button id="majo"></button></div><small id="ver"></small></div>
  <section id="coopp" class="panel" hidden><h2>À plusieurs</h2>
   <div id="chors"><p>Explorez l’île en coopération, jusqu’à 4 joueurs. Cette partie a sa propre sauvegarde, à part du solo.</p>
    <label>Votre nom<input id="cnom" type="text" maxlength="16" placeholder="Voyageur" autocomplete="off" spellcheck="false"></label>
    <div class="lig"><button id="creprendre" class="plein">Reprendre la partie à plusieurs</button><button id="cheberger" class="plein">Héberger une partie</button></div>
+   <details id="cplus" hidden><summary>Toutes les parties que vous hébergez</summary><div id="cparties"></div></details>
    <label>Code d’un ami<input id="cin" type="text" maxlength="9" placeholder="ABC234" autocomplete="off" spellcheck="false"></label><div class="lig"><button id="crejoindre" class="plein">Rejoindre</button></div>
    <small>Les PC se connectent directement entre eux : chaque joueur peut connaître l’adresse IP des autres. Ne jouez qu’avec des personnes de confiance.</small></div>
   <div id="cen" hidden><p>Code de la partie</p><div class="lig"><b id="ccode"></b><button id="ccopier" class="plein">Copier le code</button></div><ul id="cliste"></ul><small>Le jeu continue pendant que ce menu est ouvert.</small><div class="lig"><button id="cquitter" class="plein">Quitter la partie à plusieurs</button></div></div>
@@ -42,6 +43,8 @@
   <label>Champ de vision <output id="fovo"></output><input id="fov" type="range" min="60" max="100"></label>
   <label>Sensibilité de la souris <output id="senso"></output><input id="sens" type="range" min="0.3" max="2.5" step="0.1"></label>
   <label>Volume <output id="volo"></output><input id="vol" type="range" min="0" max="1" step="0.05"></label></section>
+ <section id="partp" class="panel" hidden><h2>Mes parties</h2><p id="partm" role="status"></p><div id="partl"></div></section>
+ <section id="notesp" class="panel" hidden><h2>Nouveautés</h2><div id="notesl"></div></section>
  <section id="helpp" class="panel" hidden><h2>Commandes</h2><dl>
   <dt>ZQSD / WASD</dt><dd>Se déplacer</dd><dt>Maj</dt><dd>Courir</dd><dt>Espace</dt><dd>Sauter ; maintenir en l’air pour planer</dd><dt>Ctrl ou C</dt><dd>Esquiver</dd><dt>Clic gauche</dt><dd>Attaquer ; maintenir pour bander l’arc</dd><dt>Clic droit</dt><dd>Viser, se garder ou pouvoir de l’arme</dd><dt>V ou clic molette</dt><dd>Coup de poing : interrompt et repousse</dd><dt>1 à 6, molette</dt><dd>Changer d’arme</dd><dt>R</dt><dd>Boire une potion</dd><dt>B</dt><dd>Boire l’élixir emporté</dd><dt>X</dt><dd>Grappin de ronce, une fois trouvé</dd><dt>E</dt><dd>Parler, cueillir, pêcher, miner, forger, cuisiner</dd><dt>F</dt><dd>Lanterne</dd><dt>M</dt><dd>Carte, voyage rapide et repères</dd><dt>G</dt><dd>Marquer l’endroit visé ; encore G pour effacer</dd><dt>N</dt><dd>Mini-carte : proche, large, masquée</dd><dt>J</dt><dd>Journal : quêtes, contrats, donjons, villages, carnet de pêche, armes enchantées, reliques, succès</dd><dt>F11</dt><dd>Plein écran</dd><dt>Échap</dt><dd>Pause</dd></dl></section>
 </div>

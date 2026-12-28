@@ -131,7 +131,7 @@ export class Pipeline {
     const { renderer: r, camera: c, scene, q } = this, u = this.cu; r.info.reset(); const p = this.w / this.rw;
     let query = null; if (this.tq && this.pend.length < 4) { query = this.gl.createQuery(); this.gl.beginQuery(this.tq.TIME_ELAPSED_EXT, query); }
     c.updateMatrixWorld(); shared.nf.value.set(c.near, c.far); u.iP.value.copy(c.projectionMatrixInverse); u.P.value.copy(c.projectionMatrix); u.camW.value.copy(c.matrixWorld); u.cam.value.setFromMatrixPosition(c.matrixWorld);
-    this.f = (this.f || 0) + 1; if (this.f % 6 === 1) { r.setRenderTarget(this.shRT); this.pSh.render(r); }
+    this.f = (this.f || 0) + 1; if (this.f % 6 === 1 || shared.relief) { shared.relief = false; r.setRenderTarget(this.shRT); this.pSh.render(r); }
     c.layers.set(0); r.setRenderTarget(this.A); r.render(scene, c); r.shadowMap.autoUpdate = false;
     const run = (P, t, un = {}) => { for (const k in un) P.material.uniforms[k].value = un[k]; r.setRenderTarget(t); P.render(r); };
     if (q.ao) { this.pAO.material.uniforms.px.value.set(1 / this.rw, 1 / this.rh); run(this.pAO, this.ao1, { tC: this.A.texture }); for (const [P, a, b] of [[this.pB1, this.ao1, this.ao2], [this.pB2, this.ao2, this.ao1]]) { P.material.uniforms.px.value.set(2 / this.rw, 2 / this.rh); run(P, b, { t: a.texture }); } } else { r.setRenderTarget(this.ao1); r.setClearColor(0xffffff, 1); r.clear(); r.setClearColor(0, 1); }

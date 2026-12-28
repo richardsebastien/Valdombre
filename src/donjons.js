@@ -57,7 +57,7 @@ class Jeu {
   bati(f, x, y, z) { const B = new Builder(x, y, z); B.k = this.D.mur; f(B); const m = B.done({ add() { } }, this.E.mats.grotte); this.E.g.add(m); this.E.jeter.push(m.geometry); return m; }
   lueur(x, y, z, c, k = 0, R = 17) { const f = { x, y, z, k, ph: random() * 9, c: new THREE.Color(c), R, jeu: 1 }; this.E.feux.push(f); return f; }
   // Les énigmes avancent aussi chez les joueurs restés sur l'île, mais en silence
-  son(...a) { if (this.F.part) sfx(...a); }
+  son(n, v = 1, p) { if (!this.F.part) return; const q = this.F.G.player.pos; sfx(n, p ? v * max(0, 1.1 - Math.hypot(p.x - q.x, p.z - q.z) / 45) : v, p); } // une énigme s'entend de sa salle, pas de tout le donjon
   envoi(v) { this.F.G.ev('failleActe', { i: this.s.k, v }); }
   ici(x, z, r) { const p = this.F.G.player.pos; return hypot(p.x - x, p.z - z) < r && abs(p.y - this.s.y) < 2.5; }
   tick() { } toucher() { return false; } proche() { return null; } juger() { return 1; } acte() { } etat() { return null; } charger() { } resoudre() { this.fini = true; } aide() { return null; }

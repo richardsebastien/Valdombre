@@ -33,8 +33,8 @@ class Colosse {
   // ---- Actions
   passer(e, q = []) { this.e = e; this.q = q.map(r2); this.te = 0; this.k = this.z = 0; this.seq++; this.debut?.(); }
   etat() { return [this.id, this.seq, this.ETATS.indexOf(this.e), r2(this.te), Math.ceil(this.hp), Math.round(this.max), (this.alert ? 1 : 0), this.cr.reduce((a, c, i) => a | (c.ok ? 1 << i : 0), 0), this.tgt?.id ?? 0, ...Array.from({ length: 7 }, (_, i) => this.q[i] ?? 0)]; }
-  recevoir(s) { this.hp = s[4]; this.max = s[5]; const a = !!(s[6] & 1); if (a && !this.alert) this.eveil(); this.alert = a; this.tid = s[8]; this.cr.forEach((c, i) => { const ok = !!(s[7] >> i & 1); if (c.ok && !ok) this.briser(c); c.ok = ok; }); if (s[1] !== this.vu) { this.vu = s[1]; this.passer(this.ETATS[s[2]] || this.ETATS[0], s.slice(9)); this.te = s[3]; } }
-  eveil() { this.say(this.kind, 1.2); if (this.pos.distanceTo(this.w.player.pos) < 160) { this.w.shake(0.7); this.w.onColosse?.(this); } }
+  recevoir(s) { if (s[4] < this.hp - 0.5 && s[5] === this.max && this.mat) this.mat.userData.u.uHit.value = max(this.mat.userData.u.uHit.value, 0.3); this.hp = s[4]; this.max = s[5]; const a = !!(s[6] & 1); if (a && !this.alert) this.eveil(); this.alert = a; this.tid = s[8]; this.cr.forEach((c, i) => { const ok = !!(s[7] >> i & 1); if (c.ok && !ok) this.briser(c); c.ok = ok; }); if (s[1] !== this.vu) { this.vu = s[1]; this.passer(this.ETATS[s[2]] || this.ETATS[0], s.slice(9)); this.te = s[3]; } }
+  eveil() { this.say(this.kind, 1.2); if (this.pos.distanceTo(this.w.player.pos) < 160) { this.w.shake(0.7 * clamp(1.1 - this.d / 120, 0, 1)); this.w.onColosse?.(this); } }
   briser(c) { this.w.fx.emit(c.p.x, c.p.y, c.p.z, { n: 60, color: this.C.c, speed: 9, size: 0.3, life: 1.1, grav: 6 }); this.w.flash(c.p, this.C.c, 80); this.say('frost', 1, c.p); this.say('crit', 1, c.p); }
   hurt(d, dir, o = {}) {
     if (this.dead) return; const w = this.w, z = o.par ? o.zone === 9 ? { g: true, k: 1 } : null : o.brut ? null : this.zone, c = o.par ? this.cr[(o.zone || 0) - 1] : z?.c; this.zone = null; if (!o.par && !o.brut) d *= w.player.force(this, o) * (z ? z.k : this.kBase);
@@ -42,7 +42,7 @@ class Colosse {
     if (this.loin) { w.net.coup(this, d, dir, { ...o, zone: c ? this.cr.indexOf(c) + 1 : z?.g ? 9 : 0 }); return; } if (!this.alert) { this.alert = true; this.eveil(); this.calme = 0; this.hold = 0; this.lache = true; }
     if (c?.ok) { c.hp -= d; if (c.hp <= 0) { c.ok = false; this.briser(c); this.brise?.(this.cr.filter(q => q.ok).length); } } this.hp -= d; this.sub?.(d, z); if (this.hp <= 0) w.onColosseMort?.(this);
   }
-  mourir() { if (this.dead) return; this.dead = true; this.dt = 0; this.w.corpses.push(this); this.say(this.kind, 1.3); this.say('boom'); this.w.shake(1.2); for (const c of this.cr) c.m.visible = false; }
+  mourir() { if (this.dead) return; this.dead = true; this.dt = 0; this.w.corpses.push(this); this.say(this.kind, 1.3); this.say('boom'); this.w.shake(1.2 * clamp(1.1 - this.d / 120, 0, 1)); for (const c of this.cr) c.m.visible = false; }
   corpse(dt) { this.dt += dt; const t = this.dt, p = this.cp; this.mat.userData.u.uDis.value = clamp((t - 0.6) / 3.4, 0.001, 1); this.mat.userData.u.uPulse.value = 1.5 + t; this.chute?.(dt, t); if (random() < dt * 12) { this.w.fx.emit(p.x + rnd(-5, 5), p.y + rnd(-2, 4), p.z + rnd(-5, 5), { n: 40, color: this.C.c, speed: 8, size: 0.6, life: 1.8 }); if (random() < 0.4) this.say('boom', 0.5); } if (t > 4.3) { this.remove(); return false; } return true; }
   regenerer() { for (const c of this.cr) { c.ok = true; c.hp = this.max * 0.075; } }
   // Zone touchée par une flèche, ou par un coup donné de près
@@ -114,7 +114,7 @@ class Sahr extends Colosse {
   ETATS = ['errance', 'fonce', 'jaillit', 'dresse', 'aspire', 'ko']; prox = 17; kBase = 0.7;
   creer() { this.mat = creatureMat({ emis: this.C.c, rim: 0x3a1a08, scale: 0.7 }); const M = (n, s = 1) => { const m = this.ajouter(new THREE.Mesh(geometry(n), this.mat)); m.frustumCulled = false; m.receiveShadow = true; m.scale.setScalar(s); return m; }; this.tete = M('vertete', 1.12); this.pet = [0, 1, 2, 3].map(i => { const p = new THREE.Group(), m = new THREE.Mesh(geometry('verpetale'), this.mat); m.castShadow = true; m.frustumCulled = false; p.rotation.z = i * PI / 2 + PI / 4; m.position.set(0, 1.25, 1.1); p.add(m); this.tete.add(p); return m; }); this.l = Array.from({ length: NA }, (_, i) => ({ m: M(i === NA - 1 ? 'verqueue' : 'veranneau', 1.08 - max(0, i - 7) * 0.075), p: V() })); this.H = V(); this.dir = V(0, 0, 1); this.trace = []; this.ouv = 0; this.degGueule = 0; this.r = 2.4; }
   repos(u) { return ['errance', [u]]; }
-  debut() { this.z = 0; if (this.e === 'jaillit') { const q = this.q; this.w.mark(V(q[0], sol(q[0], q[1]) + 0.1, q[1]), 4.6, 1.35, () => { }, 0xffb060); this.say('sable_jet', 0.5, V(q[0], 0, q[1])); } if (this.e === 'dresse' || this.e === 'ko') this.say(this.kind, 1); if (this.e === 'dresse') this.degGueule = 0; }
+  debut() { this.z = 0; this.y0 = this.trace?.length ? this.H.y : undefined; if (this.e === 'jaillit') { const q = this.q; this.w.mark(V(q[0], sol(q[0], q[1]) + 0.1, q[1]), 4.6, 1.35, () => { }, 0xffb060); this.say('sable_jet', 0.5, V(q[0], 0, q[1])); } if (this.e === 'dresse' || this.e === 'ko') this.say(this.kind, 1); if (this.e === 'dresse') this.degGueule = 0; }
   // Position de la tête, connue de tous à partir de l'action et du temps
   en(t, o = V()) {
     const q = this.q; if (this.e === 'errance') { const u = q[0] + t * 6.5; this.route.en(u, o); o.x += sin(u * 0.05) * 5; o.z += cos(u * 0.043) * 5; o.y = sol(o.x, o.z) + sin(u * 0.16) * 3.1 - 1.7; return o; }
@@ -130,7 +130,7 @@ class Sahr extends Colosse {
   }
   sub(d, z) { if (z?.g && (this.e === 'dresse' || this.e === 'aspire')) { this.degGueule += d; if (this.degGueule > this.max * 0.13) this.passer('ko', [...this.q.slice(0, 4)]); } }
   agir(dt, P) {
-    const w = this.w, e = this.e, t = this.te, M = w.player, H = this.H, o = H.clone(); this.en(t, H); if (!this.trace.length) { for (let i = 0; i < 60; i++) this.trace.push(this.en(t - i * 0.12)); } const dst = o.distanceTo(H); if (dst > 0.001) this.dir.lerp(V().subVectors(H, o).normalize(), 1 - Math.exp(-dt * 12)).normalize();
+    const w = this.w, e = this.e, t = this.te, M = w.player, H = this.H, o = H.clone(); this.en(t, H); if ((e === 'fonce' || e === 'ko') && this.y0 !== undefined) H.y = lerp(this.y0, H.y, smooth(0, 0.6, t)); /* la tête part de là où elle est */ if (!this.trace.length) { for (let i = 0; i < 60; i++) this.trace.push(this.en(t - i * 0.12)); } const dst = o.distanceTo(H); if (dst > 0.001) this.dir.lerp(V().subVectors(H, o).normalize(), 1 - Math.exp(-dt * 12)).normalize();
     // la trace : on y replace les anneaux à distance régulière
     if (this.trace[0].distanceTo(H) > 0.35) { if (this.trace[0].distanceTo(H) > 14) { this.trace.length = 0; for (let i = 0; i < 40; i++) this.trace.push(V(H.x, H.y - i * 0.7, H.z)); } else this.trace.unshift(H.clone()); if (this.trace.length > 130) this.trace.pop(); }
     const debout = e === 'dresse' || e === 'aspire' || e === 'ko', but = this.vise ??= V(); if (debout) { but.set(this.q[2], 0, this.q[3]); if (e !== 'ko' && !P.dead) but.lerp(P.pos, clamp(t * 0.8, 0, 1)); but.y = P.pos.y + 1; const f = V().subVectors(but, H).normalize(); if (e === 'ko') f.y = 0.02; this.dir.lerp(f, 1 - Math.exp(-dt * 5)).normalize(); } this.tete.position.copy(H); this.tete.lookAt(H.x + this.dir.x, H.y + this.dir.y, H.z + this.dir.z);
@@ -188,7 +188,7 @@ export class Colosses {
   trouver(i) { return this.G.combat.enemies.find(e => e.colosse && e.n === i && !e.dead); }
   tick(dt) { if ((this.att -= dt) > 0 || !this.G.maitre() || this.G.tuto()) return; this.att = 1; const T = this.G.elapsed(); for (let i = 0; i < 3; i++) { if (this.trouver(i)) continue; if (this.t[i] && T - this.t[i] < REVIENT) continue; this.t[i] = 0; const C = this.G.combat, e = naitreColosse(C, COLOSSES[i].k); C.inscrire(e, {}); } }
   mort(i) { this.t[i] = max(1, this.G.elapsed()); this.trouver(i)?.mourir(); }
-  get combat() { return this.G.combat.enemies.find(e => e.colosse && e.alert && !e.dead && e.d < 150); }
+  get combat() { return this.G.combat.enemies.find(e => e.colosse && e.alert && !e.dead && (e.d < 70 || e.d < 150 && ((e.loin ? e.tid : e.tgt?.id ?? 0) === (this.G.combat.player.id || 0) || performance.now() - (e.moiT ?? -1e9) < 15000))); /* musique et orage pour ceux qui se battent, pas pour les passants */ }
   marques(max) { return [0, 1, 2].map(i => this.trouver(i)).filter(Boolean).map(e => ({ t: 'colosse', x: e.pos.x, z: e.pos.z, c: e.alert ? '#ff6a4a' : '#ffcf7a', max, nom: e.C.court })); }
   liste() { const T = this.G.elapsed(); return COLOSSES.map((c, i) => ({ ...c, la: !!this.trouver(i), reste: this.t[i] ? Math.ceil(max(0, REVIENT - (T - this.t[i])) / 60) : 0 })); }
 }
