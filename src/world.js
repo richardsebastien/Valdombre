@@ -199,9 +199,16 @@ export function ground(x, z, h, out) {
   out[3] = (1 - beach) * (1 - cap) * (1 - b[1] * 0.93) * (1 - snow * 0.8) * (1 - alp * 0.4);
   out[9] = clamp(b[0] * 0.95 + b[3] - alp - cap - beach, 0, 1); out[4] = b[1]; out[5] = Math.max(snow, cap) * (1 - beach);
   const q = sentier(x, z), e = emprise(x, z); if (q < 3.8 || e < 1) { // terre battue
-    const k = Math.max(1 - smooth(0.9, 3.1, q + n * 0.9), (1 - smooth(0.45, 1, e + n * 0.2)) * 0.6), v = 0.9 + n2 * 0.25; for (let c = 0; c < 3; c++) out[c] = lerp(out[c], lerp(lerp(TERRE[c], PISTE[c], b[1]), NEIGE2[c], b[2]) * v, k * 0.85); out[3] *= 1 - Math.min(1, k * 1.25); out[5] *= 1 - k * 0.55 * (1 - b[2]); out[9] *= 1 - k * 0.7;
+    const k = Math.max(1 - smooth(0.9, 3.1, q + n * 0.9), (1 - smooth(0.45, 1, e + n * 0.2)) * 0.6), v = 0.9 + n2 * 0.25; for (let c = 0; c < 3; c++) out[c] = lerp(out[c], lerp(lerp(TERRE[c], PISTE[c], b[1]), NEIGE2[c], b[2]) * v, k * 0.85); out[3] = out[3] * (1 - Math.min(1, k * 1.25)) - k * (1 - b[1]); /* négatif : piste de terre */ out[5] *= 1 - k * 0.55 * (1 - b[2]); out[9] *= 1 - k * 0.7;
   }
   return out;
+}
+
+// Nature du sol sous les pas, telle que le terrain l'affiche. ny : verticale de la pente ; dur : posé sur une construction
+const SOL = new Float64Array(10);
+export function surface(x, y, z, ny, dur) {
+  if (dur) return 'stone'; if (y < 0.05) return 'gue'; const g = ground(x, z, y, SOL); if (ny - g[5] * 0.06 < 0.74) return 'stone'; if (g[5] > 0.45) return 'snow';
+  if (g[3] < -0.15) return 'terre'; if (g[4] > 0.5 || y < 3) return 'sable'; return g[9] > 0.5 ? 'feuilles' : g[3] > 0.25 ? 'herbe' : 'terre';
 }
 
 // ---------------------------------------------------------------- Pré-calcul 512² (carte + profondeur de l'eau)

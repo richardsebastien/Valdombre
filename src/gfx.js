@@ -97,7 +97,7 @@ export class Pipeline {
       vec3 fogC(vec3 v){ float s=max(dot(v,uSun),0.); return uHor+uSunC*(pow(s,6.)*.13+pow(s,40.)*.2)*(1.-uRain*.8)*smoothstep(-.1,.08,uSun.y); }
       vec3 fogA(vec3 c,vec3 P0,float dist,vec3 v){ float f=1.-exp(-fd*fd*dist*dist); float h=exp(-max(P0.y,0.)*.028)*(1.-exp(-dist*.0035))*mist*(.55+.9*texture2D(uNoise,P0.xz*.0021+uTime*.002).r); return mix(c,fogC(v),clamp(1.-(1.-f)*(1.-h),0.,1.)); }
       void main(){ iV3=mat3(camW); vec4 q=iP*vec4(vUv*2.-1.,1.,1.); vec3 rv=q.xyz/-q.z; vec3 ray=iV3*rv; float rl=length(ray); vec3 V=ray/rl; float d=texture2D(tD,vUv).r; float z=lin(d); vec3 c=texture2D(tC,vUv).rgb; bool sky=d>=1.; vec3 Pw=cam+ray*z;
-        if(!sky){ float ao=texture2D(tAO,vUv).r; c*=mix(ao,1.,smoothstep(120.,220.,z))*vec3(1.); }
+        if(!sky){ float ao=texture2D(tAO,vUv).r; c*=mix(vec3(.3,.27,.26)+vec3(.7,.73,.74)*ao,vec3(1.),smoothstep(120.,220.,z)); }
         float tw=ray.y<0.?-cam.y/ray.y:1e9; bool wat=cam.y>0.&&(tw<z||(sky&&tw<1e6)); float dist=z*rl;
         if(wat){ vec3 w=cam+ray*tw; float wd=tw*rl; float fw=1./(1.+wd*.012);
           vec2 g=vec2(0.); float a=.55; vec2 dr=vec2(1.,.35); float sc=.012; for(int i=0;i<4;i++){ g+=(texture2D(uNoise,w.xz*sc+dr*uTime*(.006+float(i)*.004)).gb-.5)*a*mix(1.,fw,float(i)*.33); dr=vec2(-dr.y,dr.x)*1.15+.13; sc*=2.35; a*=.8; } g*=.85+uRain*.8+uMood*.6; vec3 n=normalize(vec3(-g.x,1.,-g.y));

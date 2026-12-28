@@ -1,6 +1,6 @@
 // Contrôleur à la première personne : déplacements, esquive, armes, garde, potions.
 import * as THREE from 'three';
-import { height, normalAt, clamp, lerp, biomeAt, HALF } from './world.js';
+import { height, normalAt, clamp, lerp, biomeAt, surface, HALF } from './world.js';
 import { solidsNear, insideSolid } from './places.js';
 import { paint, merge } from './flora.js';
 import { fx as lit, soft, softU, SOFT, shared } from './gfx.js';
@@ -25,7 +25,7 @@ export class Player {
     Object.assign(this, { camera, scene, flora }); this.pos = V(); this.vel = V(); this.yaw = 0; this.pitch = 0; this.keys = {}; this.maxHp = 100; this.hp = 100; this.maxSt = 100; this.st = 100; this.ab = {}; this.n = V(0, 1, 0); this.baseFov = 75; this.sens = 1;
     this.bob = 0; this.charge = 0; this.zoom = 0; this.updrafts = []; this.hurtT = 99; this.dmg = 1; this.recoil = 0; this.gear = fresh(); this.inv = 0; this.dashT = 0; this.dashCd = 0; this.sw = null; this.combo = 0; this.comboT = 0; this.cds = [0, 0, 0, 0, 0, 0]; this.phenixT = 0; this.verre = 1; this.ben = null; this.guard = false; this.guardT = 9; this.drink = 0; this.swapT = 1; this.guardK = 0; this.mel = null; this.melCd = 0; this.buildView(); this.reset();
   }
-  reset() { this.vel.set(0, 0, 0); this.ground = false; this.glide = false; this.dead = false; this.tired = false; this.airT = 0; this.jumped = false; this.landDip = 0; this.steepT = 0; this.charge = 0; this.drawing = false; this.fallV = 0; this.sw = null; this.mel = null; this.guard = false; this.drink = 0; this.dashT = 0; this.inv = 0; }
+  reset() { this.vel.set(0, 0, 0); this.ground = false; this.glide = false; this.dead = false; this.tired = false; this.airT = 0; this.jumped = false; this.landDip = 0; this.steepT = 0; this.lacher(); this.fallV = 0; this.sw = null; this.mel = null; this.guard = false; this.drink = 0; this.dashT = 0; this.inv = 0; }
   get w() { return this.gear.cur; }
   a(id) { return this.gear.eq.includes(REL[id]); } // relique portée
   get legere() { return 0.92 ** this.gear.ar[4]; }
@@ -54,10 +54,10 @@ export class Player {
     if (this.guard && from) { const v = V().subVectors(from, this.pos).setY(0).normalize(), f = this.dir().setY(0).normalize(); if (v.dot(f) > 0.15) { const c = this.camera.position, p = c.clone().addScaledVector(f, 0.9); if (this.guardT < 0.24) { sfx('parry'); this.fx?.emit(p.x, p.y - 0.1, p.z, { n: 46, color: 0xffe0a0, speed: 8, size: 0.05, grav: 8, spread: 0.1 }); this.st = Math.min(this.maxSt, this.st + 20); this.guardK = 1; this.onParry?.(foe); return 'parry'; } this.st -= d * 0.9; this.guardK = 0.6; if (this.st > 0) { sfx('block'); this.fx?.emit(p.x, p.y - 0.1, p.z, { n: 14, color: 0xffd090, speed: 5, size: 0.045, grav: 8, spread: 0.1 }); this.combat?.shake(0.2); d *= 0.2; from = null; } else { this.st = 0; this.tired = true; this.guard = false; } } }
     d *= 0.93 ** this.gear.ar[1] * this.verre * (this.a('sceau') ? 0.88 : 1) * (this.ben?.k === 2 ? 0.8 : 1); if (d >= this.hp && this.a('phenix') && this.phenixT <= 0) { this.phenixT = 180; this.hp = this.maxHp * 0.4; this.inv = 1.6; this.dodged = true; this.hurtT = 0; sfx('heal'); this.onPhenix?.(); return true; } this.hp -= d; this.hurtT = 0; sfx('hurt'); this.onHurt?.(d); if (from) { const v = V().subVectors(this.pos, from).setY(0).normalize(); this.vel.addScaledVector(v, 5); } if (this.hp <= 0) { this.hp = 0; this.dead = true; this.guard = false; this.onDeath?.(); } return true;
   }
-  select(i) { if (!this.gear.own[i] || i === this.gear.cur || this.sw) return; this.gear.cur = i; this.swapT = 0; this.drawing = false; this.charge = 0; this.combo = 0; sfx('draw'); this.onSwap?.(i); }
+  select(i) { if (!this.gear.own[i] || i === this.gear.cur || this.sw) return; this.gear.cur = i; this.swapT = 0; this.lacher(); this.combo = 0; sfx(['encocher', 'epee_sort', 'lourd_sort', 'lourd_sort', 'crocs_sort', 'lourd_sort'][i]); this.onSwap?.(i); }
   cycle(d) { let i = this.w; for (let k = 0; k < 6; k++) { i = (i + d + 6) % 6; if (this.gear.own[i]) break; } this.select(i); }
-  dodge() { if (this.dead || this.dashCd > 0 || this.st < 12 || this.swim || this.glide || !this.ground && this.airT > 0.35) return; const K = this.keys, f = (K.KeyW || K.ArrowUp ? 1 : 0) - (K.KeyS || K.ArrowDown ? 1 : 0), r = (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.ArrowLeft ? 1 : 0), l = Math.hypot(f, r); const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), a = l ? f / l : -1, b = l ? r / l : 0; this.dash = V(-sy * a + cy * b, 0, -cy * a - sy * b); this.dashR = b; this.dashT = 0.26; this.inv = 0.34; this.dodged = false; this.dashCd = 0.55; this.st = Math.max(0, this.st - 16 * this.legere * (this.a('plume') ? 0.5 : 1)); this.sw = null; this.drawing = false; this.charge = 0; sfx('dash'); this.fx?.emit(this.pos.x, this.pos.y + 0.2, this.pos.z, { n: 10, color: 0x8a8070, speed: 2, size: 0.4, life: 0.4 }); this.onDash?.(); }
-  potion() { if (this.dead || this.mel || this.drink > 0 || this.gear.pot < 1 || this.sec || this.sw || this.swim || this.glide) return; if (this.hp >= this.maxHp) { this.onFull?.(); return; } this.drink = 0.001; this.drunk = false; this.drawing = false; this.charge = 0; }
+  dodge() { if (this.dead || this.dashCd > 0 || this.st < 12 || this.swim || this.glide || !this.ground && this.airT > 0.35) return; const K = this.keys, f = (K.KeyW || K.ArrowUp ? 1 : 0) - (K.KeyS || K.ArrowDown ? 1 : 0), r = (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.ArrowLeft ? 1 : 0), l = Math.hypot(f, r); const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), a = l ? f / l : -1, b = l ? r / l : 0; this.dash = V(-sy * a + cy * b, 0, -cy * a - sy * b); this.dashR = b; this.dashT = 0.26; this.inv = 0.34; this.dodged = false; this.dashCd = 0.55; this.st = Math.max(0, this.st - 16 * this.legere * (this.a('plume') ? 0.5 : 1)); this.sw = null; this.lacher(); sfx('dash'); this.fx?.emit(this.pos.x, this.pos.y + 0.2, this.pos.z, { n: 10, color: 0x8a8070, speed: 2, size: 0.4, life: 0.4 }); this.onDash?.(); }
+  potion() { if (this.dead || this.mel || this.drink > 0 || this.gear.pot < 1 || this.sec || this.sw || this.swim || this.glide) return; if (this.hp >= this.maxHp) { this.onFull?.(); return; } this.drink = 0.001; sfx('boire'); this.drunk = false; this.lacher(); }
   // Attaques des armes de mêlée et du bâton
   begin(n) { this.onGeste?.(n); this.sw = { n, t: 0, S: SWING[n], hit: false }; if (n[0] === 's' || n[0] === 'm') { const T = this.trail; T.position.set(0, -0.05, -0.62); T.rotation.set(n === 's2' || n[0] === 'm' ? -0.25 : -1.15, 0, 0); T.rotateZ(this.sw.S.z + (n === 's0' || n === 's1' ? 1.57 : 0)); if (n[0] === 's' && n !== 's2') { T.rotation.set(-1.12, n === 's0' ? 0.2 : -0.2, 0); T.scale.set(n === 's0' ? -1 : 1, 1, 1); T.rotateZ(1.57); } else { T.rotation.set(0, 1.42, 0.35); T.scale.set(1, 1, 1); } } }
   attack() {
@@ -75,17 +75,21 @@ export class Player {
     if (n[0] === 'd' && n !== 'd9') C.strike(2.35, 0.2, 12.5 * k, { kb: 1, poise: 0.7, crit: 0.2 + (lv >= 3 ? 0.2 : 0), color: 0xa0ffc0, stop: 0.03 });
     if (n === 'd9') { const q = C.ruee(P.clone(), f, 7.5, 46 * k); if (q.mort && lv >= 5) this.cds[4] = 0; if (q.n) C.shake(0.25); }
     if (n === 'l0') { const q = C.strike(lv >= 3 ? 4.9 : 4.2, 0.84, 31 * k, { kb: lv >= 3 ? 7 : 3, poise: 1.1, color: 0xfff0b0, stop: 0.05 }); if (q) C.shake(0.14); }
-    if (n === 'l1') { const c = this.camera.position; C.shoot(c.clone().addScaledVector(f, 0.9).add(V(0, -0.05, 0)), f, 0.55, 78 * k, lv >= 5, { pierce: 4, lance: true }); sfx('shoot'); C.shake(0.18); }
+    if (n === 'l1') { const c = this.camera.position; C.shoot(c.clone().addScaledVector(f, 0.9).add(V(0, -0.05, 0)), f, 0.55, 78 * k, lv >= 5, { pierce: 4, lance: true }); sfx('heavy'); C.shake(0.18); }
     if (n === 'b0') { this.view.updateWorldMatrix(true, true); const from = this.arms[3].localToWorld(V(0, 0.88, 0)); C.zap(from, f, 34, 25 * k, 2 + (lv >= 3 ? 2 : 0)); C.shake(0.1); sfx('zap'); } if (n === 'b1') { C.nova(P, 7.5, 26 * k * (lv >= 5 ? 2 : 1), 4.5); C.shake(0.35); sfx('frost'); }
   }
   // Coup de poing : disponible avec toutes les armes, il interrompt et repousse
   melee() {
     if (this.dead || this.mel || this.melCd > 0 || this.drink > 0 || this.swim || this.glide || this.climb || this.sw && !this.sw.hit) return; if (this.st < MELEE.cout) { sfx('ui'); return; }
-    this.st -= MELEE.cout; this.mel = { t: 0, hit: false }; this.melCd = MELEE.cd; this.sw = null; this.guard = false; this.drawing = false; this.charge = 0; sfx('swipe', 0.8); this.onGeste?.('mp');
+    this.st -= MELEE.cout; this.mel = { t: 0, hit: false }; this.melCd = MELEE.cd; this.sw = null; this.guard = false; this.lacher(); sfx('poing_air'); this.onGeste?.('mp');
   }
-  frapper() { const C = this.combat, n = C.strike(2.35, 0.35, 15 * this.dmg * power(this.gear.lv[this.w]), { kb: 7, poise: 1.5, sonne: 0.6, color: 0xffe0b0, stop: 0.06 }); if (n) { C.shake(0.16); sfx('thud', 1.2); } this.onMelee?.(n); }
+  frapper() { const C = this.combat, n = C.strike(2.35, 0.35, 15 * this.dmg * power(this.gear.lv[this.w]), { kb: 7, poise: 1.5, sonne: 0.6, color: 0xffe0b0, stop: 0.06 }); if (n) { C.shake(0.16); sfx('poing'); } this.onMelee?.(n); }
   heal(v) { this.hp = Math.min(this.maxHp, this.hp + v); }
   floor(x, z, y) { let h = height(x, z), solid = false; const f = o => { if (o.y1 > h && o.y1 <= y + 0.55 && insideSolid(o, x, o.y1, z, 0.12)) { h = o.y1; solid = true; } }; solidsNear(x, z).forEach(f); this.flora.near4(x, z, f); this.onSolid = solid; return h; }
+  // Bruit de pas selon ce qu'on foule
+  sol() { return surface(this.pos.x, this.pos.y, this.pos.z, this.n.y, this.floorSolid); }
+  // Rend la corde de l'arc sans tirer
+  lacher() { this.drawing = false; this.charge = 0; this.corde?.stop(0.05); this.corde = null; }
   jump() {
     if (this.dead) return; if (this.swim) { this.vel.y = 5; return; } if ((this.ground || this.airT < 0.12) && !this.jumped) { this.vel.y = 8.3; this.ground = false; this.jumped = true; this.dbl = false; sfx('jump'); return; }
     if (this.glide) return; if (this.ab.saut && !this.dbl && this.airT > 0.1 && this.vel.y > -14) { this.dbl = true; this.vel.y = 9; sfx('wing'); this.fx?.emit(this.pos.x, this.pos.y, this.pos.z, { n: 16, color: 0xffb060, speed: 3, grav: 3 }); }
@@ -118,18 +122,18 @@ export class Player {
     }
     P.y += v.y * dt; if (v.y > 0) for (const o of solidsNear(P.x, P.z)) if (o.y0 > P.y + 1 && o.y0 < P.y + H + 0.15 && insideSolid(o, P.x, o.y0, P.z, 0.1)) { P.y = o.y0 - H - 0.15; v.y = 0; }
     const fl = this.floor(P.x, P.z, Math.max(P.y, P.y - v.y * dt)); this.floorSolid = this.onSolid;
-    if (P.y <= fl) { if (!was && this.fallV < -6) { sfx(this.floorSolid ? 'stone' : 'step', 1.6); this.landDip = clamp(-this.fallV * 0.012, 0, 0.35); if (this.fallV < -21 && fl > -1) this.hurt((-this.fallV - 21) * 4.5); } P.y = fl; if (v.y < 0) v.y = 0; this.ground = true; this.jumped = false; this.dbl = false; this.airT = 0; this.fallV = 0; }
+    if (P.y <= fl) { if (!was && this.fallV < -6) { sfx('land', clamp(-this.fallV / 16, 0.5, 1.4)); sfx(this.sol(), 1.4); this.landDip = clamp(-this.fallV * 0.012, 0, 0.35); if (this.fallV < -21 && fl > -1) this.hurt((-this.fallV - 21) * 4.5); } P.y = fl; if (v.y < 0) v.y = 0; this.ground = true; this.jumped = false; this.dbl = false; this.airT = 0; this.fallV = 0; }
     else if (was && v.y <= 0 && P.y - fl < 0.55 + Math.hypot(v.x, v.z) * dt * 1.3) { P.y = fl; v.y = 0; this.ground = true; this.airT = 0; } else { this.ground = false; this.airT += dt; }
     if (this.swim && !this.wasSwim) sfx('splash'); this.wasSwim = this.swim;
     // Pas
-    const hs = Math.hypot(v.x, v.z); if (this.ground && hs > 0.6) { const o = this.bob; this.bob += hs * dt * (this.sprint ? 1.12 : 1.45); if (Math.floor(o / Math.PI) !== Math.floor(this.bob / Math.PI)) sfx(this.floorSolid ? 'stone' : biomeAt(P.x, P.z) === 2 || P.y > 210 ? 'snow' : P.y < 0 ? 'splash' : 'step', this.sprint ? 1 : 0.6); } else if (this.swim && hs > 1) { const o = this.bob; this.bob += dt * 2.6; if (Math.floor(o / Math.PI) !== Math.floor(this.bob / Math.PI)) sfx('splash', 0.35); }
+    const hs = Math.hypot(v.x, v.z); if (this.ground && hs > 0.6) { const o = this.bob; this.bob += hs * dt * (this.sprint ? 1.12 : 1.45); if (Math.floor(o / Math.PI) !== Math.floor(this.bob / Math.PI)) sfx(this.sol(), this.sprint ? 1.5 : 1.05); } else if (this.swim && hs > 1) { const o = this.bob; this.bob += dt * 2.6; if (Math.floor(o / Math.PI) !== Math.floor(this.bob / Math.PI)) sfx('nage'); }
     this.melCd -= dt; if (this.mel) { const m = this.mel; m.t += dt; if (!m.hit && m.t >= MELEE.h) { m.hit = true; this.frapper(); } if (m.t >= MELEE.T) this.mel = null; }
     // Armes
     const can = active && !this.dead && !this.mel && !this.swim && !this.glide && !(this.drink > 0) && this.swapT >= 0.6, W = this.w; this.swapT = Math.min(1, this.swapT + dt * 4.5); this.comboT -= dt; for (let i = 0; i < 6; i++) this.cds[i] = Math.max(0, this.cds[i] - dt); this.guardK = Math.max(0, this.guardK - dt * 4);
-    if (W === 0) { if (can && this.mouse0) { if (!this.drawing) { this.drawing = true; this.charge = 0; sfx('draw'); } this.charge = Math.min(1, this.charge + dt / (this.gear.lv[0] >= 3 ? 0.5 : 0.75)); } else if (this.drawing) { this.drawing = false; if (can && this.charge > 0.18) this.shoot(); this.charge = 0; } this.guard = false; }
+    if (W === 0) { if (can && this.mouse0) { if (!this.drawing) { this.drawing = true; this.charge = 0; this.corde = sfx('bander'); } this.charge = Math.min(1, this.charge + dt / (this.gear.lv[0] >= 3 ? 0.5 : 0.75)); } else if (this.drawing) { if (can && this.charge > 0.18) this.shoot(); this.lacher(); } this.guard = false; }
     else {
       this.drawing = false; const g = W === 1 && can && this.mouse2 && !this.sw && !this.tired; if (g && !this.guard) this.guardT = 0; this.guard = g; this.guardT += dt; if (W > 1 && can && this.mouse2 && !this.held2) this.special(); if (can && this.mouse0 && !this.sw && !this.guard) this.attack();
-      if (this.sw) { const q = this.sw; if (!can && this.swapT >= 0.6) this.sw = null; else { q.t += dt; if (!q.hit && q.t > q.S.h - 0.09 && !q.snd) { q.snd = true; if (q.n[0] !== 'b' && q.n !== 'd9') sfx(q.n[0] === 'm' ? 'heavy' : 'swipe'); } if (!q.hit && q.t >= q.S.h) { q.hit = true; this.land(q.n); this.onAttack?.(q.n); } if (q.t >= q.S.T * (this.mouse0 && q.n !== 's2' ? 0.86 : 1)) { this.sw = null; this.comboT = 0.5; } } }
+      if (this.sw) { const q = this.sw; if (!can && this.swapT >= 0.6) this.sw = null; else { q.t += dt; if (!q.hit && q.t > q.S.h - 0.09 && !q.snd) { q.snd = true; if (q.n[0] !== 'b' && q.n !== 'd9') sfx({ m: 'heavy', d: 'dague', l: 'estoc' }[q.n[0]] || 'swipe'); } if (!q.hit && q.t >= q.S.h) { q.hit = true; this.land(q.n); this.onAttack?.(q.n); } if (q.t >= q.S.T * (this.mouse0 && q.n !== 's2' ? 0.86 : 1)) { this.sw = null; this.comboT = 0.5; } } }
     } this.held2 = this.mouse2;
     if (this.drink > 0) { this.drink += dt; if (this.drink > 0.75 && !this.drunk) { this.drunk = true; this.gear.pot--; this.heal(this.maxHp * (this.a('ambre') ? 0.9 : 0.55)); sfx('heal'); const c = this.center(); this.fx?.emit(c.x, c.y, c.z, { n: 30, color: 0x7dffa0, speed: 1.5, up: 1.5, size: 0.14, spread: 0.5 }); this.onDrink?.(); } if (this.drink > 1.15) this.drink = 0; }
     this.zoom = lerp(this.zoom, can && W === 0 && this.mouse2 ? 1 : 0, 1 - Math.exp(-dt * 11)); this.recoil = Math.max(0, this.recoil - dt * 5); this.landDip = lerp(this.landDip, 0, 1 - Math.exp(-dt * 9)); this.present(dt, hs);

@@ -75,4 +75,4 @@ npm start       # compile et lance le jeu
 npm run dist    # crée le dossier Valdombre/ avec l’exécutable
 ```
 
-Le jeu utilise [Three.js](https://threejs.org), [Electron](https://www.electronjs.org) et [PeerJS](https://peerjs.com). L’organisation du code et la publication d’une version sont décrites dans [LISEZMOI.md](LISEZMOI.md).
+Le jeu utilise [Three.js](https://threejs.org), [Electron](https://www.electronjs.org) et [PeerJS](https://peerjs.com). Ses bruitages viennent d’enregistrements CC0 d’[OpenGameArt](https://opengameart.org), listés dans [assets/SONS.md](assets/SONS.md). L’organisation du code et la publication d’une version sont décrites dans [LISEZMOI.md](LISEZMOI.md).

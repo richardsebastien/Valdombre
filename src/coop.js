@@ -4,6 +4,7 @@ import { V, Foe, Guardian } from './foes.js';
 import { Reseau } from './net.js';
 import { Allie, F, COULEURS } from './allies.js';
 import { clamp } from './world.js';
+import { sfx } from './audio.js';
 import { version } from '../package.json';
 const MAX = 4, CADENCE = 0.05, CLE = 'valdombre.coop', ARMES = ['s0', 's1', 's2', 'm0', 'm1', 'b0', 'b1', 'arc', 'd0', 'd1', 'd9', 'l0', 'l1', 'mp'], GENRES = ['rodeur', 'sorcier', 'loup', 'brute'];
 const r2 = v => Math.round(v * 100) / 100, num = (v, a = -1e5, b = 1e5, d = 0) => Number.isFinite(v) ? clamp(v, a, b) : d, vec = a => V(num(a?.[0]), num(a?.[1]), num(a?.[2])), t3 = v => [r2(v.x), r2(v.y), r2(v.z)];
@@ -83,7 +84,7 @@ export class Coop {
   // Gestes et pouvoirs des autres joueurs
   voir(m) {
     const p = this.pals.find(q => q.id === m.de), C = this.G.combat; if (!p) return; if (m.k === 'cp') { p.geste(ARMES[m.n]); return; } if (m.k === 'ec') { const l = (m.l || []).slice(0, 8).map(vec); if (l.length > 1) C.eclairVu(l); return; }
-    const q = vec(m.p); if (m.k === 'fl') C.shoot(q, vec(m.d).normalize(), num(m.a, 0, 1), 0, !!(m.b & 1), { vu: true, lance: !!(m.b & 2) }); else if (m.k === 'on') C.waveFx(q, num(m.a, 1, 20), num(m.b, 0, 0xffffff)); else if (m.k === 'no') C.novaVue(q, num(m.a, 1, 20));
+    const q = vec(m.p); if (m.k === 'fl') C.shoot(q, vec(m.d).normalize(), num(m.a, 0, 1), 0, !!(m.b & 1), { vu: true, lance: !!(m.b & 2) }); else if (m.k === 'on') { C.waveFx(q, num(m.a, 1, 20), num(m.b, 0, 0xffffff)); sfx('boom', clamp(1.1 - q.distanceTo(C.player.pos) / 60, 0, 1), q); } else if (m.k === 'no') C.novaVue(q, num(m.a, 1, 20));
   }
   // ---- À chaque image
   tick(dt, cam) { if (!this.on) return; const M = this.G.player; for (const p of this.pals) { p.update(dt, cam); const x = M.pos.x - p.pos.x, z = M.pos.z - p.pos.z, d = Math.hypot(x, z); if (d < 0.85 && Math.abs(M.pos.y - p.pos.y) < 1.5) { if (!p.dead && !M.dead) { const a = d > 0.05 ? Math.atan2(x, z) : this.id * 1.7, q = Math.min(0.85 - d, dt * 4); M.pos.x += Math.sin(a) * q; M.pos.z += Math.cos(a) * q; } if (d < 0.6) p.m.visible = false; } } /* on s'écarte au lieu de se superposer */ if ((this.te += dt) < CADENCE) return; this.te = Math.min(this.te - CADENCE, CADENCE); const G = this.G, s = this.monEtat();

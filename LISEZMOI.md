@@ -24,7 +24,7 @@ Les joueurs qui ont la version 2.1.0 ou plus récente voient la nouvelle version
 | `src/world.js` | relief, biomes, emplacement des lieux |
 | `src/gfx.js` | rendu : ombres, occlusion, eau et reflets, brume, halo, résolution dynamique |
 | `src/render.js`, `src/textures.js` | terrain, ciel, météo ; matières calculées au lancement |
-| `src/flora.js` | arbres, rochers, herbe |
+| `src/flora.js`, `src/plantes.js` | arbres, rochers, herbe ; fleurs, plantes basses et débris du sol |
 | `src/places.js` | constructions et collisions |
 | `src/lieux.js`, `src/carte.js`, `tools/carte.js` | petits lieux, sentiers, lanternes, habitants ; leur emplacement figé et son générateur (`npm run carte`) |
 | `src/quetes.js`, `src/aventure.js` | quêtes secondaires : textes et étapes ; déroulement, camps d'ombres, bénédictions, urnes |
@@ -34,11 +34,12 @@ Les joueurs qui ont la version 2.1.0 ou plus récente voient la nouvelle version
 | `src/foes.js`, `src/entities.js` | ennemis et Gardien ; projectiles, dégâts, butin |
 | `src/sculpt.js`, `src/creatures.js`, `src/vfx.js` | sculpture des modèles, squelettes, effets |
 | `src/tuto.js` | tutoriel |
-| `src/fauna.js`, `src/audio.js`, `src/ui.js` | animaux, son, interface |
+| `src/fauna.js`, `src/audio.js`, `src/ui.js` | animaux, son (bruitages enregistrés, musique générée), interface |
+| `assets/sons.bin`, `tools/sons.js` | banque de bruitages et son générateur (`npm run sons -- <dossier>`) ; provenance dans `assets/SONS.md` |
 | `app/maj.js`, `app/preload.js`, `src/maj.js` | mise à jour intégrée : téléchargement vérifié, installation, retour arrière ; encart du menu |
 | `assets/logo.svg`, `assets/valdombre.ico` | logo ; `tools/dist.js` place l'icône et le nom du jeu dans `Valdombre.exe` |
 | `src/net.js`, `src/coop.js`, `src/allies.js` | coopération : liaison par code, synchronisation, avatars. L'hôte décide des ennemis et du monde ; chaque PC juge les coups reçus par son joueur |
 | `src/main.js` | boucle de jeu, ambiance de combat, progression, sauvegarde |
-| `assets/`, `tools/models.js`, `tools/foliage.js` | modèles et feuillages précalculés, et leurs générateurs |
+| `assets/`, `tools/models.js`, `tools/foliage.js`, `tools/feuillage.js` | modèles et feuillages précalculés, et leurs générateurs |
 
 F3 affiche les images par seconde, F12 les outils de développement.
