@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { LIEUX, SENTIERS } from './carte.js';
 import { SENTIERS2 } from './carte2.js';
+import { version } from '../package.json';
 export { LIEUX, SENTIERS, SENTIERS2 };
 
 export const SEED = 7341;
@@ -165,7 +166,7 @@ export const ANTRES = [{ x: 488, z: 829 }, { x: -810, z: 1225 }, { x: -689, z: -
 export const CHANTIERS = [[[-119.4, 929.1], [-167.6, 912.7], [-174, 962]], [[783.6, 448.1], [832.3, 423.9], [777.5, 398.7]], [[-733.2, -701.6], [-757.2, -752.4], [-780.2, -696.5]]];
 // Nocterive : port, neuf brasiers (trois par région), trois sanctuaires, citadelle
 const noc = (name, x, z, o = {}) => ({ name, x: NOC.x + x, z: NOC.z + z, ...o });
-export const QUAI = { name: 'Quai des Veilleurs', x: 120, z: 1692 }, PORT = noc('Port-Brume', -20, 905), CITADELLE = noc('Citadelle noyée', 0, 0, { R: 31 });
+export const QUAI = { name: 'Quai des Veilleurs', x: 120, z: 1692 }, PORT = noc('Port-Brume', -20, 905), CITADELLE = noc('Citadelle noyée', 0, 0, { R: 31 }), BRISANTS = noc('Les Brisants', -640, 1190, { R: 14 });
 export const BRASIERS = [noc('Brasier des Roseaux', -330, 610, { g: 0 }), noc('Brasier des Lucioles', 330, 860, { g: 0 }), noc('Brasier du Lagon', 40, 440, { g: 0 }), noc('Brasier des Scories', -600, 90, { g: 1 }), noc('Brasier du Cratère', -470, -470, { g: 1 }), noc('Brasier des Orgues', -300, -880, { g: 1 }), noc('Brasier des Spores', 440, -110, { g: 2 }), noc('Brasier des Terrasses', 830, -480, { g: 2 }), noc('Brasier de la Canopée', 390, -760, { g: 2 })];
 export const SANCTUAIRES = [noc('La Nef engloutie', 500, 600, { R: 22 }), noc('Le Haut-Fourneau', -740, -170, { R: 22 }), noc('Le Berceau des Spores', 690, -230, { R: 22 })];
 const sites = [], siteGrid = new Map();
@@ -184,7 +185,7 @@ TOWERS.forEach(s => addSite(s, 9, 9));
 VILLAGES.forEach(s => addSite(s, 30, 7));
 UPDRAFTS.forEach(s => addSite(s, 6, 5));
 addSite(ARENE, 27, 9);
-addSite(PORT, 24, 2.3); BRASIERS.forEach(s => addSite(s, 8, 2.6)); SANCTUAIRES.forEach(s => addSite(s, 25, 3)); addSite(CITADELLE, 46, 9);
+addSite(PORT, 32, 2.3); BRASIERS.forEach(s => addSite(s, 8, 2.6)); SANCTUAIRES.forEach(s => addSite(s, 25, 3)); addSite(CITADELLE, 46, 9);
 
 export function height(x, z) {
   if (x > 4000) return gouffre.sol ? gouffre.sol(x, z) : gouffre.y - 90;
@@ -271,11 +272,18 @@ export function surface(x, y, z, ny, dur) {
 export const MAPN = 1024;
 // Une carte par île : image pour l'écran, hauteurs pour les ombres du relief
 export const cartes = [{ x: 0, z: 0, half: HALF, N: MAPN, canvas: null, tex: null }, { x: NOC.x, z: NOC.z, half: NOC.half, N: 768, canvas: null, tex: null }], baked = cartes[0], carteDe = z => cartes[z < MER ? 1 : 0];
-export async function bake(progress) { let f = 0; const total = cartes.reduce((a, c) => a + c.N * c.N, 0); for (const c of cartes) { await cuire(c, k => progress((f + k * c.N * c.N) / total)); f += c.N * c.N; } }
+// Les cartes calculées sont gardées d'un lancement à l'autre. Leur signature tient compte de la version et du relief lui-même : une île modifiée se recalcule
+const base = (mode, f) => new Promise((ok, ko) => { const q = indexedDB.open('valdombre', 1); q.onupgradeneeded = () => q.result.createObjectStore('cartes'); q.onerror = () => ko(q.error); q.onsuccess = () => { const d = q.result, t = d.transaction('cartes', mode), r = f(t.objectStore('cartes')); t.oncomplete = () => { d.close(); ok(r.result); }; t.onerror = t.onabort = () => { d.close(); ko(t.error); }; }; });
+function signature(M) { let s = 0; const o = new Float64Array(10); for (let i = 0; i < 900; i++) { const a = i * 2.39996, d = M.half * Math.sqrt(i / 900), x = M.x + Math.cos(a) * d, z = M.z + Math.sin(a) * d, h = height(x, z); ground(x, z, h, o); s = (s * 31 + Math.round(h * 50) + Math.round((o[0] + o[1] * 3 + o[2] * 7) * 400)) % 2147483647; } return `${version}|${M.N}|${s}`; }
+function dresser(M, half, px) { const N = M.N, cv = document.createElement('canvas'); cv.width = cv.height = N; cv.getContext('2d').putImageData(new ImageData(px, N, N), 0, 0); M.canvas = cv; const tx = new THREE.DataTexture(half, N, N, THREE.RedFormat, THREE.HalfFloatType); tx.minFilter = tx.magFilter = THREE.LinearFilter; tx.needsUpdate = true; M.tex = tx; }
 async function cuire(M, progress) {
+  const cle = M === baked ? 'ile' : 'nocterive', sg = signature(M); try { const c = await base('readonly', s => s.get(cle)); if (c?.sg === sg && c.half?.length === M.N * M.N && c.px?.length === M.N * M.N * 4) { dresser(M, c.half, c.px); progress(1); return; } } catch { /* pas de mémoire : on calcule */ }
+  const [half, px] = await calculer(M, progress); dresser(M, half, px); base('readwrite', s => s.put({ sg, half, px }, cle)).catch(() => { });
+}
+export async function bake(progress) { let f = 0; const total = cartes.reduce((a, c) => a + c.N * c.N, 0); for (const c of cartes) { await cuire(c, k => progress((f + k * c.N * c.N) / total)); f += c.N * c.N; } }
+async function calculer(M, progress) {
   const N = M.N, X0 = M.x - M.half, Z0 = M.z - M.half, noc = M !== baked, s = (M.half * 2) / N, H = new Float32Array(N * N), o = new Float64Array(10);
-  const cv = document.createElement('canvas'); cv.width = cv.height = N;
-  const cx = cv.getContext('2d'), img = cx.createImageData(N, N), half = new Uint16Array(N * N);
+  const img = new ImageData(N, N), half = new Uint16Array(N * N);
   let t = performance.now();
   for (let j = 0; j < N; j++) {
     for (let i = 0; i < N; i++) {
@@ -298,10 +306,7 @@ async function cuire(M, progress) {
     }
     img.data[k * 4] = r; img.data[k * 4 + 1] = v; img.data[k * 4 + 2] = b; img.data[k * 4 + 3] = 255;
   }
-  cx.putImageData(img, 0, 0);
-  M.canvas = cv;
-  const tx = new THREE.DataTexture(half, N, N, THREE.RedFormat, THREE.HalfFloatType);
-  tx.minFilter = tx.magFilter = THREE.LinearFilter; tx.needsUpdate = true; M.tex = tx;
+  return [half, img.data];
 }
 
 // Texture de bruit répétable : R = valeur, GB = gradient, A = autre bruit

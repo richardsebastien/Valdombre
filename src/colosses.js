@@ -1,7 +1,7 @@
 // Trois colosses parcourent l'île. Paisibles tant qu'on les laisse en paix, ils reviennent un moment après leur chute.
 // Chaque action est une fonction de ses paramètres et du temps : l'hôte envoie l'action, chaque PC la rejoue à l'identique et juge ses propres dégâts.
 import * as THREE from 'three';
-import { height, rng, clamp, lerp, smooth } from './world.js';
+import { height, rng, clamp, lerp, smooth, BRISANTS } from './world.js';
 import { spawnModel, gearMesh, geometry } from './creatures.js';
 import { creatureMat, solidsNear } from './places.js';
 import { cible } from './foes.js';
@@ -12,6 +12,7 @@ export const COLOSSES = [
   { k: 'ormak', nom: 'Ormak, la montagne qui marche', court: 'Ormak', region: 'Prairies du Levant', hp: 8800, c: 0xffb040, rel: 'montagne', mot: 'Brisez les cristaux de ses pattes pour le mettre à genoux, puis frappez son front.', R: [[834, 985], [771, 1131], [726, 1198], [656, 1347], [406, 1291], [377, 1264], [301, 1163], [180, 990], [215, 905], [269, 782], [430, 703], [614, 709], [727, 789], [759, 844]] },
   { k: 'sahr', nom: 'Sahr, le ver des dunes', court: 'Sahr', region: 'Désert de Cendrambre', hp: 8400, c: 0xff9a40, rel: 'mue', mot: 'Fuyez l’ombre qui grandit sous vos pieds. Quand il se dresse, visez sa gueule ouverte.', R: [[1350, 61], [1329, 111], [1212, 257], [1201, 315], [983, 304], [887, 257], [823, 196], [773, 91], [807, -157], [895, -168], [1072, -244], [1128, -218], [1216, -147], [1283, -17]] },
   { k: 'ilvane', nom: 'Ilvane, le vent blanc', court: 'Ilvane', f: 1, region: 'Toundra du Long Silence', hp: 7200, c: 0x8fdcff, rel: 'voile', mot: 'Brisez ses trois cristaux à l’arc pour la faire tomber.', R: [[350, -1227], [301, -1087], [224, -936], [101, -901], [41, -887], [-41, -1053], [-201, -998], [-254, -1231], [-181, -1348], [-158, -1378], [-35, -1483], [148, -1397], [211, -1404], [301, -1273]] },
+  { k: 'morgane', nom: 'Morgane, la bête du large', court: 'Morgane', f: 1, noc: 1, region: 'Les Brisants, au large de Nocterive', hp: 9000, c: 0x5affe0, rel: 'ecaille', mot: 'Attendez qu’elle se dresse, puis tirez un harpon pour l’abattre sur le pont.', R: Array.from({ length: 14 }, (_, i) => [BRISANTS.x + cos(i / 14 * 6.283) * 36, BRISANTS.z + sin(i / 14 * 6.283) * 36]) },
 ];
 const REVIENT = 1800, SRC = 'colosse';
 // Boucle parcourue par un colosse, en mètres
@@ -59,7 +60,7 @@ class Colosse {
     const w = this.w; if (this.tgt?.pos.x > 4000) this.tgt = null; /* parti sous terre : on vise un autre joueur aussitôt */ const P = cible(this, dt), M = w.player; this.t += dt; this.te += dt; this.P = P; this.d = this.pos.distanceTo(M.pos); this.lag = lerp(this.lag, this.hp, 1 - Math.exp(-dt * 4)); const u = this.mat.userData.u; u.uHit.value = max(0, u.uHit.value - dt * 4); u.uPulse.value = lerp(u.uPulse.value, this.alert ? 1.6 + sin(this.t * 3) * 0.3 : 0.7, 1 - Math.exp(-dt * 2));
     if (!this.loin) { const D = P.pos.x > 4000 || P.dead ? 999 : hypot(P.pos.x - this.pos.x, P.pos.z - this.pos.z); if (!this.alert) { this.hold = D < this.prox && P.pos.y < this.pos.y + 12 ? this.hold + dt : 0; if (this.hold > 1.6) { this.alert = true; this.eveil(); this.lache = true; } } else { this.calme = P.pos.x > 4000 ? 9 : D > 120 ? this.calme + dt : 0; /* cible partie sous terre : il renonce aussitôt */ if (this.calme > 4) { this.alert = false; this.hp = this.max; this.regenerer(); this.passer(...this.repos(this.route.proche(this.pos.x, this.pos.z))); } } }
     this.agir(dt, P); for (const c of this.cr) { c.m.visible = c.ok; c.u.uHit.value = max(0, c.u.uHit.value - dt * 4); c.u.uPulse.value = this.alert ? 1.1 + 0.4 * sin(this.t * 5) : 0.5; if (c.ok) { c.m.updateWorldMatrix(true, false); c.p.set(0, 0.6, 0).applyMatrix4(c.m.matrixWorld); } } this.hd.copy(this.cp);
-    for (const m of this.objets) { m.visible = this.d < 1400; m.castShadow = this.d < 170; }
+    for (const m of this.objets) { m.visible = this.d < 1400 && !m.userData.cache; m.castShadow = this.d < 170; }
   }
 }
 
@@ -177,18 +178,66 @@ class Ilvane extends Colosse {
   zones() { const o = this.cr.filter(c => c.ok).map(c => ({ p: c.p, r: 1.35, k: 1.7, c })), ko = this.e === 'ko'; o.push({ p: this.dos, r: 1.8, k: ko ? 2.2 : 0.7 }); const H = this.H, d = this.dir, l = V(d.z, 0, -d.x); for (const k of [-3, 3]) o.push({ p: V(H.x + d.x * k, H.y + d.y * k, H.z + d.z * k), r: 1.6, k: ko ? 1.6 : 0.6 }); for (const k of [-6.4, -3.4, 3.4, 6.4]) o.push({ p: V(H.x + l.x * k, H.y, H.z + l.z * k), r: 1.6, k: ko ? 1.3 : 0.5 }); return o; }
   chute(dt) { if (this.m.position.y > this.pos.y + 1) this.m.position.y -= dt * 7; }
 }
-const CLASSES = [Ormak, Sahr, Ilvane];
+
+// ---------------------------------------------------------------- Morgane : serpent de mer qui tourne autour du récif
+const NM = 17, PASM = 1.75, PLT = 1.15;
+class Morgane extends Colosse {
+  ETATS = ['ronde', 'dresse', 'mord', 'plonge', 'bond', 'ko']; prox = -1; kBase = 0.6;
+  creer() { this.mat = creatureMat({ emis: this.C.c, rim: 0x1a5a6a, scale: 1 }); const M = (n, s = 1) => { const m = this.ajouter(new THREE.Mesh(geometry(n), this.mat)); m.receiveShadow = true; m.scale.setScalar(s); return m; }; this.tete = M('serptete', 1.22); this.mach = new THREE.Mesh(geometry('serpmach'), this.mat); this.mach.position.set(0, -0.34, 0.15); this.mach.castShadow = true; this.tete.add(this.mach); this.l = Array.from({ length: NM }, (_, i) => ({ m: M(i === NM - 1 ? 'serpqueue' : 'serpanneau', (1.12 - max(0, i - 6) * 0.055) * (i ? 1 : 0.96)), p: V() })); this.H = V(); this.dir = V(0, 0, 1); this.trace = []; this.ouv = 0; this.dg = 0; this.r = 2.4; this.sens = 1; }
+  repos(u) { return ['ronde', [u / 36, 1, 34]]; }
+  get dressee() { return (this.e === 'dresse' || this.e === 'mord') && this.te > 0.9; }
+  harponner() { if (this.dressee && !this.dead) { this.hp -= this.max * 0.035; if (this.hp <= 0) { this.w.onColosseMort?.(this); return; } this.passer('ko', [...this.q.slice(0, 4)]); } }
+  debut() { this.z = this.an = 0; this.y0 = this.trace?.length ? this.H.clone() : null; if (this.e === 'dresse') this.dg = 0; if (this.e !== 'ronde' && this.e !== 'plonge') this.say(this.kind, this.e === 'ko' ? 1.3 : 1); if (this.e === 'mord') this.w.mark(V(this.q[2], PLT, this.q[3]), 4.1, 1.55, () => { }, 0x5affe0); if (this.e === 'dresse' || this.e === 'bond') this.gerbe(V(this.q[0], 0, this.q[1]), 0.8); }
+  // Position de la tête d'après l'action et le temps
+  en(t, o = V()) {
+    const q = this.q; if (this.e === 'ronde') { const a = q[0] + t * q[1] * (q[3] || 0.22); return o.set(BRISANTS.x + cos(a) * q[2], sin(a * 5) * 2.2 - 0.7, BRISANTS.z + sin(a) * q[2]); }
+    if (this.e === 'plonge') { const k = clamp(t / q[4], 0, 1), a0 = Math.atan2(q[1] - BRISANTS.z, q[0] - BRISANTS.x), da = ang(Math.atan2(q[3] - BRISANTS.z, q[2] - BRISANTS.x) - a0), R = lerp(hypot(q[0] - BRISANTS.x, q[1] - BRISANTS.z), hypot(q[2] - BRISANTS.x, q[3] - BRISANTS.z), k), a = a0 + da * k; return o.set(BRISANTS.x + cos(a) * R, -4.5, BRISANTS.z + sin(a) * R); }
+    if (this.e === 'bond') { const k = clamp(t / 2.7, 0, 1.2); return o.set(lerp(q[0], q[2], k), -4 + 16.5 * sin(min(k, 1.15) * PI) - max(0, k - 1) * 10, lerp(q[1], q[3], k)); }
+    const A = Math.atan2(q[2] - q[0], q[3] - q[1]), D = hypot(q[2] - q[0], q[3] - q[1]); if (this.e === 'ko') { const k = smooth(0, 0.8, t) * smooth(8.2, 7.2, t), L = lerp(2, min(D, 9.5), k); return o.set(q[0] + sin(A) * L, lerp(t < 4 ? 8.5 : -6, PLT + 0.95, k), q[1] + cos(A) * L); }
+    if (this.e === 'mord') { const pr = smooth(0, 1.1, t), f = smooth(1.42, 1.68, t) * (1 - smooth(3.3, 4.1, t)), b = smooth(3.9, 4.8, t); return o.set(q[0] + sin(A) * lerp(-1.5 * pr, D, f), lerp(lerp(7.5, 10.5, pr), PLT + 1.05, f) - 15 * b, q[1] + cos(A) * lerp(-1.5 * pr, D, f)); }
+    const k = smooth(0, 1.2, t) * smooth(this.duree, this.duree - 1.1, t), s = sin(this.t * 1.1) * 1.3; return o.set(q[0] + sin(A) * 2.6 * k + cos(A) * s, -7 + 15.2 * k + sin(this.t * 1.7) * 0.5, q[1] + cos(A) * 2.6 * k - sin(A) * s);
+  }
+  get duree() { return 7.6; }
+  bord(a, R = 18.5) { return [BRISANTS.x + cos(a) * R, BRISANTS.z + sin(a) * R]; }
+  suite(P) {
+    const h = this.H, p = P.pos, a = Math.atan2(h.z - BRISANTS.z, h.x - BRISANTS.x), ap = Math.atan2(p.z - BRISANTS.z, p.x - BRISANTS.x); if (!this.alert) return ['ronde', [a, this.sens, 34]]; this.lache = false; const eau = p.y < 0.5 || hypot(p.x - BRISANTS.x, p.z - BRISANTS.z) > 16;
+    if (this.e === 'ronde' || this.e === 'ko' || this.e === 'mord' && random() < 0.4) { const c = ap + (random() - 0.5) * 1.6, [x, z] = this.bord(c); this.apres = random() < (this.hp < this.max * 0.6 ? 0.42 : 0.28) && this.e !== 'ko' ? 'bond' : 'dresse'; return ['plonge', [h.x, h.z, x, z, clamp(hypot(x - h.x, z - h.z) / 15, 1, 3)]]; }
+    if (this.e === 'plonge') { const q = this.q; if (this.apres === 'bond') { const d = Math.atan2(p.z - q[3], p.x - q[2]); return ['bond', [q[2], q[3], q[2] + cos(d) * 37, q[3] + sin(d) * 37, random() * 1e4 | 0]]; } return ['dresse', [q[2], q[3], p.x, p.z, random() * 1e4 | 0]]; }
+    if (this.e === 'dresse' && !eau) return ['mord', [this.q[0], this.q[1], p.x + (P.vel?.x || 0) * 0.35, p.z + (P.vel?.z || 0) * 0.35]]; this.sens = random() < 0.5 ? 1 : -1; return ['ronde', [a, this.sens, 27, 0.4]];
+  }
+  sub(d, z) { if (z?.g && this.e === 'dresse') { this.dg += d; if (this.dg > this.max * 0.12) this.passer('ko', [...this.q.slice(0, 4)]); } }
+  gerbe(p, k) { this.w.fx.emit(p.x, 0.4, p.z, { n: 100 * k | 0, color: 0xc8e8f0, speed: 8, up: 11, size: 0.75, life: 1.4, grav: 13, spread: 1.8 }); this.w.fx.emit(p.x, 0.3, p.z, { n: 40 * k | 0, color: 0x9ad0dc, speed: 10, up: 3, size: 1.1, life: 1, grav: 8, spread: 2 }); this.say('splash', 1.2 * k, p); this.w.shake(clamp(0.6 - this.d / 90, 0, 0.5) * k); }
+  agir(dt, P) {
+    const w = this.w, e = this.e, t = this.te, M = w.player, H = this.H, o = H.clone(); this.en(t, H); if (this.y0) { const k = smooth(0, 0.7, t); if (e === 'ronde' || e === 'ko' || e === 'mord') H.lerpVectors(this.y0, H, k); else H.y = lerp(this.y0.y, H.y, k); } if (!this.trace.length) for (let i = 0; i < 90; i++) this.trace.push(e === 'ronde' ? this.en(t - i * 0.12) : V(H.x, H.y - i * 0.5, H.z)); const dst = o.distanceTo(H); if (dst > 0.001 && dst < 8) this.dir.lerp(V().subVectors(H, o).normalize(), 1 - Math.exp(-dt * 9)).normalize();
+    if (this.trace[0].distanceTo(H) > 0.35) { this.trace.unshift(H.clone()); if (this.trace.length > 150) this.trace.pop(); } const debout = e === 'dresse' || e === 'mord' || e === 'ko', Q = this.q, but = this.vise ??= V();
+    if (debout) { but.set(Q[2], PLT + 1, Q[3]); if (e === 'dresse' && !P.dead) but.lerp(V(P.pos.x, P.pos.y + 1, P.pos.z), clamp(t * 0.8, 0, 1)); const f = V().subVectors(but, H); if (e === 'ko' || e === 'mord' && t > 1.6) f.set(Q[2] - Q[0], -0.04 * hypot(Q[2] - Q[0], Q[3] - Q[1]), Q[3] - Q[1]); f.normalize(); this.dir.lerp(f, 1 - Math.exp(-dt * (e === 'mord' ? 9 : 5))).normalize(); }
+    this.tete.position.copy(H); this.tete.lookAt(H.x + this.dir.x, H.y + this.dir.y, H.z + this.dir.z);
+    let i = 0, acc = 0, a = H; for (let n = 0; n < NM; n++) { const s = (n + 1) * PASM + 0.25, g = this.l[n], c = this.tmp ??= V(); if (debout) { const k = min(1, s / 19), kk = smooth(0, 1, k); c.copy(H).addScaledVector(this.dir, -s * (1 - k) * 0.95); c.x = lerp(c.x, Q[0], kk); c.z = lerp(c.z, Q[1], kk); c.y = lerp(c.y, -9, kk) + (e === 'ko' ? 0 : sin(k * PI) * 1.6); if (e === 'ko') { const R = hypot(c.x - BRISANTS.x, c.z - BRISANTS.z); c.y = R < 15 ? PLT + 0.75 : max(c.y, PLT + 0.75 - (R - 15) * 1.6); } } else { while (i < this.trace.length - 1 && acc + a.distanceTo(this.trace[i]) < s) { acc += a.distanceTo(this.trace[i]); a = this.trace[i++]; } const b = this.trace[min(i, this.trace.length - 1)], l = a.distanceTo(b) || 1; c.lerpVectors(a, b, clamp((s - acc) / l, 0, 1)); } g.p.lengthSq() ? g.p.lerp(c, 1 - Math.exp(-dt * (debout ? 8 : 26))) : g.p.copy(c); }
+    for (let n = 0; n < NM; n++) { const p = this.l[n].p, av = n ? this.l[n - 1].p : H, m = this.l[n].m; m.position.copy(p); m.lookAt(av); m.userData.cache = p.y < -3.2; /* sous l'eau noire, rien à dessiner */ }
+    this.ouv = lerp(this.ouv, e === 'dresse' ? 0.5 + 0.25 * sin(this.t * 3) : e === 'mord' ? (t < 1.62 ? 1.05 : 0.15) : e === 'ko' ? 0.45 : 0.08, 1 - Math.exp(-dt * 11)); this.mach.rotation.x = this.ouv * 0.72; this.pos.set(H.x, 0, H.z); this.cp.copy(H).addScaledVector(this.dir, 1.5); this.yaw = Math.atan2(this.dir.x, this.dir.z);
+    // écume là où le corps perce la surface
+    if (this.d < 190) for (let n = -1; n < NM; n += 2) { const p = n < 0 ? H : this.l[n].p; if (abs(p.y) < 1.5 && random() < dt * (dst > 0.02 ? 15 : 4)) w.fx.emit(p.x, 0.15, p.z, { n: 3, color: 0xb8dce6, speed: 2.4, up: 2, size: 0.5, life: 0.9, spread: 1, grav: 6 }); }
+    if (e === 'dresse') { const bas = this.hp < this.max * 0.5, N = bas ? 5 : 4, T = [1.8, 2.9, 4, 5.1, 6]; if (this.z < N && t > T[this.z]) { const k = this.z++; this.say('orb', 1); if (bas && k % 2) { const r = rng(Q[4] + k * 7 + 1); for (let n = 0; n < 6; n++) { const A = r() * 6.283, d = Math.sqrt(r()) * 12, p = V(n ? BRISANTS.x + cos(A) * d : P.pos.x, PLT, n ? BRISANTS.z + sin(A) * d : P.pos.z); w.mark(p, 2.5, 1.15, () => { w.blast(p, 2.6, 18 * this.degats, 0x7af0ff); w.bolts.add(V(p.x, 26, p.z), p, 0x9af4ff, 0.14, 0.35, 0.09); }, 0x5affe0); } } else for (let n = -2; n <= 2; n++) { const c = P.pos.clone(), A = n * 0.2, x = c.x - H.x, z = c.z - H.z; c.set(H.x + x * cos(A) - z * sin(A), c.y + 0.6, H.z + x * sin(A) + z * cos(A)); w.orb(this.cp.clone(), c, 17, 14 * this.degats, { t: 'givre', c: 0x5affe0 }); } } }
+    if (e === 'mord' && t > 1.62 && !this.z) { this.z = 1; const p = V(Q[2], PLT, Q[3]); this.say('thud', 1.4, p); this.say('griffe', 1, p); w.shake(clamp(0.9 - this.d / 50, 0, 0.8)); w.fx.emit(p.x, PLT + 0.3, p.z, { n: 50, color: 0xb89a70, speed: 7, up: 4, size: 0.5, life: 0.9, grav: 10 }); if (this.frapper(p, 3.6, 36, 3.4)) { M.vel.y = 8; M.vel.x += this.dir.x * 11; M.vel.z += this.dir.z * 11; M.ground = false; } if (this.hp < this.max * 0.6) w.wave(p.clone(), 13, 15 * this.degats, 0x5affe0); }
+    if (e === 'bond') { const k = t / 2.7, r = rng(Q[4] + 5); for (let n = 0; n < 9; n++) { const u = 0.22 + n * 0.07, x = lerp(Q[0], Q[2], u) + (r() - 0.5) * 7, z = lerp(Q[1], Q[3], u) + (r() - 0.5) * 7; if (n === this.z && k > u - 0.05) { this.z++; if (hypot(x - BRISANTS.x, z - BRISANTS.z) < 13.5) { const p = V(x, PLT, z); w.mark(p, 2.7, 0.95, () => { w.blast(p, 2.8, 17 * this.degats, 0x8adcf0); }, 0x5affe0); } } } if (k > 0.62 && !this.an) { this.an = 1; w.mark(V(BRISANTS.x, PLT, BRISANTS.z), 3.2, 1.05, () => { }, 0x5affe0); } if (k > 0.98 && this.k !== 2) { this.k = 2; this.gerbe(V(Q[2], 0, Q[3]), 1.2); w.wave(V(BRISANTS.x, PLT, BRISANTS.z), 15, 13 * this.degats, 0x5affe0); } if (!this.k && M.center().distanceTo(H) < 2.6 && M.hurt(24 * this.degats, H) === true) this.k = 1; }
+    if (e === 'ko') { if (t > 0.75 && !this.z) { this.z = 1; this.say('pas_colosse', 1.4); this.gerbe(V(Q[0], 0, Q[1]), 1); w.shake(clamp(1 - this.d / 60, 0, 0.9)); } for (const p of [this.cp, H, ...this.l.slice(0, 4).map(g => g.p)]) if (p.y > 0) this.repousser(p.x, p.y - 1.5, p.y + 1.2, p.z, 1.35); }
+    if (!this.loin) { const fin = e === 'ronde' ? this.alert && (this.lache || t > 3.2) : e === 'plonge' ? t > Q[4] : e === 'bond' ? t > 3.2 : e === 'mord' ? t > 4.8 : e === 'ko' ? t > 8.2 : t > this.duree; if (fin) this.passer(...this.suite(P)); else if (e === 'ronde' && t > 900) this.passer('ronde', [Math.atan2(H.z - BRISANTS.z, H.x - BRISANTS.x), 1, 34]); }
+  }
+  zones() { const o = [], ko = this.e === 'ko', h = p => p.y > -0.7; if (h(this.H)) o.push({ p: this.cp, r: 1.5, k: ko ? 2.3 : this.e === 'dresse' || this.e === 'mord' ? 1.7 : 1.1, g: true }, { p: this.H, r: 1.5, k: ko ? 1.9 : 1 }); for (const g of this.l) if (h(g.p)) o.push({ p: g.p, r: 1.5, k: ko ? 1.5 : 0.7 }); return o; }
+  chute(dt) { for (const g of [this.tete, ...this.l.map(q => q.m)]) g.position.y -= dt * 1.6; }
+}
+const CLASSES = [Ormak, Sahr, Ilvane, Morgane];
 export const naitreColosse = (w, k, o) => { const n = COLOSSES.findIndex(c => c.k === k); return n < 0 ? null : new CLASSES[n](w, n, o); };
 
 // ---------------------------------------------------------------- Vie des colosses : naissance, retour, repères
 export class Colosses {
-  constructor(G) { this.G = G; this.t = [0, 0, 0]; this.att = 0; }
-  charger(l) { this.t = [0, 1, 2].map(i => clamp(+l?.[i] || 0, 0, this.G.elapsed())); this.att = 0; }
+  constructor(G) { this.G = G; this.t = COLOSSES.map(() => 0); this.att = 0; }
+  charger(l) { this.t = COLOSSES.map((_, i) => clamp(+l?.[i] || 0, 0, this.G.elapsed())); this.att = 0; }
   monde() { return this.t.map(Math.round); }
   trouver(i) { return this.G.combat.enemies.find(e => e.colosse && e.n === i && !e.dead); }
-  tick(dt) { if ((this.att -= dt) > 0 || !this.G.maitre() || this.G.tuto()) return; this.att = 1; const T = this.G.elapsed(); for (let i = 0; i < 3; i++) { if (this.trouver(i)) continue; if (this.t[i] && T - this.t[i] < REVIENT) continue; this.t[i] = 0; const C = this.G.combat, e = naitreColosse(C, COLOSSES[i].k); C.inscrire(e, {}); } }
+  tick(dt) { if ((this.att -= dt) > 0 || !this.G.maitre() || this.G.tuto()) return; this.att = 1; const T = this.G.elapsed(); for (let i = 0; i < COLOSSES.length; i++) { if (this.trouver(i) || COLOSSES[i].noc && !this.G.noc()) continue; if (this.t[i] && T - this.t[i] < REVIENT) continue; this.t[i] = 0; const C = this.G.combat, e = naitreColosse(C, COLOSSES[i].k); C.inscrire(e, {}); } }
   mort(i) { this.t[i] = max(1, this.G.elapsed()); this.trouver(i)?.mourir(); }
   get combat() { return this.G.combat.enemies.find(e => e.colosse && e.alert && !e.dead && (e.d < 70 || e.d < 150 && ((e.loin ? e.tid : e.tgt?.id ?? 0) === (this.G.combat.player.id || 0) || performance.now() - (e.moiT ?? -1e9) < 15000))); /* musique et orage pour ceux qui se battent, pas pour les passants */ }
-  marques(max) { return [0, 1, 2].map(i => this.trouver(i)).filter(Boolean).map(e => ({ t: 'colosse', x: e.pos.x, z: e.pos.z, c: e.alert ? '#ff6a4a' : '#ffcf7a', max, nom: e.C.court })); }
+  marques(max, noc = 0) { return COLOSSES.map((c, i) => (c.noc || 0) === noc && this.trouver(i)).filter(Boolean).map(e => ({ t: 'colosse', x: e.pos.x, z: e.pos.z, c: e.alert ? '#ff6a4a' : '#ffcf7a', max, nom: e.C.court })); }
   liste() { const T = this.G.elapsed(); return COLOSSES.map((c, i) => ({ ...c, la: !!this.trouver(i), reste: this.t[i] ? Math.ceil(max(0, REVIENT - (T - this.t[i])) / 60) : 0 })); }
 }

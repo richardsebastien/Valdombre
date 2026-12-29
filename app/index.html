@@ -6,18 +6,18 @@
  <div id="quest"><b id="obj"></b><span id="objs"></span><div id="q2" hidden><b id="q2t"></b><span id="q2s"></span></div></div>
  <div id="cross"><i></i><i></i><i></i><i></i><em></em></div><div id="hit"></div>
  <div id="vitals"><div class="bar" id="hpb"><div id="hpf"></div><span id="hpn"></span></div><div class="bar" id="stb"><div id="stf"></div></div></div>
- <div id="ben" hidden></div><div id="fiole" hidden><kbd>B</kbd><span id="fiolet"></span></div><div id="gains"></div><div id="peche" hidden><b id="pet"></b><div class="pj"><i id="pea"></i></div><div class="pj fil"><i id="pef"></i></div><span id="pes"></span></div>
+ <div id="ben" hidden></div><div id="fiole" hidden><kbd data-a="elixir" data-b="14">B</kbd><span id="fiolet"></span></div><div id="gains"></div><div id="peche" hidden><b id="pet"></b><div class="pj"><i id="pea"></i></div><div class="pj fil"><i id="pef"></i></div><span id="pes"></span></div>
  <div id="loot"><span class="r" style="--c:#ffc861" title="Éclats"><i></i><b id="shards"></b></span><span class="r" style="--c:#8fc4ff" title="Fer noir"><i></i><b id="rfer"></b></span><span class="r" style="--c:#b48aff" title="Essence"><i></i><b id="ress"></b></span><span class="r" style="--c:#ff6ad0" title="Gemmes"><i></i><b id="rgem"></b></span></div>
  <canvas id="mini" width="236" height="236"></canvas><div id="reperes"></div><div id="arms"></div><div id="dmg"></div><div id="arh"><b id="arv"></b><span id="ars"></span><em id="arc"></em><small id="arn"></small><small id="arr"></small></div><div id="noms"></div><div id="equipe"></div><div id="tuto"><small id="tun"></small><b id="tut"></b><span id="tus"></span><div id="tup"><i></i></div><em><kbd>T</kbd> Passer le tutoriel</em></div>
- <div id="prompt"><kbd>E</kbd><span id="ptext"></span></div>
+ <div id="prompt"><kbd data-a="agir" data-b="2">E</kbd><span id="ptext"></span></div>
  <div id="boss"><b id="bossn"></b><div><div id="bossf"></div></div></div>
 </div>
 <div id="fondu" hidden><b id="fot"></b><span id="fos"></span></div>
 <div id="area"></div><div id="toast"></div>
-<div id="map" class="screen"><canvas id="mapc" width="1200" height="1200"></canvas><p id="mapt">Cliquez sur un camp découvert ou une auberge pour vous y rendre. <span>Cliquez ailleurs, ou clic droit n’importe où, pour poser un repère visible de loin.</span> <kbd>M</kbd> pour fermer.</p></div>
-<div id="forge" class="screen"><div class="fg"><header><h2>Forge</h2><div id="fres"></div></header><div id="ftabs" class="tabs"></div><div id="fcards"></div><p><kbd>E</kbd> ou <kbd>Échap</kbd> pour fermer. Fer noir : filons bleutés. Essence : ennemis vaincus. Gemmes : coffres, phares, capitaines et la Faille.</p></div></div>
-<div id="atelier" class="screen"><div class="fg"><header><h2 id="att"></h2><div id="atr"></div></header><div id="attabs" class="tabs"></div><div id="atbox"></div><p><kbd>E</kbd> ou <kbd>Échap</kbd> pour fermer.</p></div></div>
-<div id="journal" class="screen"><div class="fg"><header><h2>Journal</h2></header><div id="jtabs" class="tabs"></div><div id="jbox"></div><p><kbd>J</kbd> ou <kbd>Échap</kbd> pour fermer.</p></div></div>
+<div id="map" class="screen"><canvas id="mapc" width="1200" height="1200"></canvas><p id="mapt">Cliquez sur un camp découvert ou une auberge pour vous y rendre. <span>Cliquez ailleurs, ou clic droit n’importe où, pour poser un repère visible de loin.</span> <kbd data-a="carte" data-b="1">M</kbd> pour fermer.</p></div>
+<div id="forge" class="screen"><div class="fg"><header><h2>Forge</h2><div id="fres"></div></header><div id="ftabs" class="tabs"></div><div id="fcards"></div><p><kbd data-a="agir" data-b="2">E</kbd> ou <kbd data-a="echap" data-b="1">Échap</kbd> pour fermer. Fer noir : filons bleutés. Essence : ennemis vaincus. Gemmes : coffres, phares, capitaines et la Faille.</p></div></div>
+<div id="atelier" class="screen"><div class="fg"><header><h2 id="att"></h2><div id="atr"></div></header><div id="attabs" class="tabs"></div><div id="atbox"></div><p><kbd data-a="agir" data-b="2">E</kbd> ou <kbd data-a="echap" data-b="1">Échap</kbd> pour fermer.</p></div></div>
+<div id="journal" class="screen"><div class="fg"><header><h2>Journal</h2></header><div id="jtabs" class="tabs"></div><div id="jbox"></div><p><kbd data-a="journal" data-b="1">J</kbd> ou <kbd data-a="echap" data-b="1">Échap</kbd> pour fermer.</p></div></div>
 <div id="dial" class="screen"><div class="dl"><h2 id="dln"></h2><small id="dlr"></small><p id="dlt"></p><div id="dlb" class="lig"></div></div></div>
 <div id="defi" class="screen"><div class="dp"><h2 id="dtitre"></h2><div id="dbox"></div></div></div>
 <div id="choix" class="screen"><div class="dp large2"><h2 id="cht"></h2><div id="chb"></div></div></div>
@@ -25,7 +25,7 @@
 <div id="menu" class="screen on"><div class="col">
  <h1>Valdombre</h1><p id="tag">Cinq phares éteints, une île sans aube.</p>
  <div id="load"><div id="loadf"></div></div>
- <nav id="nav" hidden><button id="cont">Continuer</button><button id="plus2" hidden>Nouvelle partie +</button><button id="jour" hidden>Journal</button><button id="new">Nouvelle partie</button><button id="parties">Mes parties</button><button id="multi">Jouer à plusieurs</button><button id="opt">Options</button><button id="help">Commandes</button><button id="notes">Nouveautés</button><button id="accueil" hidden>Menu principal</button><button id="quit">Quitter</button></nav>
+ <nav id="nav" hidden><button id="cont">Continuer</button><button id="plus2" hidden>Nouvelle partie +</button><button id="jour" hidden>Journal</button><button id="new">Nouvelle partie</button><button id="parties">Mes parties</button><button id="multi">Jouer à plusieurs</button><button id="opt">Options</button><button id="bphoto" hidden>Mode photo</button><button id="help">Commandes</button><button id="notes">Nouveautés</button><button id="accueil" hidden>Menu principal</button><button id="quit">Quitter</button></nav>
  <div id="maj" hidden><b id="majt"></b><span id="majs"></span><div id="majb" hidden><i id="majf"></i></div><button id="majo"></button></div><small id="ver"></small></div>
  <section id="coopp" class="panel" hidden><h2>À plusieurs</h2>
   <div id="chors"><p>Explorez l’île en coopération, jusqu’à 4 joueurs. Cette partie a sa propre sauvegarde, à part du solo.</p>
@@ -37,18 +37,36 @@
   <div id="cen" hidden><p>Code de la partie</p><div class="lig"><b id="ccode"></b><button id="ccopier" class="plein">Copier le code</button></div><ul id="cliste"></ul><small>Le jeu continue pendant que ce menu est ouvert.</small><div class="lig"><button id="cquitter" class="plein">Quitter la partie à plusieurs</button></div></div>
   <p id="cmsg" role="status"></p></section>
  <section id="optp" class="panel" hidden><h2>Options</h2>
+  <details open><summary>Image</summary>
   <label>Qualité graphique<select id="q"><option value="0">Basse</option><option value="1">Moyenne</option><option value="2">Haute</option><option value="3">Ultra</option></select></label>
   <label>Résolution de rendu<select id="res"><option value="0">Celle de l’écran</option><option value="1080">1080p</option><option value="1440">1440p</option><option value="2160">4K</option></select></label>
   <label>Garantir 60 images/s<input id="dyn" type="checkbox"></label><small>Si une scène devient trop lourde, la finesse de rendu baisse un instant au lieu de saccader.</small>
-  <label>Champ de vision <output id="fovo"></output><input id="fov" type="range" min="60" max="100"></label>
+  <label>Champ de vision <output id="fovo"></output><input id="fov" type="range" min="60" max="100"></label></details>
+  <details open><summary>Partie</summary>
+  <label>Difficulté<select id="diff"><option value="0">Récit</option><option value="1">Normale</option><option value="2">Difficile</option><option value="3">Cauchemar</option></select></label><small id="difft"></small></details>
+  <details><summary>Son</summary>
+  <label>Volume général <output id="volo"></output><input id="vol" type="range" min="0" max="1" step="0.05"></label>
+  <label>Musique <output id="musio"></output><input id="musi" type="range" min="0" max="1" step="0.05"></label>
+  <label>Ambiances <output id="ambio"></output><input id="ambi" type="range" min="0" max="1" step="0.05"></label></details>
+  <details><summary>Souris et manette</summary>
   <label>Sensibilité de la souris <output id="senso"></output><input id="sens" type="range" min="0.3" max="2.5" step="0.1"></label>
-  <label>Volume <output id="volo"></output><input id="vol" type="range" min="0" max="1" step="0.05"></label></section>
+  <label>Sensibilité de la manette <output id="sensmo"></output><input id="sensm" type="range" min="0.3" max="2.5" step="0.1"></label>
+  <label>Inverser l’axe vertical de la manette<input id="inv" type="checkbox"></label>
+  <label>Vibrations de la manette<input id="vibre" type="checkbox"></label>
+  <label>Courir : appuyer une fois au lieu de maintenir<input id="bascule" type="checkbox"></label></details>
+  <details><summary>Accessibilité</summary>
+  <label>Taille des textes<select id="txt"><option value="1">Normale</option><option value="1.15">Grande</option><option value="1.3">Très grande</option><option value="1.5">Maximale</option></select></label>
+  <label>Couleurs pour daltoniens<input id="dal" type="checkbox"></label><small>Rouge et vert deviennent orange et bleu sur la carte, la boussole et l’interface.</small>
+  <label>Secousses de l’écran <output id="seco"></output><input id="sec" type="range" min="0" max="1" step="0.1"></label>
+  <label>Éclairs et flashs <output id="eclo"></output><input id="ecl" type="range" min="0" max="1" step="0.1"></label></details></section>
  <section id="partp" class="panel" hidden><h2>Mes parties</h2><p id="partm" role="status"></p><div id="partl"></div></section>
  <section id="notesp" class="panel" hidden><h2>Nouveautés</h2><div id="notesl"></div></section>
- <section id="helpp" class="panel" hidden><h2>Commandes</h2><dl>
-  <dt>ZQSD / WASD</dt><dd>Se déplacer</dd><dt>Maj</dt><dd>Courir</dd><dt>Espace</dt><dd>Sauter ; maintenir en l’air pour planer</dd><dt>Ctrl ou C</dt><dd>Esquiver</dd><dt>Clic gauche</dt><dd>Attaquer ; maintenir pour bander l’arc</dd><dt>Clic droit</dt><dd>Viser, se garder ou pouvoir de l’arme</dd><dt>V ou clic molette</dt><dd>Coup de poing : interrompt et repousse</dd><dt>1 à 6, molette</dt><dd>Changer d’arme</dd><dt>R</dt><dd>Boire une potion</dd><dt>B</dt><dd>Boire l’élixir emporté</dd><dt>X</dt><dd>Grappin de ronce, une fois trouvé</dd><dt>E</dt><dd>Parler, cueillir, pêcher, miner, forger, cuisiner</dd><dt>F</dt><dd>Lanterne</dd><dt>M</dt><dd>Carte, voyage rapide et repères</dd><dt>G</dt><dd>Marquer l’endroit visé ; encore G pour effacer</dd><dt>N</dt><dd>Mini-carte : proche, large, masquée</dd><dt>J</dt><dd>Journal : quêtes, contrats, donjons, villages, carnet de pêche, armes enchantées, reliques, succès</dd><dt>F11</dt><dd>Plein écran</dd><dt>Échap</dt><dd>Pause</dd></dl></section>
+ <section id="helpp" class="panel" hidden><h2>Commandes</h2><p>Cliquez sur une touche pour la changer. La manette se branche à tout moment.</p><div id="touchesl"></div><dl>
+  <dt>1 à 6, molette</dt><dd>Changer d’arme (<kbd>LB</kbd> et <kbd>RB</kbd> à la manette)</dd><dt>F11</dt><dd>Plein écran</dd><dt>Échap</dt><dd>Pause (<kbd>Menu</kbd> à la manette)</dd></dl></section>
 </div>
 <div id="dead" class="screen"><h2>L’ombre vous emporte</h2><p id="deadt"></p><button id="retry">Se réveiller au dernier camp</button></div>
 <div id="end" class="screen"><h2>L’aube revient</h2><p id="endt"></p><button id="plus" hidden>Nouvelle partie + : garder son équipement et affronter une ombre plus forte</button><button id="endb">Continuer à explorer</button></div>
+<div id="curseur"></div>
+<div id="photo" hidden><div id="phb"><span>Heure <b id="phh"></b><i>← →</i></span><span>Lumière <b id="phe"></b><i>↑ ↓</i></span><span>Champ <b id="phc"></b><i>molette</i></span><span>Filtre <b id="phf"></b><i data-a="lampe" data-b="3"></i></span><span>Pose <b id="php"></b><i data-a="agir" data-b="2"></i></span><span>Prendre la photo<i data-a="attaquer" data-b="0"></i></span><span>Masquer l’aide<i>H</i></span><span>Quitter<i data-a="echap" data-b="1"></i></span></div><p id="phm" role="status"></p></div>
 <div id="fps"></div>
 <script src="game.js"></script></body></html>

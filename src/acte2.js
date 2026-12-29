@@ -1,13 +1,16 @@
 // Acte II : le bateau, Nocterive, ses brasiers, ses trois sceaux et la Reine Éteinte.
 // L'état est commun à la partie : bat (bateau réparé), br (brasiers, un bit chacun), sc (sceaux brisés), fin. L'hôte fait foi pour les ennemis.
 import * as THREE from 'three';
-import { height, NOC, MER, PORT, QUAI, BRASIERS, SANCTUAIRES, CITADELLE, VOLCAN, biomes, rng, clamp, lerp, smooth, nearSite } from './world.js';
+import { height, NOC, MER, PORT, QUAI, BRASIERS, SANCTUAIRES, CITADELLE, BRISANTS, VOLCAN, biomes, rng, clamp, lerp, smooth, nearSite } from './world.js';
 import { Builder, solidBox, solidCyl, beamMat, glowLit } from './places.js';
 import { glowBall } from './vfx.js';
 import { paint, merge, attr } from './geo.js';
 import { shared, SOFT, softU, soft } from './gfx.js';
 import { Pnj } from './lieux.js';
 import { sfx } from './audio.js';
+import { Port } from './port.js';
+import { Brisants } from './brisants.js';
+import { Fragments } from './fragments.js';
 const { sin, cos, PI, hypot, max, min, floor, random, abs } = Math, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), K = (g, k) => attr(g, 'kind', 1, [k]), B1 = 0x4a3a2c, B2 = 0x7a6248, P1 = 0x3c3e48, P2 = 0x6a7080, FER = 0x3a3c42;
 const bit = (n, i) => !!(n >> i & 1);
 export const REPARER = { bois: 20, pierre: 5, fer: 12 };
@@ -22,7 +25,7 @@ export const REINE = { k: 'reine', nom: 'La Reine Éteinte', scale: 1.25, hp: 8.
 export const POUVOIRS2 = ['La lampe de Gobe-Lune', 'Le cœur de fonte', 'La spore légère'];
 
 // ---------------------------------------------------------------- Bateau : coque galbée, voile, lanterne de proue
-function bateau(mat) {
+export function bateau(mat) {
   const L = 9.4, N = 26, M = 11, pos = [], ix = [], w = t => 1.55 * Math.pow(sin(PI * clamp(t * 0.93 + 0.05, 0, 1)), 0.62), q = t => 0.95 + 0.42 * (t * 2 - 1) ** 4 + (t > 0.5 ? (t - 0.5) * 0.3 : 0);
   for (const e of [1, 0.93]) for (let i = 0; i <= N; i++) for (let j = 0; j <= M; j++) { const t = i / N, a = (j / M - 0.5) * PI, x = sin(a) * w(t) * e, y = -0.55 + (1 - cos(a)) * (q(t) + 0.55) * 1 + (e < 1 ? 0.06 : 0); pos.push(x, y, (t - 0.5) * L * (e < 1 ? 0.985 : 1)); }
   const R = M + 1, S = (N + 1) * R; for (let e = 0; e < 2; e++) for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = e * S + i * R + j; e ? ix.push(a, a + 1, a + R, a + 1, a + R + 1, a + R) : ix.push(a, a + R, a + 1, a + 1, a + R, a + R + 1); } for (let i = 0; i < N; i++) for (const j of [0, M]) { const a = i * R + j, b = a + S; ix.push(a, a + R, b, b, a + R, b + R); }
@@ -36,7 +39,7 @@ const laveMat = () => new THREE.ShaderMaterial({ uniforms: { time: shared.time, 
 
 export class Acte2 {
   constructor(G) { // G : { scene, places, combat, ui, player, ev, maitre, vivants, acte1, cycle, danger, prime, camera, fondu }
-    this.G = G; this.e = { bat: 0, br: 0, sc: 0, fin: 0 }; this.on = new Set(); this.vide = new Set(); this.boss = null; this.voy = null; this.t = 0; G.player.mou = (x, z) => z < MER && this.ressorts.some(o => abs(o.x - x) < 2.4 && hypot(o.x - x, o.z - z) < 2.4); this.feux = []; this.bat(); this.gens(); this.dg = 0; this.res = 0; this.rebond = 0;
+    this.G = G; this.e = { bat: 0, br: 0, sc: 0, fin: 0, po: 0, fr: 0 }; this.on = new Set(); this.vide = new Set(); this.boss = null; this.voy = null; this.t = 0; G.player.mou = (x, z) => z < MER && this.ressorts.some(o => abs(o.x - x) < 2.4 && hypot(o.x - x, o.z - z) < 2.4); this.feux = []; this.bat(); this.gens(); this.port = new Port({ scene: this.noc, places: G.places, flamme: G.places.flamme, mats: G.mats }); this.bris = new Brisants({ scene: this.noc, places: G.places, combat: G.combat, ui: G.ui, player: G.player, ev: G.ev, partir: () => { if (G.combat.enemies.some(e => e.alert && !e.dead && e.pos.distanceTo(G.player.pos) < 80)) { G.ui.toast('Impossible d’embarquer pendant un combat'); return; } this.voguer(3); } }); this.frag = new Fragments({ scene: this.noc, ev: G.ev, lire: G.lire }); this.dg = 0; this.res = 0; this.rebond = 0;
   }
   // ---- Construction
   bat() {
@@ -105,7 +108,7 @@ export class Acte2 {
     const S = this.G.scene, mk = (x, z, vx, vz, nom, role, teinte, emis, y) => { const p = new Pnj(S, { x: vx, z: vz, pnj: { x, y: y ?? height(x, z), z } }, nom, teinte, emis); p.role = role; return p; }; this.nerine = [mk(QUAI.x + 0.9, QUAI.z + 17, QUAI.x, QUAI.z, 'Nérine', 'passeuse', 0x7ab0c8, 0x5ac8ff, this.quai.y), mk(this.arrivee.x - 0.9, this.arrivee.z - 5, PORT.x, PORT.z, 'Nérine', 'passeuse', 0x7ab0c8, 0x5ac8ff, this.arrivee.y)];
   }
   // ---- État
-  charger(d, c) { const n = (v, m) => Number.isFinite(+v) ? floor(+v) & m : 0; this.e = { bat: n(d?.bat, 1), br: n(d?.br, 511), sc: n(d?.sc, 7), fin: n(d?.fin, 1) }; this.finCombat(); this.on.clear(); this.vide.clear(); this.voy = null; this.maj(); if (Array.isArray(c) && (c[0] === 3 || GARDIENS2[c[0]])) { const i = c[0], R = i === 3; this.boss = { i, D: R ? REINE : GARDIENS2[i], lieu: R ? CITADELLE : this.sanct[i], e: null, t: 0, c: 0 }; if (!R) this.boss.lieu.beam.visible = true; else this.arFeux.forEach((f, k) => { f.on = f.f.visible = bit(c[1], k); }); } }
+  charger(d, c) { const n = (v, m) => Number.isFinite(+v) ? floor(+v) & m : 0; this.e = { bat: n(d?.bat, 1), br: n(d?.br, 511), sc: n(d?.sc, 7), fin: n(d?.fin, 1), po: n(d?.po, 15), fr: n(d?.fr, 4095) }; this.port.charger(this.e.po); this.frag.charger(this.e.fr); this.finCombat(); this.on.clear(); this.vide.clear(); this.voy = null; this.maj(); if (Array.isArray(c) && (c[0] === 3 || GARDIENS2[c[0]])) { const i = c[0], R = i === 3; this.boss = { i, D: R ? REINE : GARDIENS2[i], lieu: R ? CITADELLE : this.sanct[i], e: null, t: 0, c: 0 }; if (!R) this.boss.lieu.beam.visible = true; else this.arFeux.forEach((f, k) => { f.on = f.f.visible = bit(c[1], k); }); } }
   monde() { return { ...this.e }; }
   // Combat en cours, pour le joueur qui arrive au milieu : gardien et vasques allumées
   combat() { return this.boss ? [this.boss.i, this.arFeux.reduce((a, f, k) => a | (f.on ? 1 << k : 0), 0)] : null; }
@@ -119,11 +122,11 @@ export class Acte2 {
     this.phareB.visible = !!this.e.fin; this.phareM.emissiveIntensity = this.e.fin ? 3.2 : 0.5; const b = this.nef; b.position.set(QUAI.x + 3.6, this.e.bat ? 0 : 0.15, QUAI.z + (this.e.bat ? 20 : 11)); b.rotation.set(0, this.e.bat ? PI : 2.5, this.e.bat ? 0 : 0.34); this.placer();
   }
   // Le bateau attend du côté où se trouve le joueur
-  placer() { if (!this.e.bat || this.voy) return; const n = this.G.player.pos.z < MER; this.nef.position.set(n ? this.arrivee.x + 3.6 : QUAI.x + 3.6, 0, n ? this.arrivee.z - 1 : QUAI.z + 20); this.nef.rotation.set(0, n ? 0 : 0, 0); }
+  placer() { if (!this.e.bat || this.voy) return; const n = this.G.player.pos.z < MER, q = this.G.player.pos; if (n && hypot(q.x - BRISANTS.x, q.z - BRISANTS.z) < 90) { this.nef.position.set(this.bris.quai.x + 3.4, 0, this.bris.quai.z); this.nef.rotation.set(0, PI, 0); return; } this.nef.position.set(n ? this.arrivee.x + 3.6 : QUAI.x + 3.6, 0, n ? this.arrivee.z - 1 : QUAI.z + 20); this.nef.rotation.set(0, n ? 0 : 0, 0); }
   // Le brasier éteint le plus proche, si l'on est dans sa nappe d'ombre
   nappe(p) { if (p.z > MER || this.e.fin) return null; let b = null, m = 175; for (const q of this.bras) if (!q.lit) { const d = hypot(q.x - p.x, q.z - p.z); if (d < m) { m = d; b = q; } } return b && { b, k: smooth(175, 120, m) }; }
   enclos(src, x, z, r) { const s = src === 'sceau' && this.boss ? this.boss.lieu : null; if (!s) return null; const dx = x - s.x, dz = z - s.z, d = hypot(dx, dz), R = s.R - 1 - r * 0.5; return d > R ? [s.x + dx / d * R, s.z + dz / d * R] : [x, z]; }
-  lueur(p) { if (p.z > MER + 300 && p.z < 1500) return null; let b = null, m = 34; for (const l of this.lampes) { const d = hypot(l.x - p.x, l.z - p.z); if (d < m) { m = d; b = l; } } for (const q of this.bras) if (q.lit) { const d = hypot(q.x - p.x, q.z - p.z); if (d < 40 && d - 8 < m) { m = max(0, d - 8); b = { x: q.x, y: q.h + 4.2, z: q.z, i: 60 }; } } if (hypot(CITADELLE.x - p.x, CITADELLE.z - p.z) < 60) for (const f of this.arFeux) if (f.on) { const d = hypot(f.x - p.x, f.z - p.z); if (d < 40 && d < m) { m = d; b = { x: f.x, y: f.y + 3.2, z: f.z, i: 34 }; } } return b && { d: m, ...b }; }
+  lueur(p) { if (p.z > MER + 300 && p.z < 1500) return null; let b = null, m = 34; for (const l of this.port.lampes?.length ? [...this.lampes, ...this.port.lampes, ...this.bris.lampes] : [...this.lampes, ...this.bris.lampes]) { const d = hypot(l.x - p.x, l.z - p.z); if (d < m) { m = d; b = l; } } for (const q of this.bras) if (q.lit) { const d = hypot(q.x - p.x, q.z - p.z); if (d < 40 && d - 8 < m) { m = max(0, d - 8); b = { x: q.x, y: q.h + 4.2, z: q.z, i: 60 }; } } if (hypot(CITADELLE.x - p.x, CITADELLE.z - p.z) < 60) for (const f of this.arFeux) if (f.on) { const d = hypot(f.x - p.x, f.z - p.z); if (d < 40 && d < m) { m = d; b = { x: f.x, y: f.y + 3.2, z: f.z, i: 34 }; } } return b && { d: m, ...b }; }
   // ---- Combats
   finCombat() { this.boss = null; for (const s of this.sanct) s.beam.visible = false; for (const f of this.arFeux) { f.on = true; f.f.visible = true; } this.G.barre?.(null); }
   // Naissance d'un gardien ou de la Reine : l'hôte crée, chacun s'installe
@@ -145,11 +148,13 @@ export class Acte2 {
     for (const [p, o] of this.nefs) if (!this.G.pals().includes(p)) { this.G.scene.remove(o.m); this.nefs.delete(p); }
   }
   // La lampe de Gobe-Lune brûle les ombres proches, sur les deux îles comme sous terre
-  lampe(dt) { const G = this.G, P = G.player, p = P.pos; if (P.ves[5] && P.lampOn && !P.dead && (this.lt = (this.lt || 0) - dt) < 0) { this.lt = 0.5; for (const e of G.combat.enemies) if (!e.dead && !e.boss && e.alert && e.pos.distanceTo(p) < 7.5) { e.hurt(7 + 2 * G.niveau(), null, { brut: true, kb: 0, poise: 0.1 }); const q = e.pos; G.combat.fx.emit(q.x, q.y + 1, q.z, { n: 5, color: 0xfff0a0, speed: 1.5, up: 1, size: 0.14, life: 0.5 }); } } }
+  lampe(dt) { const G = this.G, P = G.player, p = P.pos; if (P.ves[5] && P.lampOn && !P.dead && (this.lt = (this.lt || 0) - dt) < 0) { this.lt = 0.5; for (const e of G.combat.enemies) if (!e.dead && !e.boss && e.alert && e.pos.distanceTo(p) < 7.5) { e.hurt((7 + 2 * G.niveau()) / P.kv, null, { brut: true, kb: 0, poise: 0.1 }); const q = e.pos; G.combat.fx.emit(q.x, q.y + 1, q.z, { n: 5, color: 0xfff0a0, speed: 1.5, up: 1, size: 0.14, life: 0.5 }); } } }
   // ---- Interactions
   proche(p) {
     const G = this.G, d = o => hypot(p.x - o.x, p.z - o.z); if (this.voy) return this.voy.t > 1 ? { t: 'Abréger la traversée', f: () => { this.voy.t = max(this.voy.t, this.voy.T - 0.9); } } : null;
     for (const n of this.nerine) if (d(n.pos) < 2.8 && abs(p.y - n.pos.y) < 2.5) return { t: 'Parler à Nérine', f: () => G.nerine(p.z < MER) }; if (p.z > MER) return null;
+    { const q = this.bris.proche(p) || this.frag.proche(p); if (q) return q; }
+    { const q = this.port.proche(p); if (q) return { t: q.b < 0 ? 'Chantiers de Port-Brume' : `Parler à ${q.g.nom}`, f: () => G.auPort(q) }; }
     if (d(PORT) < 3.6 && abs(p.y - PORT.h) < 3) return { t: 'Se reposer et remplir les potions', f: () => G.reposer(200) };
     for (const b of this.bras) if (d(b) < 5.2 && abs(p.y - b.h) < 5) { if (b.lit) return { t: 'Se reposer au brasier', f: () => G.reposer(201 + b.i) }; const g = G.combat.enemies.filter(e => e.src === 'bra' + b.i && !e.dead).length; return g ? { t: `Des ombres gardent le brasier (${g})`, f: () => G.ui.toast('Le brasier résiste', 'Éliminez d’abord les ombres qui l’entourent.') } : { t: `Rallumer le ${b.name}`, f: () => G.ev('a2brasier', b.i) }; }
     for (const s of this.sanct) if (!this.sceau(s.i) && this.boss?.i !== s.i && d(s) < 4 && abs(p.y - s.h) < 4) { if (this.boss && this.ouvert(s.i)) return { t: 'Un autre gardien est éveillé', f: () => G.ui.toast('Ce sceau attendra', `Vos alliés affrontent ${this.boss.D.nom}.`) }; if (this.ouvert(s.i)) return { t: `Briser le sceau : ${GARDIENS2[s.i].nom}`, f: () => G.ev('a2sceau', s.i) }; const l = BRASIERS.filter((b, k) => b.g === s.i && this.brasier(k)).length; return { t: `Scellé : ${l} brasier${l > 1 ? 's' : ''} sur 3`, f: () => G.ui.toast('Le sceau tient encore', 'Rallumez les trois brasiers de la région.') }; }
@@ -158,17 +163,19 @@ export class Acte2 {
   }
   // ---- Traversée
   voguer(vers) { // vers : 1 Nocterive, 0 première île
-    const P = this.G.player; P.reset(); this.voy = { vers, t: 0, T: 24, y: 0 }; P.fige = P.bord = true; const A = this.trajet(0); P.pos.set(A.x, 0.5, A.z); P.yaw = A.a; P.pitch = 0.02; P.eye = undefined; this.nef.position.set(A.x, 0, A.z); this.G.installer(); sfx('splash'); this.G.ui.area('');
+    const P = this.G.player; P.reset(); this.voy = { vers, t: 0, T: vers > 1 ? 15 : 24, y: 0 }; P.fige = P.bord = true; const A = this.trajet(0); P.pos.set(A.x, 0.5, A.z); P.yaw = A.a; P.pitch = 0.02; P.eye = undefined; this.nef.position.set(A.x, 0, A.z); this.G.installer(); sfx('splash'); this.G.ui.area('');
   }
-  trajet(k) { const e = smooth(-0.12, 1, k), n = this.voy.vers; if (n) { const x = lerp(-420, this.arrivee.x + 3.6, e) + sin(e * PI) * 60, z = lerp(NOC.z + 2150, this.arrivee.z - 1, e); const e2 = min(1, e + 0.01); const x2 = lerp(-420, this.arrivee.x + 3.6, e2) + sin(e2 * PI) * 60, z2 = lerp(NOC.z + 2150, this.arrivee.z - 1, e2); return { x, z, a: Math.atan2(-(x2 - x), -(z2 - z)) || 0 }; } const x = lerp(700, QUAI.x + 3.6, e), z = lerp(2700, QUAI.z + 20, e), e2 = min(1, e + 0.01), x2 = lerp(700, QUAI.x + 3.6, e2), z2 = lerp(2700, QUAI.z + 20, e2); return { x, z, a: Math.atan2(-(x2 - x), -(z2 - z)) || 0 }; }
+  // Vers le récif et retour : une courbe par le large
+  terme(v) { return v === 0 ? this.quai : v === 2 ? this.bris.quai : this.arrivee; }
+  trajet(k) { if (this.voy.vers > 1) { const al = this.voy.vers === 2, a = this.arrivee, b = this.bris.quai, pt = u => { const q = al ? u : 1 - u; return [lerp(a.x + 3.6, b.x + 3.4, q) + sin(q * PI) * 40, lerp(a.z + 6, b.z - 2, q) + sin(q * PI) * 150]; }, u = smooth(-0.05, 1.02, k), p = pt(u), n = pt(min(1.02, u + 0.012)); return { x: p[0], z: p[1], a: Math.atan2(-(n[0] - p[0]), -(n[1] - p[1])) || 0 }; } const e = smooth(-0.12, 1, k), n = this.voy.vers; if (n) { const x = lerp(-420, this.arrivee.x + 3.6, e) + sin(e * PI) * 60, z = lerp(NOC.z + 2150, this.arrivee.z - 1, e); const e2 = min(1, e + 0.01); const x2 = lerp(-420, this.arrivee.x + 3.6, e2) + sin(e2 * PI) * 60, z2 = lerp(NOC.z + 2150, this.arrivee.z - 1, e2); return { x, z, a: Math.atan2(-(x2 - x), -(z2 - z)) || 0 }; } const x = lerp(700, QUAI.x + 3.6, e), z = lerp(2700, QUAI.z + 20, e), e2 = min(1, e + 0.01), x2 = lerp(700, QUAI.x + 3.6, e2), z2 = lerp(2700, QUAI.z + 20, e2); return { x, z, a: Math.atan2(-(x2 - x), -(z2 - z)) || 0 }; }
   naviguer(dt) {
     const v = this.voy, G = this.G, P = G.player, T = shared.time.value, A = v.A || this.trajet(0), n = this.nef; n.position.set(A.x, sin(T * 1.1) * 0.13 - 0.05, A.z); n.rotation.set(sin(T * 0.9) * 0.035, A.a + PI, sin(T * 1.3) * 0.05); if (random() < dt * 40) for (const s of [-1, 1]) G.combat.fx.emit(A.x - sin(A.a) * 5 + cos(A.a) * s * 0.9, 0.05, A.z - cos(A.a) * 5 - sin(A.a) * s * 0.9, { n: 3, color: 0x7a98a8, speed: 1.3, up: 0.7, size: 0.09, grav: 5, life: 0.7, spread: 0.35 });
-    v.t += dt; const k = v.t / v.T; G.voile(k < 0.05 ? 1 - k / 0.05 : k > 0.965 ? (k - 0.965) / 0.035 : 0, k < 0.12 ? (v.vers ? 'Nocterive' : 'L’île de l’aube') : ''); if (k >= 1) { this.voy = null; P.fige = P.bord = false; const q = v.vers ? this.arrivee : this.quai; P.reset(); P.pos.set(q.x, q.y + 0.1, q.z - (v.vers ? 2 : 3)); P.yaw = 0; if (!v.vers) P.yaw = 0; this.placer(); G.installer(); G.voile(0, ''); G.arrive(v.vers); return; }
+    v.t += dt; const k = v.t / v.T; G.voile(k < 0.05 ? 1 - k / 0.05 : k > 0.965 ? (k - 0.965) / 0.035 : 0, k < 0.12 ? ['L’île de l’aube', 'Nocterive', 'Les Brisants', 'Port-Brume'][v.vers] : ''); if (k >= 1) { this.voy = null; P.fige = P.bord = false; const q = this.terme(v.vers); P.reset(); P.pos.set(q.x, q.y + 0.1, q.z + (v.vers === 2 ? 2 : v.vers ? -2 : -3)); P.yaw = v.vers === 2 ? PI : 0; this.placer(); G.installer(); G.voile(0, ''); G.arrive(v.vers); return; }
     const N = v.A = this.trajet(k); P.pos.set(N.x - sin(N.a) * 1.9, 0.3 + sin(T * 1.1) * 0.13, N.z - cos(N.a) * 1.9); P.vel.set(0, 0, 0); P.ground = true; P.swim = false; P.fallV = 0; P.glide = false; if (v.a !== undefined) P.yaw += Math.atan2(sin(N.a - v.a), cos(N.a - v.a)); v.a = N.a;
   }
   // ---- À chaque image
   tick(dt) {
-    const G = this.G, P = G.player, p = P.pos, T = this.t += dt; { const n = this.voy ? null : this.nappe(p); this.nk = lerp(this.nk || 0, n ? n.k : 0, 1 - Math.exp(-dt * 1.2)); P.nappe = !!n && n.k > 0.5; if (P.nappe && !(this.vues ??= new Set()).has(n.b.i)) { this.vues.add(n.b.i); G.ui.toast('Nappe d’ombre', `La vie n’y revient plus toute seule. Rallumez le ${n.b.name} pour la dissiper.`); } } if (this.voy) this.naviguer(dt); else if (this.e.bat) { this.nef.position.y = sin(T * 1.1) * 0.09 - 0.05; this.nef.rotation.z = sin(T * 0.8) * 0.03; if ((this.pt = (this.pt || 0) - dt) < 0) { this.pt = 2; this.placer(); } }
+    const G = this.G, P = G.player, p = P.pos, T = this.t += dt; { const n = this.voy ? null : this.nappe(p); this.nk = lerp(this.nk || 0, n ? n.k : 0, 1 - Math.exp(-dt * 1.2)); P.nappe = !!n && n.k > 0.5 && !this.port.a(0); if (P.nappe && !(this.vues ??= new Set()).has(n.b.i)) { this.vues.add(n.b.i); G.ui.toast('Nappe d’ombre', `La vie n’y revient plus toute seule. Rallumez le ${n.b.name} pour la dissiper.`); } } if (this.voy) this.naviguer(dt); else if (this.e.bat) { this.nef.position.y = sin(T * 1.1) * 0.09 - 0.05; this.nef.rotation.z = sin(T * 0.8) * 0.03; if ((this.pt = (this.pt || 0) - dt) < 0) { this.pt = 2; this.placer(); } }
     for (const n of this.nerine) n.update(dt, p, shared.time.value); this.noc.visible = p.z < MER + 1200; this.flotte(dt); this.lampe(dt); const M = G.maitre(), viv = G.vivants().filter(h => h.pos.z < MER); if (p.z > MER + 1200 && !this.boss && !this.on.size && !(M && viv.length)) return;
     const pres = o => viv.length ? min(...viv.map(h => hypot(h.pos.x - o.x, h.pos.z - o.z))) : 1e9;
     // gardes des brasiers éteints
@@ -176,7 +183,7 @@ export class Acte2 {
     // combat d'un sceau ou de la Reine
     const B = this.boss; if (B) { B.t += dt; const e = this.chef, D = hypot(B.lieu.x - p.x, B.lieu.z - p.z); if (D < 90) B.la = true; if (e) { B.vu = true; B.der = e; } G.barre(e && D < 90 ? e : null);
       if (M) { if (B.vu && !e) { if (!B.fini) { B.fini = true; G.ev(B.der.dead && B.der.hp <= 0 ? 'a2vaincu' : 'a2dort', B.i); } } else if (pres(B.lieu) > 78 && B.t > 4 || !B.vu && B.t > 3) G.ev('a2dort'); else if (e?.bouclier) { if (B.i === 3) { if (!B.noir) { B.noir = true; G.ev('a2noir'); } else if (this.arFeux.every(f => f.on)) { B.noir = false; e.bouclier = false; e.stagger(2.6); } } else if (!B.coc) { B.coc = true; for (let k = 0; k < 3; k++) { const a = k * 2.094 + B.t; G.combat.add('cocon', B.lieu.x + cos(a) * 14, B.lieu.z + sin(a) * 14, 'sceau', { fixe: 1, hp: 1.1 }); } for (let k = 0; k < 2; k++) G.combat.add(B.D.cocons, B.lieu.x + cos(k * PI + B.t) * 9, B.lieu.z + sin(k * PI + B.t) * 9, 'sceau', { alert: true, fixe: 1 }); } else if (!G.combat.enemies.some(q => q.src === 'sceau' && q.kind === 'cocon' && !q.dead)) { B.coc = false; e.bouclier = false; e.stagger(2.4); } } } }
-    if (p.z > MER) return;
+    this.port.tick(dt, p, shared.time.value, G.combat.fx); this.bris.tick(dt); this.frag.tick(shared.time.value, p, G.combat.fx, dt); if (p.z > MER) return;
     for (const s of this.sanct) if (s.cr.visible = !this.sceau(s.i) && this.boss?.i !== s.i) { s.cr.rotation.y = T * 0.8; s.cr.position.y = s.h + 2.9 + sin(T * 1.2 + s.i) * 0.14; } this.phareC.rotation.y = T * 0.4; { const V0 = this.lueurV; const kv = smooth(80, 260, hypot(p.x - VOLCAN.x, p.z - VOLCAN.z)); V0.visible = kv > 0.01; V0.material.uniforms.r.value = 60 * kv * (1 + sin(T * 0.8) * 0.05); if (hypot(p.x - VOLCAN.x, p.z - VOLCAN.z) < 420 && random() < dt * 24) { const a = random() * 6.28, r = random() * VOLCAN.R; G.combat.fx.emit(VOLCAN.x + cos(a) * r, VOLCAN.h + 1, VOLCAN.z + sin(a) * r, { n: 3, color: 0xff7a2a, speed: 5, up: 13, size: 0.7, life: 2.6, spread: 2, grav: 4 }); } }
     // spores de la sylve, cendres du volcan
     if (random() < dt * 9) { const w = biomes(p.x, p.z), a = random() * 6.28, r = 4 + random() * 16, x = p.x + cos(a) * r, z = p.z + sin(a) * r; if (w[7] > 0.5) G.combat.fx.emit(x, height(x, z) + random() * 5, z, { n: 1, color: random() < 0.6 ? 0x70ffe0 : 0xd08aff, speed: 0.3, up: 0.35, size: 0.1, life: 4.5 }); else if (w[6] > 0.5) G.combat.fx.emit(x, height(x, z) + 0.2, z, { n: 1, color: 0xff7a30, speed: 0.5, up: 1.3, size: 0.08, life: 3 }); }
@@ -192,7 +199,7 @@ export class Acte2 {
     if (e.sc === 7) return ['La Citadelle noyée', 'Les trois sceaux sont brisés. Franchissez le pont et défiez la Reine Éteinte.'];
     const ouv = SANCTUAIRES.filter((_, i) => this.ouvert(i) && !this.sceau(i)); if (ouv.length) return ['Briser les sceaux', `${ouv.map(s => s.name).join(', ')} : le gardien vous attend. Sceaux brisés : ${[0, 1, 2].filter(i => this.sceau(i)).length} sur 3.`]; return ['Rallumer les brasiers', `${this.allumes} sur 9. Trois brasiers par région ouvrent le sanctuaire de son gardien.`];
   }
-  marques(p) { if (p.z > MER) return this.G.acte1() && !this.e.fin ? [{ t: 'peak', x: QUAI.x, z: QUAI.z + 14, c: '#7ad8ff', nom: 'Quai des Veilleurs' }] : []; return [{ t: 'camp', x: PORT.x, z: PORT.z, c: '#ffb35c', nom: PORT.name }, ...this.bras.map(b => ({ t: 'shrine', x: b.x, z: b.z, c: b.lit ? '#ffc860' : '#b08aff', nom: b.name })), ...this.sanct.map(s => ({ t: 'donjon', x: s.x, z: s.z, c: this.sceau(s.i) ? '#8a94a0' : this.ouvert(s.i) ? '#ff6a6a' : '#c0a8d8', nom: s.name })), { t: 'peak', x: CITADELLE.x, z: CITADELLE.z, c: this.e.fin ? '#ffd98a' : '#ff8a80', nom: CITADELLE.name }]; }
+  marques(p) { if (p.z > MER) return this.G.acte1() && !this.e.fin ? [{ t: 'peak', x: QUAI.x, z: QUAI.z + 14, c: '#7ad8ff', nom: 'Quai des Veilleurs' }] : []; return [{ t: 'camp', x: PORT.x, z: PORT.z, c: '#ffb35c', nom: PORT.name }, ...this.bras.map(b => ({ t: 'shrine', x: b.x, z: b.z, c: b.lit ? '#ffc860' : '#b08aff', nom: b.name })), ...this.sanct.map(s => ({ t: 'donjon', x: s.x, z: s.z, c: this.sceau(s.i) ? '#8a94a0' : this.ouvert(s.i) ? '#ff6a6a' : '#c0a8d8', nom: s.name })), { t: 'camp', x: BRISANTS.x, z: BRISANTS.z, c: '#7ad8ff', nom: BRISANTS.name }, { t: 'peak', x: CITADELLE.x, z: CITADELLE.z, c: this.e.fin ? '#ffd98a' : '#ff8a80', nom: CITADELLE.name }, ...this.frag.marques(p)]; }
   // Feux où l'on peut dormir, revenir après une chute et voyager : 200 le port, 201 et suivants les brasiers
   gite(i) { const b = i === 200 ? PORT : this.bras[i - 201]; return b && (i === 200 ? this.e.bat : b.lit) ? { x: b.x, z: b.z + 1.5, h: b.h + (i === 200 ? 0 : 0.3), name: b.name } : null; }
   haltes() { return [this.gite(200), ...this.bras.map(b => this.gite(201 + b.i))].filter(Boolean); }

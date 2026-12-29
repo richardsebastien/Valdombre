@@ -63,7 +63,7 @@ export class Coop {
     if (m.t === 'salut') { this.accueillir(l, m); return; } const p = l.joueur; if (!p) return; const C = this.G.combat, foe = () => C.enemies.find(e => e.id === m.i && !e.dead);
     if (m.t === 'moi') p.etat(this.verifier(m.s)); else if (m.t === 'h') { const e = foe(); if (e) { e.tgt = p; e.tgtT = 2.5; e.hurt(num(m.d, 0, 1e5), vec(m.v), { kb: num(m.k, 0, 12, 3), poise: num(m.p, 0, 4, 1), crit: !!m.c, brut: m.b === 1, perce: m.b === 2, par: p.id, zone: num(m.z, 0, 9) | 0, feu: m.f === 1 }); } }
     else if (m.t === 's') foe()?.stagger(num(m.d, 0, 3)); else if (m.t === 'g') foe()?.freeze?.(num(m.d, 0, 6)); else if (m.t === 'x') { m.de = p.id; this.voir(m); this.tous(m, l); }
-    else if (m.t === 'dem') { if (m.k === 'batir') m.a = { v: m.a?.v, b: m.a?.b, j: p.id }; /* celui qui demande est celui qui paie */ if (this.G.permis(m.k, m.a)) this.ev(m.k, m.a); } else if (m.t === 'sv') this.garder(p, m.d);
+    else if (m.t === 'dem') { if (m.k === 'batir') m.a = { v: m.a?.v, b: m.a?.b, j: p.id }; if (m.k === 'a2port') m.a = { b: m.a?.b, j: p.id }; /* celui qui demande est celui qui paie */ if (this.G.permis(m.k, m.a)) this.ev(m.k, m.a); } else if (m.t === 'sv') this.garder(p, m.d);
     else if (m.t === 'rel') { if (m.id === this.id) this.G.releve(nomPropre(m.par)); else this.tous({ t: 'rel', id: num(m.id), par: p.nom }); } else if (m.t === 'adieu') { l.adieu = true; this.res.couper(l, ''); }
   }
   accueillir(l, m) {

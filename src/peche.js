@@ -10,6 +10,9 @@ export const ESPECES = [
   { nom: 'Gardon des brumes', r: 0, kg: [0.2, 1.1], c: [0x6a8a94, 0xd0dce0], f: [1, 1] }, { nom: 'Perche rayée', b: [0, 3, 4], r: 0, kg: [0.3, 2], c: [0x5a7a3a, 0xd0b860], f: [1, 1.15] }, { nom: 'Truite d’émeraude', b: [0], r: 0, kg: [0.4, 3.2], c: [0x2a7a5a, 0xb8e0a0], f: [1.2, 0.9] }, { nom: 'Brochet gris', b: [0, 3], r: 1, kg: [1, 9], c: [0x5a6a5a, 0xb8c0a0], f: [1.7, 0.7] },
   { nom: 'Poisson-lune', q: 'n', r: 1, kg: [0.5, 3], c: [0x5a7ac8, 0xd8ecff], f: [0.8, 1.5] }, { nom: 'Sole des sables', b: [1], r: 0, kg: [0.3, 2.5], c: [0xa87c4c, 0xe8d0a0], f: [1.1, 0.55] }, { nom: 'Raie de Cendrambre', b: [1], r: 2, kg: [3, 18], c: [0x8a4a2c, 0xf0b070], f: [1, 0.4] }, { nom: 'Omble de givre', b: [2], r: 0, kg: [0.5, 4], c: [0x6a9ac0, 0xe8f8ff], f: [1.25, 0.9] },
   { nom: 'Anguille noire', b: [3], q: 'n', r: 1, kg: [0.8, 5], c: [0x1c1e28, 0x5a5a6a], f: [2.3, 0.45] }, { nom: 'Bar du Levant', b: [4], r: 0, kg: [0.6, 5], c: [0x7a8a98, 0xf0f0e8], f: [1.2, 1] }, { nom: 'Carpe d’ambre', b: [3, 4], q: 'j', r: 2, kg: [2, 14], c: [0xc87818, 0xffd870], f: [1.05, 1.25] }, { nom: 'Saumon d’orage', q: 'p', r: 1, kg: [1, 8], c: [0x4a5a8a, 0xd090a0], f: [1.35, 0.95] }, { nom: 'Silure des abysses', q: 'n', r: 2, kg: [8, 45], c: [0x20242c, 0x6a7a70], f: [1.6, 0.9] },
+  // Nocterive : 6 marais, 7 cendre, 8 sylve, 9 lagon
+  { nom: 'Lamproie des roseaux', b: [6], r: 0, kg: [0.3, 2.6], c: [0x4a5a34, 0xc8c890], f: [2, 0.5] }, { nom: 'Carpe-lanterne', b: [6, 9], r: 1, kg: [1.5, 11], c: [0xb07a1c, 0xfff0a0], f: [1, 1.3] }, { nom: 'Braisillon', b: [7], r: 0, kg: [0.2, 1.8], c: [0x8a2414, 0xffb050], f: [0.95, 1.2] },
+  { nom: 'Spirale de sylve', b: [8], r: 0, kg: [0.3, 3], c: [0x5a2a8a, 0x8affe0], f: [1.4, 0.8] }, { nom: 'Esturgeon noyé', b: [9, 6], r: 2, kg: [12, 60], c: [0x2a3a4c, 0xa0c0d0], f: [1.9, 0.75] }, { nom: 'Œil de la Reine', b: [6, 7, 8, 9], q: 'n', r: 2, kg: [2, 16], c: [0x1a3a5c, 0xc0f4ff], f: [0.75, 1.55] },
 ];
 export const carnetSain = l => ESPECES.map((e, i) => [max(0, min(9999, Math.floor(+l?.[i]?.[0]) || 0)), clamp(+l?.[i]?.[1] || 0, 0, e.kg[1])]);
 export const kilos = v => `${v.toFixed(v < 10 ? 2 : 1).replace('.', ',')} kg`;
@@ -51,7 +54,7 @@ export class Peche {
   }
   bout() { this.canne.updateWorldMatrix(true, false); return V(0, 1.9, 0).applyMatrix4(this.canne.matrixWorld); }
   onde(n) { this.G.fx.emit(this.p.x, 0.06, this.p.z, { n, color: 0xe0f0f8, speed: 1.6, up: 1.8, size: 0.13, grav: 7, life: 0.6, spread: 0.15 }); }
-  casse() { sfx('thud'); sfx('crit', 0.5); this.fin('Le fil a cassé', 'Relâchez le clic quand le poisson tire.'); }
+  casse() { sfx('thud'); sfx('crit', 0.5); this.fin('Le fil a cassé', 'Relâchez quand le poisson tire.'); }
   prise() {
     const { e, i, kg } = this.x; this.e = 'prise'; this.t = 0; this.taille = clamp(0.28 + kg ** 0.42 * 0.2, 0.3, 1.25); this.pm.visible = true; const C = this.pm.geometry.attributes.color, p = this.pm.geometry.attributes.position, a = new THREE.Color(e.c[0]), b = new THREE.Color(e.c[1]), c = new THREE.Color(), oeil = p.count - 2 * new THREE.SphereGeometry(0.035, 10, 8).toNonIndexed().attributes.position.count; for (let k = 0; k < oeil; k++) { c.lerpColors(b, a, clamp(p.getY(k) * 2.4 + 0.5 + sin(p.getZ(k) * 26) * 0.09, 0, 1)); C.setXYZ(k, c.r, c.g, c.b); } C.needsUpdate = true; this.pm.scale.set(this.taille, this.taille * e.f[1], this.taille * e.f[0]); sfx('plouf', 1.2); this.onde(20); this.G.prise(i, kg);
   }

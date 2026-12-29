@@ -167,6 +167,8 @@ export class Faille {
     this.entree = fente(0xa84aff, 3.6, 4.8); this.entree.position.set(FAILLE.x, h - 0.1, FAILLE.z); G.scene.add(this.entree); this.h = h; this.antres = batirEntrees(G.scene, M.mat, fente);
   }
   titre(s) { return TITRE[s.t]; }
+  // Pour l'ambiance sonore : accords du décor, rythme des gouttes, part de souffle
+  get sons() { const st = this.L?.D.st ?? 0; return { k: st, eau: this.dj === 0 ? 2.2 : [1, 1.4, 0.55, 0.12, 0.15][st] ?? 1, air: [0.3, 0.2, 0.9, 0.6, 0.7][st] ?? 0.4 }; }
   get dedans() { return this.part && this.on; }
   get don() { return this.L?.don; }
   get sortie() { return this.dj >= 0 ? { x: DONJONS[this.dj].x, z: DONJONS[this.dj].z + 6.2 } : { x: FAILLE.x + 1.2, z: FAILLE.z + 5.6 }; }
@@ -303,7 +305,7 @@ export class Faille {
   marques() { if (!this.E) return []; const o = []; if (this.don) { const [a, b] = this.sceaux(); for (const s of this.L.S) { if (s.haut?.m.visible) o.push({ t: 'shrine', x: s.haut.x, z: s.haut.z, c: '#8fe6ff' }); if (s.t === 'nef' && s.vu) { const c = s.p.find(q => q.c.scelle); o.push({ t: 'bast', x: s.x + c.u * s.hx, z: s.z + c.v * s.hz, c: a < b ? '#ff8a80' : '#a9cf62' }); } if (s.vu && s.etat === 0 && (s.t === 'enigme' || s.t === 'sceau' || COMBAT.has(s.t))) o.push({ t: 'quete', x: s.x, z: s.z, c: '#ffe14a' }); if (s.vu && s.t === 'tresor' && !s.pris) o.push({ t: 'dot', x: s.x, z: s.z, c: '#ffc861' }); } return o; } for (const s of this.E.L.S) { if (s.bas?.m.visible && s.etat === 2) { o.push({ t: 'ombre', x: s.bas.x, z: s.bas.z, c: '#c07aff' }, { t: 'shrine', x: s.haut.x, z: s.haut.z, c: '#8fe6ff' }); } else if (s.etat === 0 && COMBAT.has(s.t) && s.k === min(...this.E.L.S.filter(q => q.etat === 0 && COMBAT.has(q.t)).map(q => q.k))) o.push({ t: 'quete', x: s.x, z: s.z, c: '#ffe14a' }); } if (!o.length) { const s = this.E.L.S.find(s => s.t === 'sortie'); if (s) o.push({ t: 'quete', x: s.x, z: s.z, c: '#ffe14a' }); } return o; }
   // Lumière et brume : appelé après le calcul du ciel, qu'il remplace
   ambiance(sky, C, hemi) {
-    const D = this.L.D, m = sky.mood; sky.top.set(D.haut).multiplyScalar(1 + m * 0.5); sky.hor.set(D.hor).multiplyScalar(1 + m * 0.7); sky.sunC.setRGB(0, 0, 0); sky.light.intensity = 0; shared.li.value = 0.1; shared.night.value = 0; hemi.color.set(D.amb); hemi.intensity = 1.15 + (this.don ? this.salle?.t === 'gardien' ? 0.75 : 0.25 : 0) + sky.flash; sky.light.shadow.autoUpdate = false; sky.light.shadow.needsUpdate = false; sky.far.shadow.needsUpdate = false; C.fd.value = D.fd; C.mist.value = 0; uAc.value.set(D.lum); uRu.value = D.rug; uVe.value = D.veine;
+    const D = this.L.D, m = sky.mood; sky.top.set(D.haut).multiplyScalar(1 + m * 0.5); sky.hor.set(D.hor).multiplyScalar(1 + m * 0.7); sky.sunC.setRGB(0, 0, 0); sky.light.intensity = 0; shared.li.value = 0.1; shared.night.value = 0; hemi.color.set(D.amb); hemi.intensity = 1.15 + (this.don ? this.salle?.t === 'gardien' ? 0.75 : 0.25 : 0) + (sky.flashV ?? 0); sky.light.shadow.autoUpdate = false; sky.light.shadow.needsUpdate = false; sky.far.shadow.needsUpdate = false; C.fd.value = D.fd; C.mist.value = 0; uAc.value.set(D.lum); uRu.value = D.rug; uVe.value = D.veine;
   }
   // ---- Sauvegarde : une descente en solo reprend au début de l'étage
   etat() { return this.dedans && !this.don ? { g: this.g, p: this.p, ...this.depart } : null; }

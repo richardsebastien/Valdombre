@@ -15,8 +15,8 @@ export class Combat {
     const am = (c, b = 0x9a7a50, i = 1.6) => lit(new THREE.MeshStandardMaterial({ color: b, emissive: c, emissiveIntensity: i, roughness: 0.6 }), 'fleche'); this.arrowM = am(0x4fc8ff); this.fireM = am(0xff8020); this.ombreM = am(0x30ff90, 0x2a3a34, 2.4); this.rocM = am(0x2a90b0, 0x6a675f, 0.35); this.brul = [];
     this.light = new THREE.PointLight(0xffffff, 0, 26, 1.7); scene.add(this.light); // éclat bref des explosions et de la foudre
   }
-  shake(a) { this.shakeAmt = Math.max(this.shakeAmt, a); }
-  flash(p, c, i = 60) { i *= clamp(1.4 - p.distanceTo(this.player.pos) / 90, 0, 1); if (i < this.light.intensity || i < 1) return; /* une explosion lointaine ne vole pas la lumière d'ici */ this.light.position.copy(p); this.light.position.y += 1; this.light.color.set(c); this.light.intensity = i; }
+  shake(a) { this.shakeAmt = Math.max(this.shakeAmt, a * (this.kSec ?? 1)); }
+  flash(p, c, i = 60) { i *= clamp(1.4 - p.distanceTo(this.player.pos) / 90, 0, 1) * (this.kEcl ?? 1); if (i < this.light.intensity || i < 1) return; /* une explosion lointaine ne vole pas la lumière d'ici */ this.light.position.copy(p); this.light.position.y += 1; this.light.color.set(c); this.light.intensity = i; }
   // En coopération, « net » (coop.js) relaie naissances, coups et effets ; seul l'hôte fait naître des ennemis
   add(kind, x, z, src, o) { o = this.elite(o); const e = new Foe(this, x, z, kind, src, o); this.inscrire(e, o); return e; }
   inscrire(e, o) { e.id = this.net?.on ? this.net.numero() : 0; this.enemies.push(e); if (this.net?.on) { e.nj = Math.max(1, this.net.pres(e.pos, 130)); const q = force(e.nj, e); e.max *= q; e.hp *= q; if (e.lag) e.lag *= q; this.net.naissance(e, o); } }
