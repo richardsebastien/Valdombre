@@ -6,5 +6,6 @@ site/version.json
 /video/
 store/identite.json
 store/confidentialite.perso.md
+store/fiche/
 store/sortie/
 store/sortie.ancien/
