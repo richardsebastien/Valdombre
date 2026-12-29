@@ -128,7 +128,6 @@ footer a{padding:6px 0;margin:-6px 0}
   .trailer{padding-inline:0}.trailer .wrap{max-width:none}.trailer h2,.trailer p{padding-inline:var(--gut)}.screen{border-radius:0}
   .wide img{height:auto;min-height:0;aspect-ratio:4/3}.wide::after{display:none}.wide figcaption{position:static;padding-top:24px}
   .trio{grid-template-columns:minmax(0,1fr);gap:36px}.trio figcaption,.trio figure:first-child figcaption{padding:18px var(--gut) 0}.trio img{aspect-ratio:16/10}
-  .wide.last figcaption{padding-bottom:44px}
   .pair{grid-template-columns:minmax(0,1fr);margin-top:44px}.pair figcaption{padding-bottom:44px}
   .controls dl{columns:1}
 }
