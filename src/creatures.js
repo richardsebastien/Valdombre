@@ -13,4 +13,4 @@ export function geometry(name) {
 }
 export const def = name => D[name] ??= DEF[name]();
 export function spawnModel(name, o = {}) { const d = def(name), mat = creatureMat({ emis: o.emis ?? d.emis, rim: o.rim ?? d.rim, scale: d.scale ?? 2.2, skin: true, teinte: o.teinte }), r = rig(geometry(name), d.bones, mat); r.mesh.userData.lod = [geometry(name), geometry(name + '.lo')]; return { ...r, mat, u: mat.userData.u, h: d.h }; }
-export function gearMesh(name, emis = 0) { const m = new THREE.Mesh(geometry(name), creatureMat({ emis, scale: name === 'main' ? 7 : 5 })); m.receiveShadow = true; m.frustumCulled = false; return m; }
+export function gearMesh(name, emis = 0) { const m = new THREE.Mesh(geometry(name), creatureMat({ emis, scale: name === 'main' || name === 'poing' ? 7 : 5 })); m.receiveShadow = true; m.frustumCulled = false; return m; }

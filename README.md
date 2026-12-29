@@ -82,7 +82,7 @@ Dans le menu, choisissez **Jouer à plusieurs**. Un joueur héberge et donne son
 | <kbd>H</kbd> | Appeler le cerf de brume, ou en descendre |
 | <kbd>Y</kbd> maintenu | Envoyer un signal aux alliés |
 | <kbd>P</kbd> | Mode photo |
-| <kbd>F11</kbd> | Plein écran |
+| <kbd>F11</kbd> | Quitter le plein écran, ou y revenir |
 | <kbd>Échap</kbd> | Pause |
 
 ## Compiler

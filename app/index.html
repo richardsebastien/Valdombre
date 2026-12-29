@@ -38,6 +38,7 @@
   <p id="cmsg" role="status"></p></section>
  <section id="optp" class="panel" hidden><h2>Options</h2>
   <details open><summary>Image</summary>
+  <label hidden>Plein écran<input id="plein" type="checkbox"></label>
   <label>Qualité graphique<select id="q"><option value="0">Basse</option><option value="1">Moyenne</option><option value="2">Haute</option><option value="3">Ultra</option></select></label>
   <label>Résolution de rendu<select id="res"><option value="0">Celle de l’écran</option><option value="1080">1080p</option><option value="1440">1440p</option><option value="2160">4K</option></select></label>
   <label>Garantir 60 images/s<input id="dyn" type="checkbox"></label><small>Si une scène devient trop lourde, la finesse de rendu baisse un instant au lieu de saccader.</small>
@@ -62,7 +63,7 @@
  <section id="partp" class="panel" hidden><h2>Mes parties</h2><p id="partm" role="status"></p><div id="partl"></div></section>
  <section id="notesp" class="panel" hidden><h2>Nouveautés</h2><div id="notesl"></div></section>
  <section id="helpp" class="panel" hidden><h2>Commandes</h2><p>Cliquez sur une touche pour la changer. La manette se branche à tout moment.</p><div id="essai"></div><div id="touchesl"></div><dl>
-  <dt>1 à 7, molette</dt><dd>Changer d’arme (<kbd>LB</kbd> et <kbd>RB</kbd> à la manette)</dd><dt>F11</dt><dd>Plein écran</dd><dt>Échap</dt><dd>Pause (<kbd>Menu</kbd> à la manette)</dd></dl></section>
+  <dt>1 à 7, molette</dt><dd>Changer d’arme (<kbd>LB</kbd> et <kbd>RB</kbd> à la manette)</dd><dt>F11</dt><dd>Quitter le plein écran, ou y revenir</dd><dt>Échap</dt><dd>Pause (<kbd>Menu</kbd> à la manette)</dd></dl></section>
 </div>
 <div id="dead" class="screen"><h2>L’ombre vous emporte</h2><p id="deadt"></p><button id="retry">Se réveiller au dernier camp</button></div>
 <div id="end" class="screen"><h2>L’aube revient</h2><p id="endt"></p><button id="plus" hidden>Nouvelle partie + : garder son équipement et affronter une ombre plus forte</button><button id="endb">Continuer à explorer</button></div>

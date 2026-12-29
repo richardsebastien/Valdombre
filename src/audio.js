@@ -1,7 +1,7 @@
 // Son : bruitages et ambiances enregistrés, musique générative.
 import bin from '../assets/sons.bin';
 import { musicien } from './musique.js';
-let ac, master, music, batterie, low, bruits, salle, amb = {}, nbuf, vol = 0.7;
+let ac, master, music, batterie, low, bruits, salle, amb = {}, nbuf, vol = 0.4;
 export function startAudio() {
   if (ac) { ac.resume(); return; } ac = new AudioContext(); master = ac.createGain(); master.gain.value = vol; const cp = ac.createDynamicsCompressor(), li = ac.createDynamicsCompressor(), am = ac.createGain(); for (const [k, v] of [['threshold', -15], ['knee', 12], ['ratio', 4], ['attack', 0.004], ['release', 0.2]]) cp[k].value = v; for (const [k, v] of [['threshold', -3], ['knee', 0], ['ratio', 20], ['attack', 0.001], ['release', 0.08]]) li[k].value = v; am.gain.value = 1.5; master.connect(cp).connect(am).connect(li).connect(ac.destination); // compression douce, puis limiteur : les coups gardent leur attaque
   nbuf = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate); const d = nbuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
