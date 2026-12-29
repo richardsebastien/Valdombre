@@ -9,6 +9,7 @@
     "start": "npm run build && electron .",
     "dist": "npm run build && node tools/dist.js",
     "site": "node tools/site.js",
+    "store": "node tools/store.js",
     "models": "esbuild tools/models.js --bundle --platform=node --format=esm --outfile=node_modules/.cache/models.mjs && node node_modules/.cache/models.mjs",
     "carte": "esbuild tools/carte.js --bundle --platform=node --format=esm --outfile=node_modules/.cache/carte.mjs --log-level=warning && node node_modules/.cache/carte.mjs",
     "feuillage": "esbuild tools/foliage.js --bundle --format=iife --global-name=Feuillage --outfile=node_modules/.cache/foliage.js --log-level=warning && electron tools/feuillage.js",

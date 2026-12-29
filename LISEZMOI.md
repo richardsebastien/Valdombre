@@ -8,6 +8,7 @@ Jeu d'exploration et de combat à la première personne, dans une île ouverte d
 - `npm install` puis `npm start` : compile et lance
 - `npm run dist` : recrée le dossier `Valdombre/` (supprimer l'ancien avant)
 - `npm run site` : recrée le ZIP et met à jour la page de téléchargement dans `site/` (après `npm run dist`)
+- `npm run store` : crée le paquet MSIX pour le Microsoft Store dans `store/sortie/` (après `npm run dist`), sans rien envoyer ; voir `store/GUIDE.md`
 - `npm run models` : recalcule les créatures et les armes (`assets/models.bin`) après une modification de `src/sculpt.js` ou `src/sculpt2.js` ; ajouter leurs noms après `--` pour ne refaire que ceux-là
 
 ## Publier une version
@@ -54,6 +55,7 @@ Les joueurs qui ont la version 2.1.0 ou plus récente voient la nouvelle version
 | `src/fauna.js`, `src/audio.js`, `src/ui.js` | animaux, son (bruitages enregistrés, musique générée), interface |
 | `assets/sons.bin`, `tools/sons.js` | banque de bruitages et son générateur (`npm run sons -- <dossier>`) ; provenance dans `assets/SONS.md` |
 | `app/maj.js`, `app/preload.js`, `src/maj.js` | mise à jour intégrée : téléchargement vérifié, installation, retour arrière ; encart du menu |
+| `app/boutique.js`, `tools/store.js`, `tools/msix.ps1`, `store/` | version du Microsoft Store : reprise des parties du ZIP, assemblage du paquet ; guide, essais, politique de confidentialité et identité d'exemple |
 | `assets/logo.svg`, `assets/valdombre.ico` | logo ; `tools/dist.js` place l'icône et le nom du jeu dans `Valdombre.exe` |
 | `src/net.js`, `src/coop.js`, `src/allies.js` | coopération : liaison par code, synchronisation, avatars. L'hôte décide des ennemis et du monde ; chaque PC juge les coups reçus par son joueur |
 | `src/main.js` | boucle de jeu, ambiance de combat, progression, sauvegarde |

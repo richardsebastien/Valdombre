@@ -1,14 +1,14 @@
-const { app, BrowserWindow, Menu, screen, ipcMain } = require('electron'), maj = require('./maj.js');
+const { app, BrowserWindow, Menu, screen, ipcMain } = require('electron'), boutique = require('./boutique.js'), maj = boutique.actif ? null : require('./maj.js');
 app.commandLine.appendSwitch('force_high_performance_gpu');
 app.commandLine.appendSwitch('ignore-gpu-blocklist');
 Menu.setApplicationMenu(null);
-if (maj.but) { app.setPath('userData', require('path').join(maj.profil || app.getPath('temp'), 'profil')); maj.appliquer(maj.but); }
-else if (maj.enCours() || !app.requestSingleInstanceLock()) app.quit();
-else app.whenReady().then(() => {
-  maj.preparer();
+if (maj?.but) { app.setPath('userData', require('path').join(maj.profil || app.getPath('temp'), 'profil')); maj.appliquer(maj.but); }
+else if (maj?.enCours() || !app.requestSingleInstanceLock()) app.quit();
+else { const reprise = boutique.copier(); app.whenReady().then(() => { // copie avant que le stockage local ne s'ouvre
+  if (maj) maj.preparer(); else if (!boutique.annoncer(reprise)) return app.quit();
   // Plein écran au lancement, sauf si le joueur en a décidé autrement (F11 ou options)
   const fs = require('fs'), memo = require('path').join(app.getPath('userData'), 'fenetre.json'); let plein = true; try { plein = JSON.parse(fs.readFileSync(memo, 'utf8')).plein !== false; } catch { }
-  const w = new BrowserWindow({ width: 1600, height: 900, show: false, backgroundColor: '#10181c', title: 'Valdombre', autoHideMenuBar: true, webPreferences: { preload: __dirname + '/preload.js' } });
+  const w = new BrowserWindow({ width: 1600, height: 900, show: false, backgroundColor: '#10181c', title: 'Valdombre', autoHideMenuBar: true, webPreferences: { preload: __dirname + '/preload.js', additionalArguments: maj ? [] : ['--boutique'] } });
   // À plusieurs, une fenêtre réduite doit continuer à tourner : elle peut héberger la partie
   // Mode photo : l'image va dans Images\Valdombre, sous un nom daté ; rien d'autre qu'un PNG n'est accepté
   ipcMain.handle('fenetre:photo', async (_, d) => {
@@ -26,5 +26,5 @@ else app.whenReady().then(() => {
   w.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); w.webContents.on('will-navigate', e => e.preventDefault());
   w.once('ready-to-show', () => { if (plein) { w.show(); w.setFullScreen(true); } else { agrandie = true; w.maximize(); w.show(); } });
   w.loadFile(__dirname + '/index.html', { query: { hz: String(Math.round(screen.getDisplayMatching(w.getBounds()).displayFrequency) || 60) } });
-});
-app.on('window-all-closed', () => { if (!maj.but) app.quit(); });
+}); }
+app.on('window-all-closed', () => { if (!maj?.but) app.quit(); });

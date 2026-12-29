@@ -4,3 +4,6 @@ site/telechargement/
 app/game.js
 site/version.json
 /video/
+store/identite.json
+store/sortie/
+store/sortie.ancien/
