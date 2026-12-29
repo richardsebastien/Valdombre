@@ -122,7 +122,7 @@
     <figure>
       <img src="img/combat.webp" width="1920" height="1080" loading="lazy" alt="Sous un ciel violet, deux rôdeurs attaquent dans les hautes herbes. Au loin, un sorcier prépare un sort.">
       <figcaption>
-        <h2>Le ciel s’assombrit, on vous a vu</h2>
+        <h2>Le ciel s’assombrit, l’ennemi vous voit</h2>
         <p>Au combat, l’île vire au violet, des cendres tombent et la musique monte. Rôdeurs, loups, sorciers et brutes ont chacun leurs attaques. Quand leurs yeux s’embrasent, esquivez. La nuit, ils viennent plus nombreux.</p>
       </figcaption>
     </figure>
@@ -130,7 +130,7 @@
       <img src="img/camp.webp" width="1920" height="1080" loading="lazy" alt="Un camp au crépuscule : un feu, une tente, une enclume et des cibles d’entraînement devant la montagne.">
       <figcaption>
         <h2>Au camp, la forge</h2>
-        <p>Extrayez le fer noir des filons, prenez l’essence des ombres et les gemmes des coffres. À l’enclume, vos armes et votre armure montent jusqu’au niveau 5, et plus haut encore en Nouvelle partie +. Le feu, lui, remplit vos potions.</p>
+        <p>Extrayez le fer noir des filons, prenez l’essence des ombres et les gemmes des coffres. À l’enclume, vos armes et votre armure montent jusqu’au niveau 5, et plus haut encore en Nouvelle partie +. Près du feu, vos potions se remplissent et vos talents se redistribuent : lame, vent ou lueur, à vous de choisir votre voie.</p>
       </figcaption>
     </figure>
   </div>
@@ -147,7 +147,7 @@
     <img src="img/arene.webp" width="1920" height="1080" loading="lazy" alt="Dans un cercle de monolithes, deux dagues brillantes face à un rôdeur rouge, une brute aux lueurs bleues et un loup vert.">
     <figcaption><div class="wrap">
       <h2>L’Arène des Ombres vous attend</h2>
-      <p>Des vagues sans fin, un score à battre et un défi du jour aux règles changeantes. Ailleurs sur l’île, des contrats vous envoient traquer des chefs d’élite. À gagner : douze reliques aux effets variés, dont deux ou trois se portent ensemble.</p>
+      <p>Des vagues sans fin, un score à battre et un défi du jour aux règles changeantes. Ailleurs sur l’île, des contrats vous envoient traquer des chefs d’élite. À gagner : des reliques aux effets variés, dont deux ou trois se portent ensemble. Et quand le Gardien est tombé, la Marche des Ombres aligne douze grands adversaires, chrono en main.</p>
     </div></figcaption>
   </figure>
 
@@ -183,6 +183,31 @@
       </figcaption>
     </figure>
   </div>
+
+  <figure class="wide" id="cerf">
+    <img src="img/cerf.webp" width="1920" height="1080" loading="lazy" alt="Dans un bois d’automne, un cavalier sur un grand cerf clair aux bois lumineux. De la brume flotte derrière ses sabots.">
+    <figcaption><div class="wrap">
+      <h2>Le cerf de brume se mérite</h2>
+      <p>Il fuit ceux qui courent. Suivez-le au pas, tendez-lui quelques plantes, et il viendra quand vous l’appellerez. En selle, vous traversez l’île au galop et vous tirez à l’arc sans ralentir.</p>
+    </div></figcaption>
+  </figure>
+
+  <div class="pair">
+    <figure>
+      <img src="img/forges.webp" width="1920" height="1080" loading="lazy" alt="Dans une salle de brique sombre, une géante de roche fissurée de lave tient deux marteaux rougeoyants.">
+      <figcaption>
+        <h2>Les Forges englouties</h2>
+        <p>Sous le volcan, la lave monte et redescend comme une marée. Fermez les vannes avant son retour, refroidissez les dalles d’un gouffre, puis affrontez Keravel et ses deux marteaux. Au bout du chemin : une faux, qui revient quand on la lance.</p>
+      </figcaption>
+    </figure>
+    <figure>
+      <img src="img/jardin.webp" width="1920" height="1080" loading="lazy" alt="Une salle bleue où un jardin de fleurs lumineuses pousse au sol, et un autre, à l’envers, au plafond.">
+      <figcaption>
+        <h2>Le Jardin inversé</h2>
+        <p>On y jardine des deux côtés. Chaque fleur que vous touchez en change une autre au plafond ; un socle retourne le jardin tout entier. Une Noctuelle géante danse dans la dernière salle.</p>
+      </figcaption>
+    </figure>
+  </div>
 </section>
 
 <section class="controls" id="commandes">
@@ -200,12 +225,14 @@
       <div><dt><kbd>Clic gauche</kbd></dt><dd>Attaquer ; à l’arc, maintenir puis relâcher</dd></div>
       <div><dt><kbd>Clic droit</kbd></dt><dd>Viser, parer ou lancer le pouvoir de l’arme</dd></div>
       <div><dt><kbd>V</kbd> ou clic molette</dt><dd>Donner un coup de poing</dd></div>
-      <div><dt><kbd>1</kbd> à <kbd>6</kbd> ou molette</dt><dd>Changer d’arme</dd></div>
+      <div><dt><kbd>1</kbd> à <kbd>7</kbd> ou molette</dt><dd>Changer d’arme</dd></div>
       <div><dt><kbd>R</kbd></dt><dd>Boire une potion</dd></div>
       <div><dt><kbd>E</kbd></dt><dd>Parler, interagir, miner, ouvrir la forge</dd></div>
       <div><dt><kbd>F</kbd></dt><dd>Lanterne</dd></div>
       <div><dt><kbd>M</kbd></dt><dd>Carte et voyage rapide entre les camps</dd></div>
-      <div><dt><kbd>J</kbd></dt><dd>Journal : quêtes, contrats, reliques, succès</dd></div>
+      <div><dt><kbd>J</kbd></dt><dd>Journal : talents, quêtes, contrats, reliques, succès</dd></div>
+      <div><dt><kbd>H</kbd></dt><dd>Appeler le cerf, ou en descendre</dd></div>
+      <div><dt><kbd>Y</kbd> maintenu</dt><dd>Envoyer un signal à vos alliés</dd></div>
       <div><dt><kbd>P</kbd></dt><dd>Mode photo</dd></div>
       <div><dt><kbd>F11</kbd></dt><dd>Plein écran</dd></div>
       <div><dt><kbd>Échap</kbd></dt><dd>Pause</dd></div>

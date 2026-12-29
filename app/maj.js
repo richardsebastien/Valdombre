@@ -40,7 +40,7 @@ async function telecharger() {
   try {
     try { const t = path.join(jeu, '.essai-ecriture'); fs.writeFileSync(t, ''); fs.rmSync(t); } catch { throw new Souci('Windows protège le dossier du jeu. Déplacez-le, par exemple dans Documents, puis réessayez.'); }
     await effacer(D); fs.mkdirSync(D, { recursive: true });
-    for (const p of [D, jeu]) { const s = await fs.promises.statfs(p); if (s.bavail * s.bsize < taille * 4) throw new Souci(`Espace disque insuffisant : libérez environ ${Math.ceil(taille * 4 / 1e8) / 10} Go.`.replace('.', ',')); }
+    for (const p of [D, jeu]) { const s = await fs.promises.statfs(p); if (s.bavail * s.bsize < taille * 4) throw new Souci(`Espace disque insuffisant : libérez environ ${String(Math.ceil(taille * 4 / 1e8) / 10).replace('.', ',')} Go.`); }
     stop = new AbortController(); let garde; const veille = () => { clearTimeout(garde); garde = setTimeout(() => stop.abort(), 30000); }; veille(); // coupe après 30 s sans données
     const h = createHash('sha256'), f = await fs.promises.open(zip, 'w'); let n = 0, t = 0;
     try { const r = await net.fetch(url, { cache: 'no-store', signal: stop.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); for await (const c of r.body) { veille(); n += c.length; if (n > taille) break; h.update(c); await f.write(c); if (Date.now() - t > 120) { t = Date.now(); dire({ recu: n }); } } } finally { clearTimeout(garde); await f.close(); }

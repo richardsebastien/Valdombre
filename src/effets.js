@@ -11,14 +11,14 @@ export const EFFETS = {
   perce: [v => `Les flèches traversent ${pl(v, 'ennemi', 'ennemis')} de plus`, 1, 6], multi: [v => `${pl(v, 'flèche', 'flèches')} de plus à chaque tir`, 1, 4], butin: [pc('+# % de ressources dans la Faille'), 20, 200], fureur: [pc('Jusqu’à +# % de dégâts quand la vie baisse'), 30, 200],
   phenix: [() => 'Vous relève une fois d’un coup mortel', 1, 3], choc: [pc('+# % de dégâts aux ennemis à la fois ralentis et en feu'), 40, 200], arcfeu: [() => 'Vos éclairs enflamment', 1, 1], festin: [pc('Un coup critique rend # de vie'), 3, 20],
   // dons des armes légendaires
-  croissant: [() => 'Le troisième coup lance cinq lames de lumière', 1, 1], volcan: [() => 'Chaque coup lourd soulève une onde de feu', 1, 1], cyclone: [() => 'L’éclair rebondit trois fois de plus', 1, 1], soif: [() => 'Une ruée mortelle se recharge aussitôt', 1, 1], aube: [() => 'Le javelot part en trois traits', 1, 1],
+  croissant: [() => 'Le troisième coup lance cinq lames de lumière', 1, 1], volcan: [() => 'Chaque coup lourd soulève une onde de feu', 1, 1], cyclone: [() => 'L’éclair rebondit trois fois de plus', 1, 1], soif: [() => 'Une ruée mortelle se recharge aussitôt', 1, 1], aube: [() => 'Le javelot part en trois traits', 1, 1], lune: [() => 'Une seconde faux part de l’autre côté', 1, 1],
 };
 export const dire = (k, v) => EFFETS[k][0](v);
 
 // ---------------------------------------------------------------- Armes enchantées
 export const RARETE = [{ nom: 'Gravée', c: '#8fc4ff', n: 1, k: 1 }, { nom: 'Runique', c: '#c08aff', n: 2, k: 1.08 }, { nom: 'Ancestrale', c: '#ffb04a', n: 3, k: 1.2 }, { nom: 'Légendaire', c: '#ff6a5a', n: 3, k: 1.35 }];
-const NOM = { dmg: 'de Force', crit: 'du Guet', critd: 'du Funeste', vol: 'de Sang', feu: 'de Braise', gel: 'de Givre', foudre: 'd’Orage', explo: 'de Ruine', exec: 'du Bourreau', neuf: 'de l’Aurore', dos: 'du Traître', elite: 'du Chasseur', cad: 'de Hâte', rech: 'du Sablier', rafale: 'de Frénésie', riposte: 'de Riposte', soin: 'de Moisson', vit: 'du Vent', end: 'de Souffle', arm: 'du Rempart', perce: 'd’Os', multi: 'de Nuée' };
-const COMMUN = Object.keys(NOM).filter(k => k !== 'perce' && k !== 'multi'), DON = [['multi', 2, 'Nuée des Cinq Phares'], ['croissant', 1, 'Croissant Éternel'], ['volcan', 1, 'Cœur de Volcan'], ['cyclone', 1, 'Œil du Cyclone'], ['soif', 1, 'Dernière Soif'], ['aube', 1, 'Aube Brisée']];
+const NOM = { dmg: 'de Force', crit: 'du Faucon', critd: 'du Funeste', vol: 'de Sang', feu: 'de Braise', gel: 'de Givre', foudre: 'de Foudre', explo: 'de Ruine', exec: 'du Bourreau', neuf: 'de l’Aurore', dos: 'du Traître', elite: 'du Chasseur', cad: 'de Hâte', rech: 'du Sablier', rafale: 'de Frénésie', riposte: 'de Riposte', soin: 'de Moisson', vit: 'du Vent', end: 'de Souffle', arm: 'du Rempart', perce: 'd’Os', multi: 'de Nuée' };
+const COMMUN = Object.keys(NOM).filter(k => k !== 'perce' && k !== 'multi'), DON = [['multi', 2, 'Nuée des Cinq Phares'], ['croissant', 1, 'Croissant Éternel'], ['volcan', 1, 'Cœur de Volcan'], ['cyclone', 1, 'Œil du Cyclone'], ['soif', 1, 'Dernière Soif'], ['aube', 1, 'Aube Brisée'], ['lune', 1, 'Dernière Lune']];
 const pris = l => l[Math.random() * l.length | 0]; export const SACMAX = 30;
 const SANS = COMMUN.filter(k => k !== 'rech'), bassin = a => a === 0 ? [...SANS, 'perce'] : a === 1 ? SANS : COMMUN, /* l'arc et la lame n'ont pas de pouvoir à recharger */ valeur = (k, r, p) => k === 'perce' ? 1 : Math.max(1, Math.round(EFFETS[k][1] * RARETE[r].k * (0.8 + Math.random() * 0.4) * (1 + 0.045 * Math.min(p, 30))));
 // Tire une arme parmi celles que le joueur possède. p : profondeur ou difficulté ; chance : 0 à 1, monte la rareté
@@ -32,7 +32,7 @@ export const prixReforge = o => ({ ess: 8 + 8 * o.r, gem: 1 + o.r }), rebut = o 
 export function reforger(o) { const n = RARETE[o.r].n, i = Math.random() * n | 0, k = pris(bassin(o.a).filter(k => !o.e.some(e => e[0] === k))); o.e[i] = [k, valeur(k, o.r, o.p)]; return dire(...o.e[i]); }
 // Données d'une sauvegarde ou d'un autre PC : uniquement des armes possibles
 export function sainButin(l) {
-  const vu = new Set(), n = (v, b) => Math.max(0, Math.min(b, Math.floor(+v) || 0)); return (Array.isArray(l) ? l : []).slice(0, SACMAX).map(o => { if (!o || !Array.isArray(o.e)) return null; const r = n(o.r, 3), a = n(o.a, 5), e = o.e.slice(0, 4).filter(q => Array.isArray(q) && Object.hasOwn(EFFETS, q[0])).map(([k, v]) => [k, Math.max(1, n(v, EFFETS[k][2]))]); if (!e.length) return null; const m = o.m && !vu.has(a); if (m) vu.add(a); return { a, r, p: n(o.p, 99), e, ...(m ? { m: 1 } : {}) }; }).filter(Boolean);
+  const vu = new Set(), n = (v, b) => Math.max(0, Math.min(b, Math.floor(+v) || 0)); return (Array.isArray(l) ? l : []).slice(0, SACMAX).map(o => { if (!o || !Array.isArray(o.e)) return null; const r = n(o.r, 3), a = n(o.a, WEAPONS.length - 1), e = o.e.slice(0, 4).filter(q => Array.isArray(q) && Object.hasOwn(EFFETS, q[0])).map(([k, v]) => [k, Math.max(1, n(v, EFFETS[k][2]))]); if (!e.length) return null; const m = o.m && !vu.has(a); if (m) vu.add(a); return { a, r, p: n(o.p, 99), e, ...(m ? { m: 1 } : {}) }; }).filter(Boolean);
 }
 export const portee = (g, w) => g.but?.find(o => o.m && o.a === w);
 export function porter(g, o) { const on = !o.m; for (const q of g.but) if (q.a === o.a) delete q.m; if (on) o.m = 1; }

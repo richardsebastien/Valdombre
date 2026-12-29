@@ -6,7 +6,7 @@ import { glowBall } from './vfx.js';
 import { sfx } from './audio.js';
 const { sin, cos, hypot, abs } = Math;
 export const MEMOIRE = [
-  ['La sixième', 'On bâtissait cinq phares sur la grande île. Le sixième, on l’a posé ici, seul, face au nord. Il fallait quelqu’un pour l’habiter. Une fille de Port-Brume a levé la main. Elle s’appelait Aelis.'],
+  ['La sixième', 'Ceux qui ont bâti les cinq phares de la grande île en ont posé un sixième ici, seul, face au nord. Il a toujours fallu quelqu’un pour l’habiter. Un jour, une fille de Port-Brume a levé la main. Elle s’appelait Aelis.'],
   ['L’escalier', 'Trois cent douze marches. Elle les comptait à voix haute pour ne pas penser au vent. Au bout d’un an, elle ne comptait plus : elle chantait.'],
   ['Les lettres', 'Chaque automne, le bateau montait des lettres, de l’huile et du pain dur. Aelis répondait à tout le monde, même à ceux qui n’écrivaient pas.'],
   ['Le premier hiver noir', 'Une nuit, les cinq autres phares ont pâli en même temps. Le sien a tenu. On a dit que c’était la chance. C’était elle, debout, les mains brûlées, qui nourrissait la flamme avec ses propres meubles.'],

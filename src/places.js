@@ -1,6 +1,6 @@
 // Constructions : phares, camps, tours, villages, courants ascendants, éclats. Et collisions statiques.
 import * as THREE from 'three';
-import { SHRINES, CAMPS, TOWERS, VILLAGES, UPDRAFTS, SUMMIT, ARENE, height, nearSite, rng, HALF, NOC } from './world.js';
+import { SHRINES, CAMPS, TOWERS, VILLAGES, UPDRAFTS, SUMMIT, ARENE, height, nearSite, rng, HALF, NOC, PORT, BRASIERS, SANCTUAIRES, ANTRES } from './world.js';
 import { paint, merge, attr, sculpt, ell, cap, noise3 } from './geo.js';
 import { shared, fx, TRI, SOFT, softU, soft } from './gfx.js';
 
@@ -61,11 +61,11 @@ function ore(scene, x, y, z, ry) {
 }
 // Matériau des créatures et objets sculptés : couleur/métal/rugosité/émission par sommet, détail par projection triple
 export function creatureMat({ emis = 0xffffff, rim = 0, scale = 2.2, skin = false, teinte = 0xffffff } = {}) {
-  const u = { uHit: { value: 0 }, uDis: { value: 0 }, uEm: { value: new THREE.Color(emis) }, uRim: { value: new THREE.Color(rim) }, uPulse: { value: 1 }, uSc: { value: scale }, uFl: { value: 1 }, uVue: { value: 0 }, uTe: { value: new THREE.Color(teinte) } }, m = new THREE.MeshStandardMaterial({ vertexColors: true, side: skin ? THREE.DoubleSide : THREE.FrontSide }); m.userData.u = u;
+  const u = { uHit: { value: 0 }, uDis: { value: 0 }, uEm: { value: new THREE.Color(emis) }, uRim: { value: new THREE.Color(rim) }, uPulse: { value: 1 }, uSc: { value: scale }, uFl: { value: 1 }, uVue: { value: 0 }, uTe: { value: new THREE.Color(teinte) }, uTk: { value: 0 } }, m = new THREE.MeshStandardMaterial({ vertexColors: true, side: skin ? THREE.DoubleSide : THREE.FrontSide }); m.userData.u = u;
   return fx(m, 'creature' + skin, { uni: u,
     vs: s => s.replace('#include <common>', '#include <common>\nattribute vec4 mr; attribute float fl; varying vec4 vMr; varying vec3 vRP,vRN; uniform float uFl;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMr=mr; vRP=position; vRN=normal; transformed+=fl*uFl*vec3(sin(uTime*4.1+position.y*5.+position.z*6.)*.07,sin(uTime*3.3+position.x*7.)*.025,cos(uTime*3.7+position.y*4.+position.x*6.)*.08-.05);'),
-    fs: s => s.replace('#include <common>', `#include <common>\n${TRI} varying vec4 vMr; varying vec3 vRP,vRN; uniform float uHit,uDis,uSc,uPulse,uVue; uniform vec3 uEm,uRim,uTe; vec3 gN; float gRo; vec3 gE;`)
-      .replace('#include <color_fragment>', `float K=floor(vMr.w+.5); vec3 rn=normalize(vRN); vec3 rp=vRP*uSc; float dz=texture2D(uNoise,vRP.xy*.9+vRP.z*.7).r; if(uDis>0.&&dz<uDis*1.05) discard; vec4 a=tri4(tA,rp,rn,K),b=triN(rp,rn,K,gN); diffuseColor.rgb=vColor.rgb*uTe*a.rgb*2.; gRo=clamp(vMr.y*(.55+b.z*.6)-uWet*.25,.06,1.); gAO=b.w; float cr=vMr.z*mix(1.,smoothstep(.62,.3,a.a),step(K,2.5)*step(1.5,K)); gE=uEm*cr*5.*uPulse; gE+=uEm*4.*smoothstep(.07,.0,dz-uDis*1.05)*step(.001,uDis);`)
+    fs: s => s.replace('#include <common>', `#include <common>\n${TRI} varying vec4 vMr; varying vec3 vRP,vRN; uniform float uHit,uDis,uSc,uPulse,uVue; uniform vec3 uEm,uRim,uTe; uniform float uTk; vec3 gN; float gRo; vec3 gE;`)
+      .replace('#include <color_fragment>', `float K=floor(vMr.w+.5); vec3 rn=normalize(vRN); vec3 rp=vRP*uSc; float dz=texture2D(uNoise,vRP.xy*.9+vRP.z*.7).r; if(uDis>0.&&dz<uDis*1.05) discard; vec4 a=tri4(tA,rp,rn,K),b=triN(rp,rn,K,gN); diffuseColor.rgb=vColor.rgb*mix(uTe,mix(vec3(1.),uTe,step(8.5,K)*step(K,9.5)),uTk)*a.rgb*2.; gRo=clamp(vMr.y*(.55+b.z*.6)-uWet*.25,.06,1.); gAO=b.w; float cr=vMr.z*mix(1.,smoothstep(.62,.3,a.a),step(K,2.5)*step(1.5,K)); gE=uEm*cr*5.*uPulse; gE+=uEm*4.*smoothstep(.07,.0,dz-uDis*1.05)*step(.001,uDis);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gRo;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vMr.x;').replace('#include <normal_fragment_maps>', 'normal=normalize(normal+(viewMatrix*vec4(gN,0.)).xyz*.85);')
       .replace('#include <opaque_fragment>', 'outgoingLight+=gE+uRim*(1.+uMood*2.2)*pow(1.-abs(dot(normal,normalize(vViewPosition))),3.)+vec3(1.2,.95,.8)*uHit*(.07+.75*pow(1.-abs(dot(normal,normalize(vViewPosition))),2.));\n#include <opaque_fragment>\ngl_FragColor.a=1.-uVue;') });
 }
@@ -163,5 +163,7 @@ export function buildPlaces(scene) {
   out.coffreG = chestG; out.minerai = () => { const m = new THREE.Mesh(oreG, creatureMat({ emis: 0xff9a40 })); m.castShadow = m.receiveShadow = true; return m; };
   // Repaires des chefs traqués
   { const r = rng(909); let g = 0; out.repaires = []; while (out.repaires.length < 16 && g++ < 9000) { const x = (r() * 2 - 1) * HALF * 0.78, z = (r() * 2 - 1) * HALF * 0.78, h = height(x, z); if (h < 4 || h > 190 || Math.hypot(x, z) < 300 || nearSite(x, z, 3) || Math.hypot(height(x + 5, z) - h, height(x, z + 5) - h) > 2 || [...VILLAGES, ...SHRINES, ARENE].some(o => Math.hypot(o.x - x, o.z - z) < 210) || out.repaires.some(o => Math.hypot(o.x - x, o.z - z) < 330)) continue; out.repaires.push({ x, z, h }); } }
+  // Et ceux de Nocterive
+  { const r = rng(9091); let g = 0; out.repaires2 = []; while (out.repaires2.length < 8 && g++ < 20000) { const x = NOC.x + (r() * 2 - 1) * 1000, z = NOC.z + (r() * 2 - 1) * 1000, h = height(x, z); if (h < 2 || h > 150 || Math.hypot(x - NOC.x, z - NOC.z) < 350 || nearSite(x, z, 2) || Math.hypot(height(x + 5, z) - h, height(x, z + 5) - h) > 2.2 || Math.hypot(PORT.x - x, PORT.z - z) < 190 || [...BRASIERS, ...SANCTUAIRES, ...ANTRES].some(o => Math.hypot(o.x - x, o.z - z) < 95) || out.repaires2.some(o => Math.hypot(o.x - x, o.z - z) < 300)) continue; out.repaires2.push({ x, z, h }); } }
   return out;
 }

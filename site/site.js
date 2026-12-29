@@ -3,7 +3,7 @@ const lights = [
   { img: 'givre', short: 'Givre', name: 'Phare du Givre', place: 'Toundra du Long Silence', x: 60, z: -1200, gift: ['Souffle du nord.', 'Votre endurance augmente de 60.'] },
   { img: 'racines', short: 'Racines', name: 'Phare des Racines', place: 'Forêt d’Émeraude', x: -1080, z: 60, gift: ['Cœur de sève.', 'Votre vie augmente de 40.'] },
   { img: 'dunes', short: 'Dunes', name: 'Phare des Dunes', place: 'Désert de Cendrambre', x: 1100, z: 120, gift: ['Flèche ardente.', 'Un tir chargé à fond explose.'] },
-  { img: 'feuilles', short: 'Feuilles Mortes', name: 'Phare des Feuilles Mortes', place: 'Bois d’Automne', x: -800, z: 1000, gift: ['Pas de feuille.', 'Un second saut, en plein air.'] },
+  { img: 'feuilles', short: 'Feuilles Mortes', name: 'Phare des Feuilles Mortes', place: 'Bois d’Automne', x: -800, z: 1000, gift: ['Pas de feuille.', 'Un second saut, en l’air.'] },
   { img: 'levant', short: 'Levant', name: 'Phare du Levant', place: 'Prairies du Levant', x: 720, z: 980, gift: ['Triple trait.', 'Chaque tir lance trois flèches.'] },
 ];
 const $ = id => document.getElementById(id);

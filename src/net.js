@@ -26,7 +26,7 @@ export class Reseau {
   recu(l, m) { l.vu = performance.now(); if (m && typeof m === 'object' && typeof m.t === 'string' && m.t !== '·' && !this.fini) this.on.message(l, m); }
   envoyer(l, m) { if (this.liens.has(l) && l.x.open) l.x.send(m); }
   vite(l, m) { if (l.v?.readyState === 'open' && l.v.bufferedAmount < 60000) l.v.send(typeof m === 'string' ? m : JSON.stringify(m)); }
-  veiller() { const t = performance.now(); if (t - (this.t0 || t) > 6000) for (const l of this.liens) l.vu = t; this.t0 = t; /* PC sorti de veille */ for (const l of [...this.liens]) { this.envoyer(l, { t: '·' }); if (t - l.vu > SILENCE) this.couper(l, 'Le joueur ne répond plus.'); } }
+  veiller() { const t = performance.now(); if (t - (this.t0 || t) > 6000) for (const l of this.liens) l.vu = t; this.t0 = t; /* PC sorti de veille */ for (const l of [...this.liens]) { this.envoyer(l, { t: '·' }); if (t - l.vu > SILENCE) this.couper(l, 'L’hôte ne répond plus.'); } }
   couper(l, raison) { if (!this.liens.delete(l)) return; this.on.ferme?.(l, raison); setTimeout(() => { try { l.x.close(); } catch { } }, 300); }
   fermer() { this.fini = true; clearInterval(this.garde); const P = this.pair; setTimeout(() => P?.destroy(), 400); this.liens.clear(); }
 }

@@ -4,6 +4,7 @@ import { cap, ell, box, curve, mirror, sculpt, strips, merge, noise3 } from './g
 import { DEF2, GEAR2 } from './sculpt2.js';
 import { DEF3 } from './sculpt3.js';
 import { GEAR4 } from './sculpt4.js';
+import { DEF5, GEAR5 } from './sculpt5.js';
 export const BONE = { c: 0xc9bda0, m: [0, 0.55, 0, 11] }, STEEL = { c: 0x5a5d68, m: [0.92, 0.38, 0, 10] }, DARK = { c: 0x2a2632, m: [0.85, 0.45, 0, 10] }, FLESH = { c: 0x544a5a, m: [0, 0.6, 0, 11] }, CLOTH = { c: 0x2b2238, m: [0, 0.95, 0, 9] }, LEATHER = { c: 0x4a3426, m: [0, 0.7, 0, 9] }, EYE = { c: 0xffffff, m: [0, 0.3, 1, 9], k: 0.004 };
 const at = (o, b, x = {}) => ({ ...o, b, ...x });
 
@@ -182,7 +183,7 @@ export const GEAR = {
 function mirrorY(l) { return l.flatMap(p => { const q = { ...p }; if (p.t === 0) { q.ay = -p.ay; q.by = -p.by; } else q.p = [p.p[0], -p.p[1], p.p[2]]; return [p, q]; }); }
 
 // Construit un modèle ; q > 1 : version allégée
-Object.assign(DEF, DEF2, DEF3); Object.assign(GEAR, GEAR2, GEAR4);
+Object.assign(DEF, DEF2, DEF3, DEF5); Object.assign(GEAR, GEAR2, GEAR4, GEAR5);
 export function make(name, q = 1) {
   const D = DEF[name]; if (!D) { const g = GEAR[name]; return sculpt(g.prims, { res: g.res * q, k: g.k, pad: 0.02 }); }
   const d = D(), g = sculpt(d.prims, { res: d.res * q, k: d.k, disp: d.disp, pad: d.pad, bones: d.bones }); return d.st.length ? merge([g, ...strips(d.st, d.bones)]) : g;

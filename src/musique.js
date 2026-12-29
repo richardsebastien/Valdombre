@@ -25,6 +25,8 @@ export const COMBATS = {
   crapaud: { b: 132, n: 31, s: [0, A, 6, 0, A, 5, 6, 3], k: [0, 3, 6, 10], c: [4, 12], ac: [0, 3, 6, 10], t: [A, 12, A, 13, A, A, 12, A, A, 7, A, 6, A, A, 3, A], o: 'square' },
   fondeur: { b: 104, n: 24, s: [0, 0, 0, 0, 1, 1, 0, -1], k: [0, 2, 8, 10], c: [4, 6, 12, 14], ac: [0, 7, 12, 13], t: [12, A, A, A, 13, A, A, A, 12, A, A, A, 8, A, 7, A], o: 'sawtooth', m: 1 },
   mere: { b: 138, n: 32, s: [0, 3, 7, 3, 1, 4, 8, 4], k: [0, 7, 8], c: [4, 12], ac: [0, 3, 8, 12], t: [15, A, 12, A, 16, A, 13, A, 15, A, 12, A, 11, A, 8, A], o: 'triangle' },
+  forgeronne: { b: 116, n: 26, s: [0, A, 0, 0, 3, A, 1, 0], k: [0, 4, 8, 12], c: [2, 6, 10, 14], ac: [0, 3, 7, 13], t: [12, A, A, 12, A, A, 15, A, 13, A, A, 13, A, 10, A, A], o: 'sawtooth', m: 1 },
+  noctuelle: { b: 152, n: 33, s: [0, 7, 3, 7, 0, 8, 3, 8], k: [0, 6, 12], c: [4, 10], ac: [0, 3, 10, 14], t: [19, A, 22, A, 20, A, 19, A, 15, A, 19, A, 14, A, A, A], o: 'triangle', h: 1 },
   reine: { b: 144, n: 28, s: [0, 0, 7, 7, 8, 8, 5, 3], k: [0, 6, 8, 14], c: [4, 12], ac: [0, 3, 7, 12], t: [19, A, A, 20, A, A, 19, A, 15, A, A, 14, A, 12, A, A], o: 'square', h: 1 },
 };
 // I : { ac, sortie, grave, percu, bruit(t, f, d, v) } — fabrique les voix à partir du graphe sonore de audio.js

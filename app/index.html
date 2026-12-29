@@ -8,13 +8,13 @@
  <div id="vitals"><div class="bar" id="hpb"><div id="hpf"></div><span id="hpn"></span></div><div class="bar" id="stb"><div id="stf"></div></div></div>
  <div id="ben" hidden></div><div id="fiole" hidden><kbd data-a="elixir" data-b="14">B</kbd><span id="fiolet"></span></div><div id="gains"></div><div id="peche" hidden><b id="pet"></b><div class="pj"><i id="pea"></i></div><div class="pj fil"><i id="pef"></i></div><span id="pes"></span></div>
  <div id="loot"><span class="r" style="--c:#ffc861" title="Éclats"><i></i><b id="shards"></b></span><span class="r" style="--c:#8fc4ff" title="Fer noir"><i></i><b id="rfer"></b></span><span class="r" style="--c:#b48aff" title="Essence"><i></i><b id="ress"></b></span><span class="r" style="--c:#ff6ad0" title="Gemmes"><i></i><b id="rgem"></b></span></div>
- <canvas id="mini" width="236" height="236"></canvas><div id="reperes"></div><div id="arms"></div><div id="dmg"></div><div id="arh"><b id="arv"></b><span id="ars"></span><em id="arc"></em><small id="arn"></small><small id="arr"></small></div><div id="noms"></div><div id="equipe"></div><div id="tuto"><small id="tun"></small><b id="tut"></b><span id="tus"></span><div id="tup"><i></i></div><em><kbd>T</kbd> Passer le tutoriel</em></div>
+ <canvas id="mini" width="236" height="236"></canvas><div id="reperes"></div><div id="arms"></div><div id="dmg"></div><div id="arh"><b id="arv"></b><span id="ars"></span><em id="arc"></em><small id="arn"></small><small id="arr"></small></div><div id="noms"></div><div id="roue" hidden></div><div id="signaux"></div><div id="bilan" hidden></div><div id="equipe"></div><div id="tuto"><small id="tun"></small><b id="tut"></b><span id="tus"></span><div id="tup"><i></i></div><em><kbd>T</kbd> Passer le tutoriel</em></div>
  <div id="prompt"><kbd data-a="agir" data-b="2">E</kbd><span id="ptext"></span></div>
  <div id="boss"><b id="bossn"></b><div><div id="bossf"></div></div></div>
 </div>
 <div id="fondu" hidden><b id="fot"></b><span id="fos"></span></div>
 <div id="area"></div><div id="toast"></div>
-<div id="map" class="screen"><canvas id="mapc" width="1200" height="1200"></canvas><p id="mapt">Cliquez sur un camp découvert ou une auberge pour vous y rendre. <span>Cliquez ailleurs, ou clic droit n’importe où, pour poser un repère visible de loin.</span> <kbd data-a="carte" data-b="1">M</kbd> pour fermer.</p></div>
+<div id="map" class="screen"><div class="mz"><canvas id="mapc" width="1200" height="1200"></canvas><aside id="mapl"></aside></div><p id="mapt">Cliquez sur un camp découvert ou une auberge pour vous y rendre. <span>Cliquez ailleurs, ou faites un clic droit n’importe où, pour poser un repère visible de loin.</span> <kbd data-a="carte" data-b="1">M</kbd> pour fermer.</p></div>
 <div id="forge" class="screen"><div class="fg"><header><h2>Forge</h2><div id="fres"></div></header><div id="ftabs" class="tabs"></div><div id="fcards"></div><p><kbd data-a="agir" data-b="2">E</kbd> ou <kbd data-a="echap" data-b="1">Échap</kbd> pour fermer. Fer noir : filons bleutés. Essence : ennemis vaincus. Gemmes : coffres, phares, capitaines et la Faille.</p></div></div>
 <div id="atelier" class="screen"><div class="fg"><header><h2 id="att"></h2><div id="atr"></div></header><div id="attabs" class="tabs"></div><div id="atbox"></div><p><kbd data-a="agir" data-b="2">E</kbd> ou <kbd data-a="echap" data-b="1">Échap</kbd> pour fermer.</p></div></div>
 <div id="journal" class="screen"><div class="fg"><header><h2>Journal</h2></header><div id="jtabs" class="tabs"></div><div id="jbox"></div><p><kbd data-a="journal" data-b="1">J</kbd> ou <kbd data-a="echap" data-b="1">Échap</kbd> pour fermer.</p></div></div>
@@ -61,8 +61,8 @@
   <label>Éclairs et flashs <output id="eclo"></output><input id="ecl" type="range" min="0" max="1" step="0.1"></label></details></section>
  <section id="partp" class="panel" hidden><h2>Mes parties</h2><p id="partm" role="status"></p><div id="partl"></div></section>
  <section id="notesp" class="panel" hidden><h2>Nouveautés</h2><div id="notesl"></div></section>
- <section id="helpp" class="panel" hidden><h2>Commandes</h2><p>Cliquez sur une touche pour la changer. La manette se branche à tout moment.</p><div id="touchesl"></div><dl>
-  <dt>1 à 6, molette</dt><dd>Changer d’arme (<kbd>LB</kbd> et <kbd>RB</kbd> à la manette)</dd><dt>F11</dt><dd>Plein écran</dd><dt>Échap</dt><dd>Pause (<kbd>Menu</kbd> à la manette)</dd></dl></section>
+ <section id="helpp" class="panel" hidden><h2>Commandes</h2><p>Cliquez sur une touche pour la changer. La manette se branche à tout moment.</p><div id="essai"></div><div id="touchesl"></div><dl>
+  <dt>1 à 7, molette</dt><dd>Changer d’arme (<kbd>LB</kbd> et <kbd>RB</kbd> à la manette)</dd><dt>F11</dt><dd>Plein écran</dd><dt>Échap</dt><dd>Pause (<kbd>Menu</kbd> à la manette)</dd></dl></section>
 </div>
 <div id="dead" class="screen"><h2>L’ombre vous emporte</h2><p id="deadt"></p><button id="retry">Se réveiller au dernier camp</button></div>
 <div id="end" class="screen"><h2>L’aube revient</h2><p id="endt"></p><button id="plus" hidden>Nouvelle partie + : garder son équipement et affronter une ombre plus forte</button><button id="endb">Continuer à explorer</button></div>

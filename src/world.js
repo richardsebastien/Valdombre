@@ -56,10 +56,10 @@ function ridged(x, z, o) {
 
 // ---------------------------------------------------------------- Biomes
 export const BIOMES = [
-  { id: 'foret', name: "Forêt d'Émeraude", x: -1050, z: 0 },
+  { id: 'foret', name: 'Forêt d’Émeraude', x: -1050, z: 0 },
   { id: 'desert', name: 'Désert de Cendrambre', x: 1080, z: 60 },
   { id: 'neige', name: 'Toundra du Long Silence', x: 60, z: -1180 },
-  { id: 'automne', name: "Bois d'Automne", x: -800, z: 1000 },
+  { id: 'automne', name: 'Bois d’Automne', x: -800, z: 1000 },
   { id: 'plaine', name: 'Prairies du Levant', x: 450, z: 1050 },
   { id: 'mont', name: 'Mont Valdombre' }, // 5 : rang réservé au sommet de la première île
   { id: 'marais', name: 'Marais des Lanternes', x: 0, z: 700 }, { id: 'cendre', name: 'Terres de Cendre', x: -700, z: -330 }, { id: 'sylve', name: 'Sylve luminescente', x: 700, z: -330 }, { id: 'lagon', name: 'Lagon de la Citadelle' },
@@ -133,10 +133,10 @@ function rawHeight(x, z) {
 
 // ---------------------------------------------------------------- Lieux
 export const SHRINES = [
-  { id: 0, name: 'Phare des Racines', x: -1080, z: 60, reward: 'vie', rewardText: 'Cœur de sève : +40 vie maximale' },
+  { id: 0, name: 'Phare des Racines', x: -1080, z: 60, reward: 'vie', rewardText: 'Cœur de sève : +40 de vie maximale' },
   { id: 1, name: 'Phare des Dunes', x: 1100, z: 120, reward: 'feu', rewardText: 'Flèche ardente : un tir chargé à fond explose' },
-  { id: 2, name: 'Phare du Givre', x: 60, z: -1200, reward: 'souffle', rewardText: 'Souffle du nord : +60 endurance maximale' },
-  { id: 3, name: 'Phare des Feuilles Mortes', x: -800, z: 1000, reward: 'saut', rewardText: 'Pas de feuille : double saut (Espace en l’air)' },
+  { id: 2, name: 'Phare du Givre', x: 60, z: -1200, reward: 'souffle', rewardText: 'Souffle du nord : +60 d’endurance maximale' },
+  { id: 3, name: 'Phare des Feuilles Mortes', x: -800, z: 1000, reward: 'saut', rewardText: 'Pas de feuille : un second saut, en l’air' },
   { id: 4, name: 'Phare du Levant', x: 720, z: 980, reward: 'triple', rewardText: 'Triple trait : chaque tir lance trois flèches' },
 ];
 export const CAMPS = [
@@ -160,8 +160,8 @@ export const ARENE = { name: 'Arène des Ombres', x: 220, z: 1215, R: 23 };
 
 // La Faille : son entrée sur l'île, et l'espace souterrain, loin au large, dont le sol change à chaque étage (faille.js)
 export const FAILLE = { x: 26, z: 1332 }, gouffre = { x: 6000, z: 0, y: 600, sol: null, sorte: 'stone' };
-// Entrées des cinq donjons, du plus facile au plus dur : posées sans toucher au relief, comme la Faille
-export const ANTRES = [{ x: 488, z: 829 }, { x: -810, z: 1225 }, { x: -689, z: -18 }, { x: 1192, z: 576 }, { x: 686, z: -1096 }];
+// Entrées des donjons, du plus facile au plus dur, les deux dernières sur Nocterive : posées sans toucher au relief, comme la Faille
+export const ANTRES = [{ x: 488, z: 829 }, { x: -810, z: 1225 }, { x: -689, z: -18 }, { x: 1192, z: 576 }, { x: 686, z: -1096 }, { x: -761, z: -7154 }, { x: 657, z: -7256 }];
 // Terrains à bâtir des trois villages : auberge, bâtiment propre au village, tour. Choisis entre les maisons, hors des sentiers ; rien n'y pousse
 export const CHANTIERS = [[[-119.4, 929.1], [-167.6, 912.7], [-174, 962]], [[783.6, 448.1], [832.3, 423.9], [777.5, 398.7]], [[-733.2, -701.6], [-757.2, -752.4], [-780.2, -696.5]]];
 // Nocterive : port, neuf brasiers (trois par région), trois sanctuaires, citadelle

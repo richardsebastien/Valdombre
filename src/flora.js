@@ -130,7 +130,8 @@ export class Flora {
     for (let i = ci - R; i <= ci + R; i++) for (let j = cj - R; j <= cj + R; j++) { const dx = Math.max(i * CELL - p.x, 0, p.x - (i + 1) * CELL), dz = Math.max(j * CELL - p.z, 0, p.z - (j + 1) * CELL), d = Math.hypot(dx, dz); if (d > this.farR) continue; const k = i + ',' + j, c = this.cells.get(k); if (!c) todo.push([d, k, i, j]); else { c.used = t0; if (c.mesh) c.mesh.visible = Math.hypot(dx + CELL, dz + CELL) > this.R1.value - 12; } }
     todo.sort((a, b) => a[0] - b[0]); let left = todo.length; for (const [d, k, i, j] of todo) { if (performance.now() - t0 > budget) break; const c = this.mk(i, j); c.used = t0; this.cells.set(k, c); left--; if (d < this.R1.value) added = true; }
     if (this.cells.size > 1.35 * (Math.PI * (this.farR / CELL + 1) ** 2)) for (const [k, c] of this.cells) if (t0 - c.used > 4000) { this.drop(c); this.cells.delete(k); }
-    if (added || Math.hypot(p.x - this.last.x, p.y - this.last.y, p.z - this.last.z) > 2.5) this.gather(p); return left;
+    // Pousser des arbres et les ranger par distance : jamais dans la même image, sauf si cela attend depuis trop longtemps
+    if (added || Math.hypot(p.x - this.last.x, p.y - this.last.y, p.z - this.last.z) > 2.5) this.du = (this.du || 0) + 1; if (this.du && (budget > 10 || this.du > 3 || performance.now() - t0 < 1)) { this.du = 0; this.gather(p); } return left;
   }
   gather(p) { // répartit les plantes proches entre détail maximal et moyen
     this.last.copy(p); const r0 = this.R0.value + 4, r1 = this.R1.value + 4, rk = 420, n = this.dyn.map(l => l.map(() => 0)), i0 = Math.floor((p.x - rk) / CELL), i1 = Math.floor((p.x + rk) / CELL), j0 = Math.floor((p.z - rk) / CELL), j1 = Math.floor((p.z + rk) / CELL);

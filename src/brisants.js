@@ -27,7 +27,7 @@ export class Brisants {
   get bete() { return this.G.combat.enemies.find(e => e.kind === 'morgane' && !e.dead); }
   proche(p) {
     const G = this.G, d = o => hypot(p.x - o.x, p.z - o.z); if (d(R0) > 34) return null; if (G.player.swim || p.y < 0.1 && d(R0) > 16) return d(R0) < 22 ? { t: 'Se hisser sur le récif', f: () => { const k = 12.6 / d(R0); G.player.reset(); p.set(R0.x + (p.x - R0.x) * k, PONT + 0.1, R0.z + (p.z - R0.z) * k); sfx('land'); } } : null; if (d(this.quai) < 3.4 && abs(p.y - PONT) < 2.5) return { t: 'Rentrer à Port-Brume', f: () => G.partir() };
-    for (const h of this.harpons) if (d(h) < 2) { const r = RECHARGE - (this.t - this.h[h.i]); if (r > 0) return { t: `Harpon à réarmer (${Math.ceil(r)} s)`, f: () => { } }; return { t: 'Tirer le harpon', f: () => { const b = this.bete; if (!b || !b.dressee) { G.ui.toast('Pas encore', 'Attendez qu’elle se dresse hors de l’eau.'); return; } G.ev('harpon', h.i); } }; } return null;
+    for (const h of this.harpons) if (d(h) < 2) { const r = RECHARGE - (this.t - this.h[h.i]); if (r > 0) return { t: `Harpon à réarmer (${Math.ceil(r)} s)`, f: () => { } }; return { t: 'Tirer le harpon', f: () => { const b = this.bete; if (!b || !b.dressee) { G.ui.toast(b ? 'Pas encore' : 'Rien à viser', b ? 'Attendez qu’elle se dresse hors de l’eau.' : 'Morgane ne rôde pas autour du récif en ce moment.'); return; } G.ev('harpon', h.i); } }; } return null;
   }
   // Un harpon part : chacun le voit, l'hôte fait tomber la bête
   tirer(i) {

@@ -30,13 +30,15 @@ Les joueurs qui ont la version 2.1.0 ou plus récente voient la nouvelle version
 | `src/quetes.js`, `src/aventure.js` | quêtes secondaires : textes et étapes ; déroulement, camps d'ombres, bénédictions, urnes |
 | `src/player.js` | déplacements, armes, esquive, parade, planeur |
 | `src/faille.js` | la Faille : plan des étages tiré d'une graine, décors, salles, butin ; l'espace souterrain est au large, à x > 4000 |
-| `src/donjons.js`, `src/miroirs.js` | les cinq donjons : plans, énigmes, pièges, mobilier, entrées sur l'île ; tracé des rayons de miroirs. Les murs, herses et combats viennent de `faille.js` |
+| `src/donjons.js`, `src/miroirs.js` | les sept donjons : plans, énigmes, pièges, mobilier, entrées sur l'île ; tracé des rayons de miroirs. Les murs, herses et combats viennent de `faille.js` |
 | `src/colosses.js` | Ormak, Sahr, Ilvane et Morgane : trajets, actions, points faibles, retour après leur chute |
 | `src/acte2.js`, `src/carte2.js` | Nocterive : bateau et traversée, Port-Brume, brasiers, sanctuaires, Citadelle, combats de l'acte II ; tracé figé de ses sentiers. L'île occupe z < `MER` dans les mêmes coordonnées que la première ; son relief et ses biomes sont dans `src/world.js` |
 | `src/port.js`, `src/brisants.js`, `src/fragments.js` | chantiers de Port-Brume ; récif et harpons de Morgane ; souvenirs de la veilleuse |
 | `src/commandes.js` | clavier, souris et manette : actions, touches au choix, parcours des menus. Le reste du jeu ne connaît que le nom des actions |
 | `src/photo.js` | mode photo |
 | `src/recoltes.js`, `src/peche.js` | plantes, bois et pierre à ramasser, plats et élixirs ; pêche et espèces de poissons |
+| `src/talents.js`, `src/monture.js` | voies, niveaux et expérience ; cerf de brume, sa quête et son allure |
+| `src/marche.js`, `src/signaux.js`, `src/apparences.js` | Marche des Ombres ; roue de signaux et bilan de combat ; tenues, écharpes et robes |
 | `src/villages.js` | villages à rebâtir : chantiers, bâtiments, habitants. Leurs terrains sont fixés dans `CHANTIERS` (`src/world.js`) |
 | `src/imprevus.js` | événements imprévus : tirage par l'hôte, déroulement, récompenses |
 | `src/parties.js` | emplacements de sauvegarde, en solo et pour les parties hébergées : clés, liste, résumé |
@@ -46,7 +48,7 @@ Les joueurs qui ont la version 2.1.0 ou plus récente voient la nouvelle version
 | `src/gear.js` | armes, armure, reliques, vestiges, coûts, garnisons des villages |
 | `src/defis.js` | vagues et règles de l'arène, contrats, succès |
 | `src/foes.js`, `src/entities.js` | ennemis et Gardien ; projectiles, dégâts, butin |
-| `src/sculpt.js`, `src/sculpt2.js`, `src/sculpt3.js`, `src/sculpt4.js`, `src/creatures.js`, `src/vfx.js` | sculpture des modèles, squelettes, effets |
+| `src/sculpt.js`, `src/sculpt2.js`, `src/sculpt3.js`, `src/sculpt4.js`, `src/sculpt5.js`, `src/creatures.js`, `src/vfx.js` | sculpture des modèles, squelettes, effets |
 | `src/tuto.js` | tutoriel |
 | `src/musique.js` | thèmes des régions et des combats : accords, mélodies, instruments |
 | `src/fauna.js`, `src/audio.js`, `src/ui.js` | animaux, son (bruitages enregistrés, musique générée), interface |
