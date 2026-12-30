@@ -45,4 +45,4 @@ film.querySelector('a').onclick = e => {
   f.focus();
 };
 
-if (!/Windows/.test(navigator.userAgent)) document.querySelectorAll('.notwin').forEach(p => p.hidden = false);
+document.querySelectorAll(/Windows/.test(navigator.userAgent) ? '.win' : '.notwin').forEach(p => p.hidden = false);

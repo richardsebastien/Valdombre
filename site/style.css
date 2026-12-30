@@ -31,6 +31,7 @@ h1{font-size:clamp(60px,9vw,124px);line-height:1;letter-spacing:-.02em;margin-le
 .tag{font:clamp(21px,2.2vw,27px)/1.35 var(--serif);margin:14px 0 18px}
 .intro .btn{margin-top:28px}
 .meta{margin-top:12px;font-size:15px}
+.win{margin-top:14px;font-size:16px}
 .notwin{margin-top:16px;padding:12px 16px;background:var(--ink);border-radius:4px;font-size:16px}
 
 .see{margin-top:10px}.see a{display:inline-block;padding:8px 0}
@@ -104,9 +105,6 @@ kbd{display:inline-block;font:600 15px/1 "Segoe UI",system-ui,sans-serif;padding
 .specs dl div{padding:0 0 13px}
 .specs dt{font-size:15px}
 .specs dd{font-weight:600}
-summary{cursor:pointer;padding:10px 0;text-decoration:underline;text-underline-offset:4px}
-details p{font-size:15px;margin-bottom:10px}
-code{font:15px/1.5 Consolas,ui-monospace,monospace;overflow-wrap:anywhere}
 
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px;padding:28px var(--gut);font-size:15px}
 footer a{padding:6px 0;margin:-6px 0}

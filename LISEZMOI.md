@@ -7,7 +7,7 @@ Jeu d'exploration et de combat à la première personne, dans une île ouverte d
 ## Modifier le jeu
 - `npm install` puis `npm start` : compile et lance
 - `npm run dist` : recrée le dossier `Valdombre/` (supprimer l'ancien avant)
-- `npm run site` : recrée le ZIP et met à jour la page de téléchargement dans `site/` (après `npm run dist`)
+- `npm run site` : recrée le ZIP et `site/version.json`, lus par la mise à jour intégrée (après `npm run dist`). La page du site renvoie au Microsoft Store
 - `npm run store` : crée le paquet MSIX pour le Microsoft Store dans `store/sortie/` (après `npm run dist`), sans rien envoyer ; voir `store/GUIDE.md`
 - `npm run models` : recalcule les créatures et les armes (`assets/models.bin`) après une modification de `src/sculpt.js` ou `src/sculpt2.js` ; ajouter leurs noms après `--` pour ne refaire que ceux-là
 

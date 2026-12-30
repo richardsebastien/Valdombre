@@ -35,11 +35,8 @@ jobs:
             npm run site
             gh release create "v$V" "site/telechargement/Valdombre-$V-windows.zip" --target "$GITHUB_SHA" --title "Valdombre $V" --notes "Extraire tout le ZIP, puis lancer Valdombre.exe (Windows 10 ou 11, 64 bits)."
           fi
-      - name: Relier la page au ZIP des Releases
-        run: |
-          sed -i "s|href=\"telechargement/|href=\"https://github.com/$GITHUB_REPOSITORY/releases/download/v$V/|g" site/index.html
-          grep -q "releases/download/v$V/Valdombre-$V-windows.zip" site/index.html
-          rm -r site/telechargement
+      - name: Retirer le ZIP du site, il reste dans les Releases
+        run: rm -r site/telechargement
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
